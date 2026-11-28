@@ -103,4 +103,14 @@
     - 预检对比：`high_res` 20.64 GiB / 1.04 s/it、**`l1_l2` 14.55 alloc / 17.31 GiB resv / 1.10 s/it（选定，每卡留 6+ GiB 余量防 DDP/验证 OOM）**、`all` 9.29 GiB / 1.21 s/it；
     - 强制 **`taskset -c 0-7,12-31`** 避开 `d533` i9-14900K Vmin Shift 退化核（逻辑 CPU 8–11），强制 `NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1`、`save_checkpoint_freq: 2000`、`val_freq: 4000`、原生 SwanLab 正式云端项目 **`dehaze`**。
 
-*(启动验证后回填 `015e` PID、实测 DDP 速度/显存与 SwanLab `dehaze` 运行链接。)*
+- **实测启动状态（2026-11-29 00:30 启动）**：
+  - **机器 / 卡位**：`d533` GPU 0 & 1（双卡 DDP，`bs=8/卡`，`activation_checkpointing: l1_l2`，port `29555`，`NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1`）；
+  - **进程与避核核验**：`torch.distributed.run` 主控 PID `2730872`，全部 DDP rank 与 DataLoader worker 均绑定 **`0-7,12-31`**（严格屏蔽 i9-14900K Vmin Shift 退化核 `8–11`）；
+  - **实测稳定显存 / 速度**：GPU 0 `18.0 GiB` (100% util，余 6.1 GiB) / GPU 1 `18.2 GiB` (95% util，余 5.9 GiB)；实测 `1.28 s/it`（iter 100），预计总耗时 **~30.7 小时**；
+  - **原生 SwanLab（正式项目 `dehaze`）**：[`jlagf5yp`](https://swanlab.cn/@xieyh/dehaze/runs/jlagf5yp)；
+  - **断点与续训**：每 `2,000` iter 自动落盘 `.pth` 与 `.state`，每 `4,000` iter 三子集验证；异常中断可一键续训：
+    ```bash
+    bash research/015_dense_upper_bound/tools/launch_formal_ddp.sh 0,1 \
+      options/train/MaritimeSFNet/train_MaritimeSFNet_015e_owh_100k_ddp.yml \
+      research/015_dense_upper_bound/run_015e_100k_ddp_resume1 --auto_resume
+    ```
