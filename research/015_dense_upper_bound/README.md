@@ -75,17 +75,32 @@
 - 8k 末端内部诊断：`015a` 达 `gain=1.206, gain_p95=1.431, refine=0.115`（浓雾精修头显著激活，5h12m 完训）；`015b` 达 `gain=1.097, gain_p95=1.228, fcsf3_alpha=0.392, fcsf2_alpha=0.465, fcsf1_beta=0.404`（6h15m 完训，6k 时 Dense 22.44 即反超 `014d@8k`）。
 - 结论：`015a` 严格同 `v2` 协议跨过 ≥ +0.3 dB 硬过线；`015b` 三子集全面暴涨（Mist 采样比例从 32.9% 降至 28.2% 仍反涨 +0.670 dB），强烈指向 `use_rot=false` 释放海事方向物理先验为主因。
 
-### 3.3 第二轮双卡并行：`015c` 合体上限 + `015d` 单变量消融（2026-11-28 11:38 启动）
+### 3.3 第二轮双卡并行：`015c` 合体上限 + `015d` 单变量消融实测结果（2026-11-28 完成，内部 283 图，`params_ema`）
 
-| 探针臂 | 机器 / 卡位 | 进程 PID / 显存 | 精确变量定义 | 回答的核心问题 | SwanLab (`dehaze-probes`) |
-|---|---|---|---|---|---|
-| **`015c`** (`probe_015c_axial_basr_maritime_d533_v2_8000iter`) | `d533` **GPU 0** | `1960363` / 18.4 GiB (100%) | **`015a` 架构 + `015b` 海事配方**（`AxialGlobal + BASR-g6-Refine` + `use_rot=false + BandBalancedFFT + dense322`，port `29553`） | 检验 `AxialGlobalProfile` 在解除 `rot90/vflip` 干扰后的协同上限（`015c - 015b`） | [`02sg8ihp`](https://swanlab.cn/@xieyh/dehaze-probes/runs/02sg8ihp) |
-| **`015d`** (`probe_015d_norot_only_d533_v2_8000iter`) | `d533` **GPU 1** | `1960411` / 18.9 GiB (99%) | **`014d` 架构 + 仅关闭 `use_rot=false`**（严格保留原始 `v2` 1:1:1 清单与原版 `FFTLoss`，port `29554`） | 精准拆解 `015b` 的 +1.33/+0.67/+0.96 dB：`015d - 014d` = 纯海事方向先验净增益；`015b - 015d` = `BandBalancedFFT + dense322` 净增益 | [`1rfupwlv`](https://swanlab.cn/@xieyh/dehaze-probes/runs/1rfupwlv) |
+| 实验 | 架构 | `use_rot` | 损失 / 采样 | Dense PSNR / SSIM | Mist PSNR / SSIM | Moderate PSNR / SSIM | SwanLab (`dehaze-probes`) |
+|---|---|---|---|---:|---:|---:|---|
+| `011k_DEA` (`011p@8k`) | DEA+LFM (7.88M) | `true` | FFT / 1:1:1 | 21.501 / 0.8846 | 26.705 / 0.9574 | 24.436 / 0.9257 | 基线 |
+| `014d@8k` | MaritimeSFNet (7.84M) | `true` | FFT / 1:1:1 | 21.9290 / 0.8894 | 26.7390 / 0.9594 | 24.9567 / 0.9294 | `74jn40vp` |
+| `015a@8k` | **+AxialGlobal+BASR-g6-Ref** (7.93M) | `true` | FFT / 1:1:1 | 22.2487 / 0.8906 | 27.1309 / 0.9618 | 24.9976 / 0.9295 | [`9ljyf7i5`](https://swanlab.cn/@xieyh/dehaze-probes/runs/9ljyf7i5) |
+| **`015d@8k`** | `014d` (7.84M) | **`false`** | FFT / 1:1:1 | **22.8010 / 0.8941** | **27.4118 / 0.9621** | **25.5337 / 0.9323** | [`1rfupwlv`](https://swanlab.cn/@xieyh/dehaze-probes/runs/1rfupwlv) |
+| `015b@8k` | `014d` (7.84M) | **`false`** | BandFFT + d322 | 23.2622 / 0.8957 | 27.4088 / 0.9621 | 25.9128 / 0.9343 | [`b5h4gkml`](https://swanlab.cn/@xieyh/dehaze-probes/runs/b5h4gkml) |
+| **`015c@8k`** | **+AxialGlobal+BASR-g6-Ref** (7.93M) | **`false`** | BandFFT + d322 | **23.4908 / 0.8966** | **27.5600 / 0.9640** | **25.9897 / 0.9347** | [`02sg8ihp`](https://swanlab.cn/@xieyh/dehaze-probes/runs/02sg8ihp) |
 
-> 异常中断续训命令（每 `1000` iter 自动落盘 `.state` 断点，`CPU_AFFINITY=0-7,12-31`）：
-> ```bash
-> CPU_AFFINITY=0-7,12-31 bash research/015_dense_upper_bound/tools/launch_probe.sh 0 research/015_dense_upper_bound/probe_015c_axial_basr_maritime.yml research/015_dense_upper_bound/run_015c_resume1 18500 --auto_resume
-> CPU_AFFINITY=0-7,12-31 bash research/015_dense_upper_bound/tools/launch_probe.sh 1 research/015_dense_upper_bound/probe_015d_norot_only.yml research/015_dense_upper_bound/run_015d_resume1 18500 --auto_resume
-> ```
+- **三项因果拆解结论**：
+  1. **纯海事方向先验（`015d − 014d`，仅关闭 `use_rot=false`）**：Dense **+0.872** / Mist **+0.673** / Moderate **+0.577 dB**，0 额外参数、0 采样偏置，实证海事景深垂直各向异性先验被传统 `rot90/vflip` 严重破坏；
+  2. **`BandBalancedFFTLoss + dense322`（`015b − 015d`）**：Dense **+0.461** / Moderate **+0.379** / Mist −0.003 dB；
+  3. **纯架构升级 `AxialGlobalProfile + BASR-g6-Refine`**：在 `use_rot=true`（`015a − 014d`：+0.320 / +0.392 / +0.041 dB）与 `use_rot=false`（`015c − 015b`：+0.229 / +0.151 / +0.077 dB）两组条件下均实现**全 6 项指标一致正增益**，`015c` 8k 末端 `diag_basr_gain=1.207, diag_basr_gain_p95=1.444, diag_basr_refine=0.132`，5h13m 完训零异常。
 
-*(两组均已在 iter 100 实测打通 SwanLab 云端标量同步，预计 5–6 小时完成，完训后统一回填完整因子消融表。)*
+---
+
+## 4. 正式 100k 终版主干晋级占号：`015e`（方案 1，面向 *Ocean Engineering* 公平主表完全体）
+
+- **定位**：围绕 **`015e_MaritimeSFNetV2_OWHscreened_100k_B16G2`** 作为本篇海事去雾论文（目标 *Ocean Engineering*）的最终主干架构与公平训练范式：
+  - **架构**：完整 `MaritimeSFNet-V2`（`014d` + `AxialGlobalProfile` + $C^2$ `BASR(g_max=6.0, refine=true)`，7.931M 训练 / 4.648M 折叠）；
+  - **公平训练范式（方案 1）**：严格采用原始 **1:1:1 冻结 `v2` 训练清单（移除 `dense322` 重采样，杜绝主表采样分布争议）** + 海事方向一致性（`use_rot: false, use_hflip: true`）+ `BandBalancedFFTLoss(low_weight=0.00607, cutoff=0.02)`；
+  - **配置与评测**：训练配置 `options/train/MaritimeSFNet/train_MaritimeSFNet_015e_owh_100k_ddp.yml`，官方 2,711 图终评配置 `options/test/MaritimeSFNet/test_MaritimeSFNet_015e_owh_official.yml`；
+  - **硬件预检与运行规范（`d533` 双 RTX 3090 DDP，`bs=8/GPU`，有效 batch 16）**：
+    - 预检对比：`high_res` 20.64 GiB / 1.04 s/it、**`l1_l2` 14.55 alloc / 17.31 GiB resv / 1.10 s/it（选定，每卡留 6+ GiB 余量防 DDP/验证 OOM）**、`all` 9.29 GiB / 1.21 s/it；
+    - 强制 **`taskset -c 0-7,12-31`** 避开 `d533` i9-14900K Vmin Shift 退化核（逻辑 CPU 8–11），强制 `NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1`、`save_checkpoint_freq: 2000`、`val_freq: 4000`、原生 SwanLab 正式云端项目 **`dehaze`**。
+
+*(启动验证后回填 `015e` PID、实测 DDP 速度/显存与 SwanLab `dehaze` 运行链接。)*

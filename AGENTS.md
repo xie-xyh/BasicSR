@@ -111,12 +111,12 @@ options/train/DEANet/           # DEA-Net 去雾训练配置（train_DEANet_mixe
 options/train/FreqDA/           # FreqDA 自监督域适配训练配置（005 系列，冻结 004a 骨架）
 options/train/SDLoRA/           # SDLoRA 单步扩散去雾训练配置（002 基线，Dense 子集 LoRA 适配）
 options/train/LMHaze/           # LMHaze OWH 全量配对训练配置（011a，150k，内部可学习路由器）
-options/train/MaritimeSFNet/    # MaritimeSFNet 正式主干训练配置（014d 100k OWH v2 协议，原生 SwanLab dehaze）
+options/train/MaritimeSFNet/    # MaritimeSFNet 正式主干训练配置（014d 100k OWH v2 协议 + 015e 100k 终版主干 DDP，原生 SwanLab dehaze）
 options/test/SRResNet_SRGAN/    # SR 测试配置模板
 options/test/DEANet/            # DEA-Net 去雾测试配置（按子集分别输出指标）
 options/test/SDLoRA/            # SDLoRA 去雾测试配置（Dense 主测 + Mist/Moderate 泛化观察）
 options/test/LMHaze/            # LMHaze OWH 三子集测试配置
-options/test/MaritimeSFNet/     # MaritimeSFNet 官方 2,711 图三子集终评测试配置
+options/test/MaritimeSFNet/     # MaritimeSFNet 官方 2,711 图三子集终评测试配置（014d / 015e）
 inference/                      # inference_esrgan.py / inference_swinir.py 单图推理范例
 scripts/data_preparation/       # extract_subimages.py, create_lmdb.py, generate_meta_info.py,
                                 # filter_min_size.py（按最小边长过滤成对数据集，生成软链接副本）
@@ -364,6 +364,7 @@ python basicsr/test.py  -opt /tmp/smoke_test.yml       # 测试应正常加载 c
 - **探针与正式实验隔离**：`probe_*` 配置必须设置 `path.experiments_root: experiments/probes`、`logger.tb_logdir: tb_logger/probes`、`logger.swanlab.project: dehaze-probes`；`research/011_wavelet_unet/tools/launch_probe.sh` 启动前强制校验，正式实验仍使用 `experiments/`、`tb_logger/` 与 SwanLab `dehaze`。`logger.tb_logdir` 缺省时保持原 `<repo>/tb_logger` 行为。
 - **011 协议资料位置**：数据清单、协议配置与评估证据保存在 `research/011_wavelet_unet/protocol_v1_20261118/` 和 `protocol_v2_20261118/`；011h/011n/011p 的正式模型位于 `experiments/<实验名>/`，对应曲线位于 `tb_logger/<实验名>/`，不再使用 `experiments/011_protocol_*` 或其中的代码快照。
 - **冒烟/探针记录不留存**：冒烟测试（smoke_*）与短期探针（probe_*、sanity_*）产生的 `experiments/` 训练记录在验证通过、结论写入 `research/` 研究日志后即可删除，无需保留 checkpoint 与可视化；正式实验目录遵循 §4 命名约定，散落的 `*_nohup.log` 与目录内 train log 重复，可一并清理。
+- **`d533` 硬件避核硬约束（必守！）**：`d533` 的 Intel i9-14900K 两颗 6.0 GHz 特挑核（物理 Core 4/5，**逻辑 CPU `8–11`**）存在 Vmin Shift 退化缺陷，调度到这些核会导致训练随机 `SIGSEGV (-11)` 或整机 Kernel Panic。**在 `d533` 上启动任何训练/评估任务时，必须通过 `taskset -c 0-7,12-31`（或启动脚本环境变量 `CPU_AFFINITY=0-7,12-31`）避开逻辑核 `8–11`**；双卡 3090 DDP 同时建议加 `NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1`。（已连续 5 轮 26+ GPU·h 实测零崩溃。）
 
 ## 10. 与 BasicSR-Tutorial-v0.5.pdf 章节对照
 
