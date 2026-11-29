@@ -1,0 +1,75 @@
+# MaritimeSFNet-V2 (015e) 100k 真实海雾 OWH/real-test（500 张，无 GT）全套 6 项无参考评测配置
+# 与 test_004a_realtest.yml / test_MaritimeSFNet_014d_owh_realtest.yml 完全同口径，保存 500 张去雾产物图至 results/
+# 运行（d533 务必 taskset 避核 8-11）：
+#   HF_ENDPOINT=https://hf-mirror.com taskset -c 0-7,12-31 CUDA_VISIBLE_DEVICES=0 python basicsr/test.py -opt options/test/MaritimeSFNet/test_MaritimeSFNet_015e_owh_realtest.yml
+
+name: 015e_MaritimeSFNetV2_OWHscreened_100k_B16G2_realtest
+model_type: MaritimeSFModel
+scale: 1
+num_gpu: 1
+manual_seed: 0
+
+datasets:
+  test_1:
+    name: OWH-real-test
+    type: SingleImageDataset
+    dataroot_lq: datasets/OWH/real-test
+    io_backend:
+      type: disk
+
+network_g:
+  type: MaritimeSFNet
+  widths: [36, 72, 144]
+  depths: [3, 3, 8]
+  use_reparam: true
+  use_cd: true
+  channel_spatial_attn: true
+  use_aniso_lk: true
+  lfm_cutoff_img: 0.025
+  lfm_edge_img: 0.01
+  lfm_mod_grids: [8, 16]
+  lk_strip: 31
+  lk_square: 15
+  use_axial_global: true
+  axial_kernel: 7
+  fcsf_scene_context: true
+  fcsf_alpha_bias: -1.2
+  basr_symmetric: true
+  basr_scene_gate: true
+  basr_g_max: 6.0
+  basr_refine: true
+  use_l2_aniso_lk: true
+  l2_lk_strip: 15
+  l2_lk_square: 7
+  use_mimo_input: true
+  use_deep_supervision: false
+  activation_checkpointing: false
+
+path:
+  pretrain_network_g: experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth
+  param_key_g: params_ema
+  strict_load_g: true
+
+val:
+  save_img: true
+  suffix: null
+  pbar: true
+  metrics:
+    fade:
+      type: calculate_fade
+      better: lower
+    niqe:
+      type: calculate_niqe
+      better: lower
+    brisque:
+      type: calculate_brisque
+      better: lower
+    musiq:
+      type: calculate_musiq
+      better: higher
+    maniqa:
+      type: calculate_maniqa
+      better: higher
+    clipiqa:
+      type: calculate_clipiqa
+      better: higher
