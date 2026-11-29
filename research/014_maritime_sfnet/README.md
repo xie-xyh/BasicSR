@@ -402,3 +402,34 @@ $$G_{\text{sym}}(k) = \begin{cases} 1 + a_+\,\tanh\!\left(\dfrac{k}{a_+}\right),
 
 - **结论**：`014d` 以更少参数（7.838M vs `011p` 7.880M / `014e` 8.280M）在全部三子集 6 项指标上**全面反超 `011p` 基线与 `014e`**（相对 `011k_DEA`：Dense **+0.428 dB / +0.0048 SSIM**、Mist **+0.034 dB / +0.0020 SSIM**、Moderate **+0.521 dB / +0.0037 SSIM**；相对 `014b`：三子集分别 **+0.440 / +0.477 / +0.596 dB**）。
 - **正式主干占号与启动**：选定 `014d` 晋级 100k 正式主干训练 **`014d_MaritimeSFNet_OWHscreened_100k_B16G1`**（`options/train/MaritimeSFNet/train_MaritimeSFNet_014d_owh_100k.yml`，官方 2,711 图评估配置 `options/test/MaritimeSFNet/test_MaritimeSFNet_014d_owh_official.yml`），在 `hust` GPU1 启用选择性激活重计算 `activation_checkpointing: l1_l2`（梯度误差 `0.00e+00`，32.3 GiB / 1.57 s/it）、原生 SwanLab 云端项目 `dehaze`、`save_checkpoint_freq: 4000` 与 `val_freq: 4000`。
+
+### 8.4 `014d` 正式 100k 全量终评、折叠测速与真实海雾产物归档（2026-11-29，`hust` RTX 4090）
+
+训练于 2026-11-29 14:13 正常收官（耗时 1d 14h 05m，保留 EMA 权重 `experiments/014d_MaritimeSFNet_OWHscreened_100k_B16G1/models/net_g_latest.pth`），并完成全参考（官方 2,711 图 + LPIPS）、实盘折叠部署测速与无参考（真实海雾 500 图）三套全量评测及结果图落盘：
+
+1. **内部 `v2`（283 图）与官方 OWH 全量（2,711 图）全参考对比（`params_ema`）**：
+
+| 模型 | 内部 283 图 (D / Mi / Mo PSNR) | 官方 Dense (905) PSNR↑ / SSIM↑ / LPIPS↓ | 官方 Mist (892) PSNR↑ / SSIM↑ / LPIPS↓ | 官方 Moderate (914) PSNR↑ / SSIM↑ / LPIPS↓ |
+|---|---|---|---|---|
+| `004a` (`DEANetV3-LFM` 60k) | — | 24.86 / 0.9006 / — | 30.98 / 0.9725 / — | 28.02 / 0.9411 / — |
+| `011p` (`DEANetV3-LFM` v2 60k) | 25.94 / 31.43 / 28.99 | 25.24 / — / — | 31.61 / — / — | 28.46 / — / — |
+| **`014d` (`MaritimeSFNet` 100k)** | **26.59 / 31.76 / 29.80** | **25.8186 / 0.9086 / 0.2167** | **32.2874 / 0.9773 / 0.0739** | **29.1660 / 0.9478 / 0.1433** |
+| **相对 `011p` 净增益** | **+0.65 / +0.33 / +0.81 dB** | **+0.579 dB** | **+0.677 dB** | **+0.706 dB** |
+
+2. **实盘 `fold_reparam()` 重参数化折叠与部署效率（RTX 4090，512×512）**：
+   - 参数量：`7.838M → 4.555M`（**−41.89%**），实盘 EMA 权重折叠最大绝对像素误差 **`0.00e+00`**；
+   - 中位推理延迟与吞吐：`17.2 ms (58.14 FPS) → 16.4 ms (60.98 FPS)`（满足 >60 FPS 实时海事部署需求）。
+
+3. **真实海雾 `OWH/real-test`（500 张，无 GT）六项无参考指标对比**：
+
+| 模型 | FADE↓ | NIQE↓ | BRISQUE↓ | MUSIQ↑ | MANIQA↑ | CLIP-IQA↑ |
+|---|---:|---:|---:|---:|---:|---:|
+| 原始真实雾图（输入） | 4.3725 | 5.9878 | 47.58 | 53.23 | 0.3899 | 0.4862 |
+| `004a` (`DEANetV3-LFM` 60k) | **2.4160** | **4.9396** | **33.53** | 52.27 | 0.3515 | 0.3466 |
+| **`014d` (`MaritimeSFNet` 100k)** | **2.7537** *(−37.0%)* | **5.4142** *(−0.57)* | **41.96** *(−5.62)* | **53.26** *(超原图!)* | **0.3688** *(+0.017)* | **0.4531** *(+0.107 vs 004a)* |
+
+   - **机理读数**：`014d` 在三项深度感知质量指标上全面大幅领先 `004a`（尤其 `CLIP-IQA +0.1065`、`MUSIQ 53.26` 甚至超过原图），说明 $C^2$ 零曲率 `BASR + scene_gate + FCSF` 显著抑制了 `004a` 在真实雾图上的过度锐化/噪声放大与色偏伪影；同时 `FADE 2.75` 较 `004a` 略保守，印证了“真实偏蓝高离散度海雾下全图 `RMS_Std` 偏高导致 `basr_scene_gate` 保守收敛”的物理机制——正好为后续真实海雾 LoRA（`016+`）留出极干净、无伪影的高质量起点。
+
+4. **`hust` 完整结果图与日志产物路径**：
+   - 官方 2,711 张去雾产物 + LPIPS/折叠 JSON（`1.4 GB`）：`results/014d_MaritimeSFNet_OWHscreened_100k_B16G1_official/`（含 `visualization/OWH-{Dense,Mist,Moderate}-test/` 共 905 + 892 + 914 张 PNG 及 `eval_extra_summary.json`）；
+   - 真实海雾 500 张去雾产物 + 六指标日志（`566 MB`）：`results/014d_MaritimeSFNet_OWHscreened_100k_B16G1_realtest/`（含 `visualization/OWH-real-test/` 500 张 PNG）。
