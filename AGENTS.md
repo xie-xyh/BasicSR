@@ -303,10 +303,11 @@ def calculate_my_metric(img, img2, **kwargs):
 4. **数据**：按 `datasets/README.md` 组织软链接；雾图与 GT 同名成对存放。
 5. **验证**：先 `--debug` 跑通，再短迭代正式跑，最后全量训练。
 
-## 7. Git 提交约定（强制）
+## 7. Git 提交与三端同步约定（强制）
 
-**每次完成修改后，必须立即用中文提交本次改动**，让所有变更可追溯、可回滚。具体要求：
+**本仓库在本地（Mac）、`hust`、`d533` 三端并行协作，每次开发前必须先 pull 最新分支，每次完成修改后必须立即用中文 commit 并 push 到 `origin`**，避免三端不同步或分支分叉。具体要求：
 
+- **开发前必先 pull**：开始任何开发或修改前，先执行 `git pull`（优先 `--ff-only`；若本地已有未推提交则结合实际合理 merge/rebase）拉取 `origin` 最新分支，确保基于最新代码工作；
 - 提交前须按 §8 的配方完成验证（至少通过导入检查；涉及模型/训练/数据改动的，须通过冒烟训练）；
 - 只提交与本次改动相关的文件，不夹带无关修改；工作区若存在用户进行中的其他改动，不要代为提交；
 - 提交信息使用中文，格式为 `<类型>: <一句话描述>`。类型参考：`feat` 新功能 / `fix` 修复 / `refactor` 重构 / `docs` 文档 / `data` 数据与配置 / `chore` 杂项。示例：
@@ -314,7 +315,7 @@ def calculate_my_metric(img, img2, **kwargs):
   - `fix: 修复 PairedImageDataset 在 lmdb 后端下的键读取错误`
   - `docs: 更新 AGENTS.md 中 registry 机制说明`
 - 描述里写清"做了什么、为什么"，不要写 `update`、`修改` 这类无信息量的内容；
-- 只执行 commit，**不 push**；push、amend、rebase 等共享/改写历史的操作，必须得到用户明确指示后进行；
+- **commit 后必须立即 push**：提交完成后立即执行 `git push` 同步到 `origin`（如遇远端已有新提交，先 `git pull` 整合后再 `git push`），避免三端不同步；但 `amend`、`rebase` 已推送历史、`force push`（`-f`）等改写共享历史的操作，仍必须得到用户明确指示后进行；
 - 一次改动涉及多个模块时，按模块拆成多个提交，便于回溯与 cherry-pick。
 
 ## 8. 验证与冒烟测试配方（改动后必做）
@@ -366,7 +367,7 @@ python basicsr/test.py  -opt /tmp/smoke_test.yml       # 测试应正常加载 c
 - **临时素材勿放 /tmp**：`/tmp` 会被系统定期清理，冒烟数据集等需持久的小样本放 `research/` 下。
 - **训练集尺寸过滤可代码内完成**：`PairedImageDataset` 支持 `filter_min_size: true`（按 gt_size 在构建时过滤小图，仅读 header，24k 对约 2.5s），与 `scripts/data_preparation/filter_min_size.py` 的软链接副本等价（Mixed 512 过滤两者均为 20399 对）；val/test 阶段无 gt_size 不触发。
 - **SwanLab 收尾**：训练正常结束或异常退出（如 OOM）时框架会自动 `swanlab.finish()`（`basicsr/utils/logger.py::finish_swanlab_logger`，init 时 atexit 注册 + train.py 末尾显式调用），看板不会再挂着"运行中"。
-- **多机同步约定**：本仓库在两台服务器上开发（本机 + 远端 `basicsr2`，2026-11-14 起为 `xieyuhang@8.162.26.164:57692`（主机 ubuntu-MS-7E06），仓库路径 `/home/xieyuhang/Learn/BasicSR`（该路径已有 109G 旧副本，增量同步），已配置 SSH 密钥免密与 `~/.ssh/config` 别名；注意 `xyy@8.162.26.164:62546` 即本机自身的端口转发，不是另一台机器。2026-11-14 经 `scripts/sync_full_mirror.sh` 做首次镜像（含 `.git`、models、training_states、results 等，排除 `experiments/*/visualization/` 约 282G 训练过程快照，实传约 59G，日志 `research/sync_full_20261114.log`）；远端 conda 环境与 OWH 数据集尚未在新账号下复刻核验，使用前需重新确认）。代码/配置/`research/` 日志一律走 git（GitHub origin）；实验产物（`experiments/`、`results/`、`tb_logger/`、`swanlog/`）用 `scripts/sync_experiments.sh push|pull|both` 同步，`experiments/` 默认排除 `training_states/` 与 `visualization/`（`--full` 全量；`results/` 下的可视化是评估结果本体，始终同步）。**实验编号撞名防范**：任一台机器开跑新实验前，必须先在本机"占号"（确定编号与 name）、提交并 push 到 origin，另一台机器 pull 后再开跑，禁止两台机器并发使用同一编号。
+- **多机同步约定（三端协作）**：本仓库在本地 Mac（`/Users/xieyh/Desktop/BasicSR`）、`hust`（`xyy@8.162.26.164:62546`，路径 `/home/yxy/xyy/Learn/BasicSR`）与 `d533`（`xieyuhang@8.162.26.164:57692`，路径 `/home/xieyuhang/Learn/BasicSR`，旧别名 `basicsr2`）三端协作开发。代码/配置/`research/` 日志一律走 git（GitHub `origin`），并严格遵循 §7 **开发前先 `git pull`、提交后立即 `git push`**，避免三端长期积压未推提交导致分叉；实验产物（`experiments/`、`results/`、`tb_logger/`、`swanlog/`）用 `scripts/sync_experiments.sh push|pull|both` 同步，`experiments/` 默认排除 `training_states/` 与 `visualization/`（`--full` 全量；`results/` 下的可视化是评估结果本体，始终同步）。**实验编号撞名防范**：任一台机器开跑新实验前，必须先 `git pull` 核对最新编号，再在本机"占号"（确定编号与 name）、提交并 push 到 `origin`，其他机器 pull 后再开跑，禁止多端并发使用同一编号。
 - **探针与正式实验隔离**：`probe_*` 配置必须设置 `path.experiments_root: experiments/probes`、`logger.tb_logdir: tb_logger/probes`、`logger.swanlab.project: dehaze-probes`；`research/011_wavelet_unet/tools/launch_probe.sh` 启动前强制校验，正式实验仍使用 `experiments/`、`tb_logger/` 与 SwanLab `dehaze`。`logger.tb_logdir` 缺省时保持原 `<repo>/tb_logger` 行为。
 - **011 协议资料位置**：数据清单、协议配置与评估证据保存在 `research/011_wavelet_unet/protocol_v1_20261118/` 和 `protocol_v2_20261118/`；011h/011n/011p 的正式模型位于 `experiments/<实验名>/`，对应曲线位于 `tb_logger/<实验名>/`，不再使用 `experiments/011_protocol_*` 或其中的代码快照。
 - **冒烟/探针记录不留存**：冒烟测试（smoke_*）与短期探针（probe_*、sanity_*）产生的 `experiments/` 训练记录在验证通过、结论写入 `research/` 研究日志后即可删除，无需保留 checkpoint 与可视化；正式实验目录遵循 §4 命名约定，散落的 `*_nohup.log` 与目录内 train log 重复，可一并清理。
