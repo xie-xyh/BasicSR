@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Detached parallel launcher for 017 MaritimeLoRA experiments on hust GPU 1.
+# Each run trains via BasicSR (logging live to SwanLab) and automatically chains
+# full 500-image real-test 6-NR + 016a P(hazy) + synthetic anti-forgetting eval.
+#
+# Usage:
+#   bash research/017_maritime_lora/tools/launch_wave.sh 1 \
+#     options/train/MaritimeLoRA/train_MaritimeLoRA_017a_clip_h2c.yml \
+#     options/train/MaritimeLoRA/train_MaritimeLoRA_017b_clip_nss.yml \
+#     options/train/MaritimeLoRA/train_MaritimeLoRA_017c_dual_gated.yml
+
+set -euo pipefail
+
+GPU_ID="${1:?Pass GPU_ID as arg 1 (e.g. 1)}"
+shift
+if [ "$#" -lt 1 ]; then
+  echo "Usage: $0 <gpu_id> <cfg1.yml> [cfg2.yml ...]" >&2
+  exit 1
+fi
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+PY_BIN="/home/yxy/xyy/miniconda3/envs/basicsr/bin/python"
+if [ ! -x "$PY_BIN" ]; then
+  PY_BIN="$(which python)"
+fi
+
+mkdir -p "${REPO_ROOT}/experiments/017_logs"
+
+for CFG in "$@"; do
+  EXP_NAME="$("$PY_BIN" -c "import yaml; print(yaml.safe_load(open('${REPO_ROOT}/${CFG}'))['name'])")"
+  LOG_FILE="${REPO_ROOT}/experiments/017_logs/${EXP_NAME}.runner.log"
+  if pgrep -f "basicsr/train.py -opt ${CFG}" >/dev/null 2>&1; then
+    echo "[SKIP] Already running: ${EXP_NAME}"
+    continue
+  fi
+
+  setsid bash -c "
+    set -euo pipefail
+    cd '${REPO_ROOT}'
+    export CUDA_VISIBLE_DEVICES='${GPU_ID}'
+    export OMP_NUM_THREADS=2
+    export MKL_NUM_THREADS=2
+    echo \"[START] \$(date '+%F %T') ${EXP_NAME} on GPU ${GPU_ID}\"
+    '${PY_BIN}' -u basicsr/train.py -opt '${CFG}'
+    echo \"[EVAL]  \$(date '+%F %T') Running full 500-image real-test + anti-forgetting eval for ${EXP_NAME}\"
+    '${PY_BIN}' -u research/017_maritime_lora/tools/eval_017_realtest.py \
+      --train-cfg '${CFG}' \
+      --ckpt 'experiments/${EXP_NAME}/models/net_g_latest.pth' \
+      --param-key params_ema \
+      --exp-name '${EXP_NAME}'
+    echo \"[DONE]  \$(date '+%F %T') ${EXP_NAME}\"
+  " > "${LOG_FILE}" 2>&1 < /dev/null &
+  PID=$!
+  echo "[LAUNCHED] PID=${PID} GPU=${GPU_ID} EXP=${EXP_NAME} LOG=${LOG_FILE}"
+  sleep 8
+done
