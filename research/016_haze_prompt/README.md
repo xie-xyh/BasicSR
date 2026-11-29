@@ -90,4 +90,28 @@ python research/016_haze_prompt/tools/export_haze_prompt.py \
 - 自动导出与独立工具重新导出的张量逐元素完全一致；
 - 导出 prompt 可由 `HazePromptLearner.load_prompt()` 恢复，并在 CoA 同款 FP16 CLIP 文本编码路径中输出有限值的 `[2,512]` 特征。
 
-冒烟实验目录已按仓库约定清理；下载的 `experiments/pretrained_models/clip/ViT-B-32.pt` 保留供正式训练使用。正式 8000 iter 训练尚未启动。
+冒烟实验目录已按仓库约定清理；下载的 `experiments/pretrained_models/clip/ViT-B-32.pt` 保留供正式训练使用。
+
+## 6. 正式训练、SwanLab 与官方测试集分类评估
+
+`016a` 已于 2026-11-29 在 `hust` 的 RTX 4090 上完成 8000 iter，训练耗时 **2 分 51 秒**。最终内部留出验证：CE **0.255104**、准确率 **88.4956%**、hazy recall **93.2692%**、clean recall **84.4262%**。核心产物为 `experiments/016a_HazePrompt_OWHunpaired_8k_B16G1/haze_prompt.pth`。
+
+已有 TensorBoard 标量已离线补传至 SwanLab，无需重跑：[`dehaze/mc0wrmb4`](https://swanlab.cn/@xieyh/dehaze/runs/mc0wrmb4)，共 12 个标量、582 个数据点。
+
+使用 `tools/evaluate_haze_prompt.py` 对官方测试集进行零训练分类评估：Mist/Moderate/Dense 各包含成对 hazy/clear，real-test 仅包含 500 张真实雾图；总计 **5922 张**。预处理与训练验证一致，阈值为 `P(hazy) >= 0.5`。结果保存在 `results/016a_haze_prompt_classification/summary.json` 和逐图 `predictions.csv`。
+
+| 测试集 | hazy recall | 平均 P(hazy)（雾图） | clear recall | hazy+clear 总体准确率 |
+|---|---:|---:|---:|---:|
+| Mist（892 + 892） | **54.93%**（490/892） | 0.5458 | **98.65%**（880/892） | 76.79% |
+| Moderate（914 + 914） | **93.44%**（854/914） | 0.8924 | **98.25%**（898/914） | 95.84% |
+| Dense（905 + 905） | **99.23%**（898/905） | 0.9757 | **98.34%**（890/905） | 98.78% |
+| 三子集合计（2711 + 2711） | **82.70%**（2242/2711） | 0.8062 | **98.41%**（2668/2711） | **90.56%** |
+| real-test（500 真实雾图，无 clear） | **97.80%**（489/500） | 0.9263 | — | 不适用 |
+
+结论：平均雾图概率呈 **Mist < Moderate < Dense** 的明确单调关系，且真实海雾召回率较高；但 Mist 有 402/892 被判为 clear，说明当前二分类 prompt 对轻雾不够敏感，不能作为可靠的全浓度雾分类器。real-test 的 97.80% 只是在“该目录全部为真实雾图”前提下的召回率，不代表真实域完整二分类准确率；平均概率也未经过物理雾浓度标定。
+
+复现命令：
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python research/016_haze_prompt/tools/evaluate_haze_prompt.py
+```
