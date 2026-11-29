@@ -22,6 +22,7 @@ version.py
 !research/014_maritime_sfnet/paper_method_kit/figures/*.html
 !research/014_maritime_sfnet/paper_method_kit/figures/*.png
 !research/014_maritime_sfnet/paper_method_kit/figures/assets/*.png
+!research/literature_survey_2024_2026/*.html
 research/014_maritime_sfnet/paper_method_kit/analysis/*.npz
 research/014_maritime_sfnet/paper_method_kit/analysis/**/*.npz
 research/014_maritime_sfnet/paper_method_kit/latex/*.aux
