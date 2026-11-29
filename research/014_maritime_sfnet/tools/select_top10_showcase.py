@@ -120,36 +120,50 @@ def _compute_lpips_pair(loss_fn, img_path: Path, gt_path: Path) -> float:
     return float(loss_fn(t_im.unsqueeze(0).cuda(), t_gt.unsqueeze(0).cuda()).item())
 
 
-def _annotate_panel(img: np.ndarray, title: str, subtitle: str, target_h: int = 360) -> np.ndarray:
+def _put_fitted_text(canvas: np.ndarray, text: str, x: int, y: int, max_w: int,
+                     base_scale: float, color: tuple, thickness: int) -> None:
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    scale = base_scale
+    while scale > 0.30:
+        (tw, _), _ = cv2.getTextSize(text, font, scale, thickness)
+        if tw <= max_w:
+            break
+        scale -= 0.03
+    cv2.putText(canvas, text, (x, y), font, scale, color, thickness, cv2.LINE_AA)
+
+
+def _annotate_panel(img: np.ndarray, title: str, subtitle: str, target_w: int = 480) -> np.ndarray:
     h, w = img.shape[:2]
-    scale = target_h / float(h)
-    new_w = max(1, int(round(w * scale)))
-    resized = cv2.resize(img, (new_w, target_h), interpolation=cv2.INTER_AREA)
+    scale = target_w / float(w)
+    new_h = max(1, int(round(h * scale)))
+    resized = cv2.resize(img, (target_w, new_h), interpolation=cv2.INTER_AREA)
     bar_h = 54
-    canvas = np.full((target_h + bar_h, new_w, 3), 248, dtype=np.uint8)
+    canvas = np.full((new_h + bar_h, target_w, 3), 248, dtype=np.uint8)
     canvas[bar_h:, :] = resized
-    cv2.putText(canvas, title, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (20, 20, 20), 2, cv2.LINE_AA)
-    cv2.putText(canvas, subtitle, (8, 44), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (45, 75, 130), 1, cv2.LINE_AA)
+    max_w = target_w - 16
+    _put_fitted_text(canvas, title, 8, 22, max_w, 0.58, (20, 20, 20), 2)
+    _put_fitted_text(canvas, subtitle, 8, 44, max_w, 0.48, (45, 75, 130), 1)
     return canvas
 
 
-def _make_triplet(row: dict, target_h: int = 360) -> np.ndarray:
+def _make_triplet(row: dict, target_w: int = 480) -> np.ndarray:
     lq = _read_bgr(Path(row['lq_path']))
     out = _read_bgr(Path(row['out_path']))
     gt = _read_bgr(Path(row['gt_path']))
+    rank_prefix = f"#{row['rank']:02d} " if 'rank' in row else ''
     p1 = _annotate_panel(
-        lq, f"Hazy Input ({row['stem']})",
+        lq, f"{rank_prefix}Hazy Input ({row['stem']})",
         f"PSNR {row['psnr_in']:.2f} | SSIM {row['ssim_in']:.4f} | LPIPS {row['lpips_in']:.3f}",
-        target_h=target_h)
-    v4_tag = f" | vs 004a +{row['delta_vs_004a']:.2f}" if row.get('delta_vs_004a') is not None else ''
+        target_w=target_w)
+    v4_tag = f" | +{row['delta_vs_004a']:.2f} vs 004a" if row.get('delta_vs_004a') is not None else ''
     p2 = _annotate_panel(
-        out, f"014d MaritimeSFNet (+{row['delta_psnr']:.2f} dB{v4_tag})",
+        out, f"014d (+{row['delta_psnr']:.2f} dB{v4_tag})",
         f"PSNR {row['psnr_out']:.2f} | SSIM {row['ssim_out']:.4f} | LPIPS {row['lpips_out']:.3f}",
-        target_h=target_h)
+        target_w=target_w)
     p3 = _annotate_panel(
         gt, "Ground Truth (Clear)",
         f"{row['width']}x{row['height']} | MSE -{row['mse_reduction_pct']:.1f}%",
-        target_h=target_h)
+        target_w=target_w)
     sep = np.full((p1.shape[0], 8, 3), 255, dtype=np.uint8)
     return np.concatenate([p1, sep, p2, sep, p3], axis=1)
 
@@ -333,17 +347,17 @@ def main():
             cv2.imwrite(str(item_dir / '03_gt.png'), _read_bgr(Path(r['gt_path'])))
             if r['base_path']:
                 cv2.imwrite(str(item_dir / '04_004a.png'), _read_bgr(Path(r['base_path'])))
-            trip = _make_triplet(r, target_h=340)
+            trip = _make_triplet(r, target_w=540)
             cv2.imwrite(str(item_dir / 'triplet_annotated.png'), trip)
-            overview_rows.append(_make_triplet(r, target_h=240))
+            overview_rows.append(_make_triplet(r, target_w=460))
 
         # Assemble 10-row overview sheet
         max_w = max(im.shape[1] for im in overview_rows)
-        header = np.full((46, max_w, 3), 235, dtype=np.uint8)
-        cv2.putText(
+        header = np.full((48, max_w, 3), 235, dtype=np.uint8)
+        _put_fitted_text(
             header,
-            f'{subset} — Top-10 Paper Showcase (014d MaritimeSFNet 100k)',
-            (12, 31), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (15, 25, 45), 2, cv2.LINE_AA)
+            f'{subset} | Top-10 Paper Showcase (014d MaritimeSFNet 100k)',
+            12, 32, max_w - 24, 0.85, (15, 25, 45), 2)
         sep_h = np.full((6, max_w, 3), 220, dtype=np.uint8)
         stacked = [header]
         for im in overview_rows:
