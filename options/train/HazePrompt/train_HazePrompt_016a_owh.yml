@@ -12,8 +12,8 @@ datasets:
   train:
     name: OWH-unpaired-train
     type: UnpairedHazePromptDataset
-    dataroot_lq: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/hazy
-    dataroot_gt: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/clean
+    dataroot_lq: datasets/OWH/Unpaired/train/hazy
+    dataroot_gt: datasets/OWH/Unpaired/train/clean
     io_backend:
       type: disk
     val_ratio: 0.05
@@ -33,8 +33,8 @@ datasets:
   val:
     name: OWH-unpaired-val
     type: UnpairedHazePromptDataset
-    dataroot_lq: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/hazy
-    dataroot_gt: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/clean
+    dataroot_lq: datasets/OWH/Unpaired/train/hazy
+    dataroot_gt: datasets/OWH/Unpaired/train/clean
     io_backend:
       type: disk
     val_ratio: 0.05
