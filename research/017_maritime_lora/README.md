@@ -38,13 +38,14 @@
 
 ## 3. Auto-Research 并行探索矩阵（`hust` GPU 1 · 48 GB RTX 4090）
 
-### Wave 1：三大正交范式并行基线（同时跑 3 组，单组 3,000 iter，每 600 iter 在 `OWI-val100` 实时记录 FADE/NIQE/BRISQUE 到 SwanLab）
+### Wave 1：四大正交范式并行基线（同时跑 4 组，单组 3,000 iter，每 600 iter 在 `OWI-val100` 实时记录 FADE/NIQE/BRISQUE 到 SwanLab）
 
 | 编号 | 配置文件 | LoRA 模式 | 核心损失范式 | 核心验证假设 |
 |---|---|---|---|---|
 | **`017a`** | `train_MaritimeLoRA_017a_clip_h2c.yml` | `physics_4groups` (`r=8`) | `CLIP(prob + H2C)` + `VGG_cnt(norm)` + `Chroma/HF/Range Guard` | 验证纯 `016a/haze_prompt.pth` + BiLaLoRA H2C 在真实海雾上的净去雾力与防偏色稳定性 |
 | **`017b`** | `train_MaritimeLoRA_017b_clip_nss.yml` | `physics_4groups` (`r=8`) | `017a` + **真实清海图 `VGG_style` + `MSCN_NSS`** + 温和 `Hinge-DCP` | 验证引入 `OWH/Unpaired/train/clean` 自然场景统计对齐能否实现 `FADE / NIQE / BRISQUE` 三指标同步大降 |
 | **`017c`** | `train_MaritimeLoRA_017c_dual_gated.yml` | `physics_gated` (`r=8`) | `017b` + **合成 OWH 每 4 步回放** + `CLIP_clean_align` + 模块门控 | 对标 CoA/BiLaLoRA/BiProLoRA：检验双域稳压 + 自动门控是否拿到最佳真实/合成帕累托前沿 |
+| **`017d`** | `train_MaritimeLoRA_017d_nss_phys_dec.yml` | `full_plus_physics` (+`dec1/2` `r=4`) | **零 CLIP**：强 `VGG_style` + `MSCN_NSS` + `Hinge-DCP` + `Dispersion` + 合成回放 | 验证脱离 `016a` 提示词的纯视觉统计/物理路线 + 解码器轻量 LoRA 能否更直接压低 `NIQE / BRISQUE / FADE` |
 
 ### Wave 2（依据 Wave 1 实测数据自动迭代）
 - 方向 1：挂载位消融（`physics_4groups` vs `full_plus_physics` vs `uniform_all` vs `dual_lora`）与秩/学习率精调；
