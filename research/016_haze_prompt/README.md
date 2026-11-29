@@ -15,13 +15,15 @@
 
 ## 2. 数据准备
 
-配置直接读取：
+原始数据来自 `/home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/`，通过 `scripts/data_preparation/setup_owh_unpaired.py` 以目录软链接整理为仓库内路径（无需复制图像）：
 
 ```text
-/home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/
+datasets/OWH/Unpaired/train/
 ├── hazy/   # 2090 张，label 0
 └── clean/  # 2441 张，label 1
 ```
+
+重建或核验命令：`python scripts/data_preparation/setup_owh_unpaired.py`。该脚本可重复执行，但不会覆盖已有非软链接目录。
 
 `UnpairedHazePromptDataset` 自动扫描图像，无需复制、重命名或生成配对清单。两个类别分别用固定种子打乱并各留出 5% 验证集，训练/验证路径严格不重叠，不使用官方测试集：
 
