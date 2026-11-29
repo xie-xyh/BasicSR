@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 def test_lora_modes_and_merge(device):
     bb_opt = dict(
-        widths=[24, 48, 96], depths=[1, 1, 2], use_reparam=True, use_cd=True,
+        widths=[24, 48, 96], depths=[1, 1, 3], use_reparam=True, use_cd=True,
         channel_spatial_attn=True, use_aniso_lk=True, lfm_cutoff_img=0.025,
         lfm_edge_img=0.01, lfm_mod_grids=[8, 16], lk_strip=15, lk_square=7,
         fcsf_scene_context=True, fcsf_alpha_bias=-1.2, basr_symmetric=True,
