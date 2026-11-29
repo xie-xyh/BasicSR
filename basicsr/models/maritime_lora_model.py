@@ -94,7 +94,10 @@ class MaritimeLoRAModel(SDLoRAModel):
 
     def feed_data(self, data):
         self.lq = data['lq'].to(self.device)
-        self.gt = data['gt'].to(self.device) if 'gt' in data else None
+        if 'gt' in data:
+            self.gt = data['gt'].to(self.device)
+        elif hasattr(self, 'gt'):
+            delattr(self, 'gt')
         self.clean_ref = data['clean_ref'].to(self.device) if 'clean_ref' in data else None
         self.syn_lq = data['syn_lq'].to(self.device) if 'syn_lq' in data else None
         self.syn_gt = data['syn_gt'].to(self.device) if 'syn_gt' in data else None
