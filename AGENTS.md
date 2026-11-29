@@ -75,6 +75,8 @@ basicsr/
 │   │                         # + FCSF(含可选场景门控) + BASR(含C²零曲率增益/场景门控/可选浓雾精修015a)，
 │   │                         # 支持无损折叠与LoRA解耦）
 │   ├── freqda_arch.py        # FreqDA（冻结 004a + 频率解耦低秩适配器，005 自监督域适配）
+│   ├── haze_prompt_arch.py   # HazePromptLearner（冻结 CLIP ViT-B/32 + 2×77×512 可学习提示词，
+│   │                         # CLIP-LiT 阶段一 / CoA haze_prompt，016）
 │   ├── sdlora_dehaze_arch.py # SDLoRADehaze 单步扩散去雾（SD2.1-base 冻结主干 + UNet LoRA，
 │   │                         # 有雾 latent 直接作为扩散起点，需 diffusers/peft 与本地 SD 权重）
 │   ├── discriminator_arch.py # UNetDiscriminatorSN (GAN 训练用)
@@ -83,6 +85,7 @@ basicsr/
 │   ├── paired_image_dataset.py   # 成对数据集（hazy/GT 训练与测试）
 │   ├── paired_logit_dataset.py   # 成对数据集 + 每幅 LQ 的 .npy 路由向量（LMHaze 外部 logit 可选）
 │   ├── single_image_dataset.py   # 仅 LQ（无 GT 的推理/测试）
+│   ├── unpaired_haze_prompt_dataset.py # 独立 hazy/clean 图像池 + 固定留出划分（016 提示词初始化）
 │   ├── transforms.py             # augment, paired_random_crop 等数据增强
 │   ├── data_util.py / data_sampler.py / prefetch_dataloader.py
 │   └── meta_info/                # DIV2K 的 meta 文件（大数据集加速用，可选）
@@ -93,6 +96,8 @@ basicsr/
 │   │                         # + 可选 fft_opt 频域损失 / gradient_opt 梯度损失，test 时 pad 到 4 的倍数）
 │   ├── sdlora_model.py       # SDLoRAModel（= DehazeModel + mod-8 测试填充 + LoRA-only 检查点/EMA）
 │   ├── freqda_model.py       # FreqDAModel（= DehazeModel + 无 GT 物理先验自监督损失 DCP/色散/TV/颜色锚）
+│   ├── haze_prompt_model.py  # HazePromptModel（CLIP 冻结、仅 prompt 做 CE；验证分类指标并导出
+│   │                         # CoA 兼容 FP16 haze_prompt.pth，016）
 │   ├── sda_model.py          # SDAModel（= DehazeModel + SDA 辅助监督 T_d/T_r/T_s，配对 GT，006a）
 │   ├── wavelet_model.py      # WaveletDehazeModel（= DehazeModel + 子带分解监督 base/coarse/fine 三路 L1，010b）
 │   ├── wavelet_unet_model.py # WaveletUNetModel（= DehazeModel + LL1/detail1 子带监督，011a）
@@ -109,6 +114,7 @@ options/train/DEANet/           # DEA-Net 去雾训练配置（train_DEANet_mixe
                                 # 003/004 结构对照系列 + train_DEANetV4_006a_sda SDA 冻结探针
                                 # + train_DEANetV5_007a_lfmx4 LFM 加厚 + train_DEANetV6_008a_dwt 小波重采样）
 options/train/FreqDA/           # FreqDA 自监督域适配训练配置（005 系列，冻结 004a 骨架）
+options/train/HazePrompt/       # CLIP-LiT 阶段一 OWH 无配对提示词初始化（016a，导出 CoA haze_prompt）
 options/train/SDLoRA/           # SDLoRA 单步扩散去雾训练配置（002 基线，Dense 子集 LoRA 适配）
 options/train/LMHaze/           # LMHaze OWH 全量配对训练配置（011a，150k，内部可学习路由器）
 options/train/MaritimeSFNet/    # MaritimeSFNet 正式主干训练配置（014d 100k OWH v2 协议 + 015e 100k 终版主干 DDP，原生 SwanLab dehaze）

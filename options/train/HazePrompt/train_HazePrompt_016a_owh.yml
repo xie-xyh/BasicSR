@@ -1,0 +1,99 @@
+# 016a：CLIP-LiT 阶段一提示词初始化，OWH 无配对 hazy/clean 双图像池
+# 启动：CUDA_VISIBLE_DEVICES=1 python basicsr/train.py -opt options/train/HazePrompt/train_HazePrompt_016a_owh.yml
+# 输出：experiments/016a_HazePrompt_OWHunpaired_8k_B16G1/haze_prompt.pth（CoA 兼容）
+
+name: 016a_HazePrompt_OWHunpaired_8k_B16G1
+model_type: HazePromptModel
+scale: 1
+num_gpu: 1
+manual_seed: 0
+
+datasets:
+  train:
+    name: OWH-unpaired-train
+    type: UnpairedHazePromptDataset
+    dataroot_lq: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/hazy
+    dataroot_gt: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/clean
+    io_backend:
+      type: disk
+    val_ratio: 0.05
+    split_seed: 0
+    balance_classes: true
+    resize_size: 256
+    clip_size: 224
+    use_hflip: true
+    use_rot: true
+    use_zoom: true
+    num_worker_per_gpu: 8
+    batch_size_per_gpu: 16
+    dataset_enlarge_ratio: 1
+    pin_memory: true
+    prefetch_mode: cpu
+
+  val:
+    name: OWH-unpaired-val
+    type: UnpairedHazePromptDataset
+    dataroot_lq: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/hazy
+    dataroot_gt: /home/yxy/xyy/datasets/OverwaterHaze-ACCV2020/train/clean
+    io_backend:
+      type: disk
+    val_ratio: 0.05
+    split_seed: 0
+    balance_classes: false
+    resize_size: 256
+    clip_size: 224
+    use_hflip: false
+    use_rot: false
+    use_zoom: false
+    num_worker_per_gpu: 0
+    batch_size_per_gpu: 1
+    prefetch_mode: ~
+
+network_g:
+  type: HazePromptLearner
+  clip_model: ViT-B/32
+  clip_download_root: experiments/pretrained_models/clip
+  context_length: 16
+  prompt_init: ~
+  temperature: 100.0
+  precision: fp32
+
+path:
+  pretrain_network_g: ~
+  strict_load_g: false
+  resume_state: ~
+
+train:
+  ema_decay: 0
+  optim_g:
+    type: Adam
+    lr: !!float 5e-6
+    weight_decay: 0.001
+    betas: [0.9, 0.999]
+  scheduler:
+    type: MultiStepLR
+    milestones: [8000]
+    gamma: 1.0
+  total_iter: 8000
+  warmup_iter: -1
+  label_smoothing: 0
+  grad_clip_norm: 0
+
+val:
+  val_freq: 500
+  save_img: false
+  pbar: false
+
+logger:
+  print_freq: 100
+  save_checkpoint_freq: 1000
+  use_tb_logger: true
+  use_swanlab: false
+  swanlab:
+    project: dehaze
+    mode: online
+    resume_id: ~
+
+dist_params:
+  backend: nccl
+  port: 29516
