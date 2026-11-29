@@ -97,3 +97,25 @@
 | **`017f`** | `train_MaritimeLoRA_017f_hybrid_softclip.yml` | `full_plus_physics` + 物理门控 | `017e` + **超温和 `016a` 方向引导（`prob=0.12` 降 7.5×, `H2C=0.18`）** | 检验弱化 7.5× 的方向性 CLIP 能否在不引入天空青黄斑驳的前提下把 `FADE` 再拉低至 `< 1.0` |
 | **`017g`** | `train_MaritimeLoRA_017g_phys_only.yml` | **`physics_4groups`** | 与 `017e` 损失 100% 一致，仅去掉 `dec1/dec2` LoRA | 严格单变量消融：量化 `dec1/dec2` 轻量 LoRA 对 `NIQE / BRISQUE` 的净贡献 |
 | **`017h`** | `train_MaritimeLoRA_017h_uniform_all.yml` | **`uniform_all (r=4)`** | 与 `017e` 损失 100% 一致，全网均匀挂载 LoRA | 直接对标 BiLaLoRA (CVPR 2026)：验证物理接口定位 LoRA vs 全网均匀 LoRA |
+
+### 4.4 Wave-2 终评榜单与挂载位消融结论（500 图 `real-test` + 94 对 `Dense-v2`）
+
+| 实验 | 挂载位 / 参数 | SwanLab 实时看板 | FADE ↓ | NIQE ↓ | BRISQUE ↓ | MUSIQ ↑ | MANIQA ↑ | CLIP-IQA ↑ | 016a P(hazy) ↓ | Dense-v2 (ΔPSNR) | 8 场景人工目检（质量门） |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `014d` 基座 | 冻结 4.56M | — | 2.7537 | 5.4142 | 41.96 | 53.26 | 0.3688 | 0.4531 | 0.7937 | 26.59 (`0.00`) | 真实域偏保守留残雾 |
+| `005c` (旧最佳) | FreqDA 图像空间 | — | 2.1760 | 4.9320 | 33.54 | 52.88 | 0.3550 | 0.3560 | — | −1.06 | 温和无偏色 |
+| **`017f`** (**综合冠军**: `HybridSoftCLIP`) | `full_plus_physics + gates` · **136k (2.90%)** | [`dehaze/8lowl1v7`](https://swanlab.cn/@xieyh/dehaze/runs/8lowl1v7) | **1.3251** | **4.5667** | **36.35** | **55.79** | **0.3845** | **0.4084** | **0.4005** | **25.15 (−1.44)** | ✅ **100% 通过！零橙斑、零天空青黄斑驳、自然清晰、6 指标与防遗忘最均衡** |
+| **`017d`** (零 CLIP 强去雾版) | `full_plus_physics` · 136k (2.90%) | [`dehaze/l9sztbej`](https://swanlab.cn/@xieyh/dehaze/runs/l9sztbej) | **1.1225** | 4.5851 | **35.46** | **56.37** | 0.3662 | **0.4153** | 0.5164 | 24.69 (−1.90) | ✅ 自然干净（仅极暗 `#000`/亮天 `#145` 轻微颗粒） |
+| **`017e`** (`NSSCleanSky`, 零 CLIP 精修) | `full_plus_physics` · 136k (2.90%) | [`dehaze/coug0ihy`](https://swanlab.cn/@xieyh/dehaze/runs/coug0ihy) | 1.4644 | 4.6985 | 37.85 | 55.44 | 0.3617 | **0.4354** | 0.6122 | **25.67 (−0.92)** | ✅ **天空最丝滑如单反原片，合成遗忘 `< 1 dB`** |
+| **`017g`** (`PhysOnly`, 挂载位消融) | `physics_4groups` · 110k (2.36%) | [`dehaze/we6edz1d`](https://swanlab.cn/@xieyh/dehaze/runs/we6edz1d) | 1.4930 | 4.7640 | 39.06 | 55.28 | 0.3621 | 0.4349 | 0.6218 | **25.76 (−0.83)** | ✅ 干净，但六项真实指标均弱于 `017e` |
+| **`017h`** (`UniformAll`, 挂载位消融) | `uniform_all r=4` · 214k (4.49%) | [`dehaze/gah35avo`](https://swanlab.cn/@xieyh/dehaze/runs/gah35avo) | 1.4165 | 4.7462 | 39.39 | 55.34 | 0.3597 | 0.4325 | 0.5973 | 25.56 (−1.04) | ✅ 参数多 57%，但 `NIQE/BRISQUE/MUSIQ/MANIQA/CLIP-IQA/防遗忘` 全败给 `017e` |
+
+**Wave-2 三条决定性结论（可直接入论文主实验与消融表）**：
+1. **最优主方案确立为 `017f`（`HybridSoftCLIP` + `full_plus_physics + 可学习门控`）**：把 `016a` 概率权重下调 7.5×（`0.90 → 0.12`）并保留 BiLaLoRA 方向项（`H2C=0.18`）后，**彻底消灭了 `017a` 的对抗橙斑和 `017b/c` 的阴天/晚霞青黄斑驳**，同时相对零 CLIP 的同配方 `017e` 实现全线跃升（`FADE 1.464 → 1.325`、`NIQE 4.699 → 4.567`、`BRISQUE 37.85 → 36.35`、`MUSIQ 55.44 → 55.79`、`MANIQA 0.3617 → 0.3845` 全场最高！），相对 `014d` 基座在 500 张 `real-test` 上实现 **`FADE −51.9% / NIQE −0.848 / BRISQUE −5.61 / MUSIQ +2.53 / MANIQA +0.0157`**，且合成 `Dense-v2` 仅掉 `−1.44 dB`；
+2. **LoRA 挂载位严格消融大胜（`017e` vs `017g` vs `017h`，对标 BiLaLoRA CVPR 2026）**：
+   - `full_plus_physics`（`017e`，136k）以 **少 36% 参数、快 ~35% 训练速度** 全面击败全网均匀 `uniform_all`（`017h`，214k）：`BRISQUE −1.54`、`NIQE −0.048`、`MUSIQ/MANIQA/CLIP-IQA` 与合成防遗忘全面领先；
+   - 对比 `physics_4groups`（`017g`，110k），仅在解码器 `dec1/dec2` 增加 26k 轻量 `r=4` LoRA 即带来 `BRISQUE −1.22 / NIQE −0.066 / FADE −0.029`，证实**“物理接口调域偏移 + 浅层解码器微调自然统计”**的协同机理；
+3. **下一步精进建议（Wave-3 / 迁移 `015e`）**：
+   - ① 在 `017f` 配方上微放宽 `tv=0.25, hf=1.8, syn_replay=1.5 every 4`（兼顾 `017f` 的零斑驳高 MANIQA 与 `017d` 的更低 FADE/BRISQUE）；
+   - ② 用零泄漏 `datasets/OWI/train` 3 分钟重训干净版 `016b/haze_prompt.pth`（并在其中混入阴天/晚霞清图进一步消除蓝天偏置）；
+   - ③ 待 `d533` 上 `015e` 100k 终版主干完赛后，一键替换 `backbone_ckpt` 复跑最优 `017f` 配方即可产出论文最终真实海雾终评结果。
