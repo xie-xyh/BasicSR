@@ -56,4 +56,16 @@
 
 ## 4. 实验记录（持续更新）
 
-*(Wave 1 验证与评测完成后自动回填)*
+### 4.1 2026-11-29 22:02 — Wave-1 四组并行启动与预检核验（`hust` GPU 1 · RTX 4090 48 GB）
+
+- **全模式单元测试通过**（`research/017_maritime_lora/tools/verify_017.py`）：`physics_4groups` / `physics_gated` / `dual_lora` / `full_plus_physics` / `uniform_all` 全部满足 step-0 严格恒等（`max_diff = 0.00e+00`）与 `merge_lora()` 无损合并（`max_diff ≤ 3.64e-06`），`0` 个冻结主干张量收到梯度；4-iter BasicSR 全链路冒烟（含 `OWI-val100` `fade/niqe/brisque` 验证与 900 KB LoRA-only 权重落盘）零报错通过。
+- **Wave-1 四组并行状态（均开启 SwanLab `dehaze` 在线同步，训练结束自动串联 500 图 `real-test` 六指标 + `016a P(hazy)` + 合成 `Dense-internal-v2` 防遗忘 + 8 场景视觉质量门拼图）**：
+
+| 实验 | 模式 / 可训练参数 | 实测显存 | SwanLab 实时看板 | 初始动态（iter 200–400） |
+|---|---|---:|---|---|
+| **`017a`** (`CLIPH2C`) | `physics_4groups` · 110,252 (2.36%) | 7.3 GiB | [`dehaze/rv3bovdp`](https://swanlab.cn/@xieyh/dehaze/runs/rv3bovdp) | `diag_p_hazy`: `0.787 → 0.082`, `delta_l1 = 0.112` |
+| **`017b`** (`CLIPNSS`) | `physics_4groups` · 110,252 (2.36%) | 7.7 GiB | [`dehaze/jgvoruua`](https://swanlab.cn/@xieyh/dehaze/runs/jgvoruua) | `diag_p_hazy`: `0.551 → 0.255`, `l_dcp`: `0.044 → 0.023` |
+| **`017c`** (`DualGated`) | `physics_gated` · 110,256 (2.36%) | 12.5 GiB | [`dehaze/dv1j6gqr`](https://swanlab.cn/@xieyh/dehaze/runs/dv1j6gqr) | `diag_p_hazy`: `0.532 → 0.216`, 4 物理门控均平滑打开 (`1.01–1.02`) |
+| **`017d`** (`NSSPhysDec`) | `full_plus_physics` · 136,172 (2.90%) | 10.6 GiB | [`dehaze/l9sztbej`](https://swanlab.cn/@xieyh/dehaze/runs/l9sztbej) | 零 CLIP 路线，`delta_l1 = 0.063`, `l_chroma = 0.0044` |
+
+*(注：`hust` GPU 1 上同时有其他用户 `llk` 的 IsaacLab 进程占用 6.7 GiB，当前四组并行合计 GPU 1 显存 `44.9 / 48.5 GiB`、温度 67°C、算力 100%，预计 22:28–22:45 陆续完赛并完成自动终评。)*
