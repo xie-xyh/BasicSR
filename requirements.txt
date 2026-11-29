@@ -30,6 +30,10 @@ torchvision
 tqdm
 yapf
 
+# CLIP-LiT 提示词初始化（HazePromptLearner / HazePromptModel，016）。
+# 需要 OpenAI CLIP 的 git 包（不是 PyPI 同名 clip）：
+#   pip install git+https://github.com/openai/CLIP.git
+
 # LMHaze / MoE-Mamba（options/train/LMHaze/）。按原项目固定版本；
 # 无 CUDA 扩展时网络可用纯 PyTorch 扫描做冒烟，但正式训练必须安装这两项 CUDA 依赖。
 einops
