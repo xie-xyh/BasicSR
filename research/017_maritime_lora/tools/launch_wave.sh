@@ -38,16 +38,20 @@ for CFG in "$@"; do
     set -euo pipefail
     cd '${REPO_ROOT}'
     export CUDA_VISIBLE_DEVICES='${GPU_ID}'
+    export HF_HUB_OFFLINE=1
     export OMP_NUM_THREADS=2
     export MKL_NUM_THREADS=2
     echo \"[START] \$(date '+%F %T') ${EXP_NAME} on GPU ${GPU_ID}\"
     '${PY_BIN}' -u basicsr/train.py -opt '${CFG}'
-    echo \"[EVAL]  \$(date '+%F %T') Running full 500-image real-test + anti-forgetting eval for ${EXP_NAME}\"
-    '${PY_BIN}' -u research/017_maritime_lora/tools/eval_017_realtest.py \
-      --train-cfg '${CFG}' \
-      --ckpt 'experiments/${EXP_NAME}/models/net_g_latest.pth' \
-      --param-key params_ema \
-      --exp-name '${EXP_NAME}'
+    echo \"[EVAL-WAIT] \$(date '+%F %T') Acquiring GPU ${GPU_ID} eval lock for ${EXP_NAME}\"
+    flock -x '/tmp/eval_017_gpu${GPU_ID}.lock' bash -c \"
+      echo '[EVAL]  '\$(date '+%F %T')' Running full 500-image real-test + anti-forgetting eval for ${EXP_NAME}'
+      '${PY_BIN}' -u research/017_maritime_lora/tools/eval_017_realtest.py \
+        --train-cfg '${CFG}' \
+        --ckpt 'experiments/${EXP_NAME}/models/net_g_latest.pth' \
+        --param-key params_ema \
+        --exp-name '${EXP_NAME}'
+    \"
     echo \"[DONE]  \$(date '+%F %T') ${EXP_NAME}\"
   " > "${LOG_FILE}" 2>&1 < /dev/null &
   PID=$!

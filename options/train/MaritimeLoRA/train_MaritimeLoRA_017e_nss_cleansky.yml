@@ -1,0 +1,161 @@
+# 017e: Wave-2 Refined Zero-CLIP NSS + Physics + Clean-Sky TV/HF Guard + full_plus_physics
+# Fixes Wave-1 017d's minor dark/bright sky micro-grain via residual TV (0.5), stronger HF guard (2.5),
+# gentler DCP floor (0.09), tighter chroma margin (0.010), and stronger synthetic replay (every 3 iters).
+
+name: 017e_MaritimeLoRA_NSSCleanSky_OWI_3k_B6G1
+model_type: MaritimeLoRAModel
+scale: 1
+num_gpu: 1
+manual_seed: 0
+
+datasets:
+  train:
+    name: OWI-unpaired-nss-cleansky
+    type: UnpairedRealDehazeDataset
+    dataroot_lq: datasets/OWI/train
+    dataroot_clean: datasets/OWH/Unpaired/train/clean
+    dataroot_syn_lq: datasets/OWH/Mixed/train/hazy
+    dataroot_syn_gt: datasets/OWH/Mixed/train/clear
+    syn_meta_info_file: research/011_wavelet_unet/protocol_v2_20261118/confirm_011p_backbone_draft/train_manifest.txt
+    io_backend:
+      type: disk
+    crop_size: 256
+    use_hflip: true
+    use_rot: false
+    num_worker_per_gpu: 4
+    batch_size_per_gpu: 6
+    dataset_enlarge_ratio: 1
+    prefetch_mode: ~
+
+  val:
+    name: OWI-val100
+    type: SingleImageDataset
+    dataroot_lq: datasets/OWI/val
+    meta_info_file: research/017_maritime_lora/owi_val100_manifest.txt
+    io_backend:
+      type: disk
+
+network_g:
+  type: MaritimeLoRANet
+  backbone_ckpt: experiments/014d_MaritimeSFNet_OWHscreened_100k_B16G1/models/net_g_latest.pth
+  backbone_param_key: params_ema
+  lora_mode: full_plus_physics
+  rank: 8
+  group_ranks:
+    ms_lfm: 12
+    aniso_lk: 8
+    fcsf: 8
+    basr: 8
+    decoder_local: 8
+  include_grouped: false
+  lora_dropout: 0.0
+  backbone_opt:
+    widths: [36, 72, 144]
+    depths: [3, 3, 8]
+    use_reparam: true
+    use_cd: true
+    channel_spatial_attn: true
+    use_aniso_lk: true
+    lfm_cutoff_img: 0.025
+    lfm_edge_img: 0.01
+    lfm_mod_grids: [8, 16]
+    lk_strip: 31
+    lk_square: 15
+    fcsf_scene_context: true
+    fcsf_alpha_bias: -1.2
+    basr_symmetric: true
+    basr_scene_gate: true
+    basr_g_max: 4.0
+    use_l2_aniso_lk: true
+    l2_lk_strip: 15
+    l2_lk_square: 7
+    use_mimo_input: true
+    use_deep_supervision: false
+    activation_checkpointing: false
+
+path:
+  pretrain_network_g: ~
+  strict_load_g: false
+  resume_state: ~
+
+train:
+  ema_decay: 0.995
+  optim_g:
+    type: AdamW
+    lr: !!float 2.5e-4
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.99]
+
+  scheduler:
+    type: CosineAnnealingRestartLR
+    periods: [3000]
+    restart_weights: [1]
+    eta_min: !!float 1e-6
+
+  total_iter: 3000
+  warmup_iter: 150
+  grad_clip_norm: 1.0
+
+  vgg_struct_opt:
+    type: NormalizedVGGStructureLoss
+    content_weight: 0.6
+    clean_style_weight: 0.65
+
+  mscn_nss_opt:
+    type: MSCNNaturalnessLoss
+    loss_weight: 0.75
+
+  chroma_guard_opt:
+    type: ChromaAndRangeGuardLoss
+    chroma_weight: 2.5
+    chroma_margin: 0.010
+    hf_weight: 2.5
+    range_weight: 2.5
+
+  tv_opt:
+    type: TVLoss
+    loss_weight: 0.5
+
+  dcp_opt:
+    type: DarkChannelLoss
+    loss_weight: 0.16
+    patch: 7
+    floor: 0.09
+
+  dispersion_opt:
+    type: DispersionFloorLoss
+    loss_weight: 0.6
+    tau: 0.09
+
+  syn_replay_opt:
+    loss_weight: 2.0
+    every_iter: 3
+
+val:
+  val_freq: 600
+  save_img: false
+  pbar: false
+  metrics:
+    fade:
+      type: calculate_fade
+      better: lower
+    niqe:
+      type: calculate_niqe
+      better: lower
+    brisque:
+      type: calculate_brisque
+      better: lower
+
+logger:
+  print_freq: 100
+  save_checkpoint_freq: 1000
+  use_tb_logger: true
+  use_swanlab: true
+  swanlab:
+    project: dehaze
+    mode: online
+    resume_id: ~
+
+dist_params:
+  backend: nccl
+  port: 29575
