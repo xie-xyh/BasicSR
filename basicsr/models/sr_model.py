@@ -183,17 +183,14 @@ class SRModel(BaseModel):
 
     def nondist_validation(self, dataloader, current_iter, tb_logger, save_img):
         dataset_name = dataloader.dataset.opt['name']
-        with_metrics = self.opt['val'].get('metrics') is not None
+        metrics = dataloader.dataset.opt.get('metrics', self.opt['val'].get('metrics'))
+        with_metrics = metrics is not None
         use_pbar = self.opt['val'].get('pbar', False)
 
         if with_metrics:
-            if not hasattr(self, 'metric_results'):  # only execute in the first run
-                self.metric_results = {metric: 0 for metric in self.opt['val']['metrics'].keys()}
+            self.metric_results = {metric: 0 for metric in metrics}
             # initialize the best metric results for each dataset_name (supporting multiple validation datasets)
             self._initialize_best_metric_results(dataset_name)
-        # zero self.metric_results
-        if with_metrics:
-            self.metric_results = {metric: 0 for metric in self.metric_results}
 
         metric_data = dict()
         if use_pbar:
@@ -232,7 +229,7 @@ class SRModel(BaseModel):
 
             if with_metrics:
                 # calculate metrics
-                for name, opt_ in self.opt['val']['metrics'].items():
+                for name, opt_ in metrics.items():
                     self.metric_results[name] += calculate_metric(metric_data, opt_)
             if use_pbar:
                 pbar.update(1)

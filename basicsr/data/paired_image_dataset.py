@@ -4,7 +4,7 @@ from torch.utils import data as data
 from torchvision.transforms.functional import normalize
 
 from basicsr.data.data_util import paired_paths_from_folder, paired_paths_from_lmdb, paired_paths_from_meta_info_file
-from basicsr.data.transforms import augment, paired_random_crop
+from basicsr.data.transforms import augment, hazy_photometric_augment, paired_random_crop
 from basicsr.utils import FileClient, bgr2ycbcr, get_root_logger, imfrombytes, img2tensor
 from basicsr.utils.registry import DATASET_REGISTRY
 
@@ -33,6 +33,8 @@ class PairedImageDataset(data.Dataset):
         gt_size (int): Cropped patched size for gt patches.
         use_hflip (bool): Use horizontal flips.
         use_rot (bool): Use rotation (use vertical flip and transposing h and w for implementation).
+        photometric_opt (dict, optional): Hazy-only gamma, grayscale Gaussian noise,
+            and JPEG degradations applied after crop/flip; GT is never modified.
         scale (bool): Scale, which will be added automatically.
         phase (str): 'train' or 'val'.
     """
@@ -118,6 +120,7 @@ class PairedImageDataset(data.Dataset):
             img_gt, img_lq = paired_random_crop(img_gt, img_lq, gt_size, scale, gt_path)
             # flip, rotation
             img_gt, img_lq = augment([img_gt, img_lq], self.opt['use_hflip'], self.opt['use_rot'])
+            img_lq = hazy_photometric_augment(img_lq, self.opt.get('photometric_opt'))
 
         # color space transform
         if 'color' in self.opt and self.opt['color'] == 'y':

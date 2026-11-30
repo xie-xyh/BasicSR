@@ -99,7 +99,7 @@ Mac、`hust` 和 `d533` 共用 `origin`，通过 Git 保持代码一致。
 | --- | --- |
 | 顶部 | `name`、`model_type`、`scale`、`num_gpu`、`manual_seed` |
 | `datasets.train` | 数据类型与路径、`gt_size`、同步增强、每卡批量、worker、LMDB 或磁盘后端 |
-| `datasets.val` / `datasets.test` | 验证或测试数据；可用 `val_2`、`test_2` 等键添加多个数据集 |
+| `datasets.val` / `datasets.test` | 验证或测试数据；可用 `val_2`、`test_2` 等键添加多个数据集；单个数据集可用自己的 `metrics` 覆盖 `val.metrics`，便于有 GT 与无 GT 数据混评 |
 | `network_g` | `type` 以及网络构造参数 |
 | `path` | 预训练权重、参数键、严格加载、续训状态和自定义输出根目录 |
 | `train` | 优化器、学习率调度、EMA、总迭代数、warmup 和损失项 |
@@ -116,7 +116,7 @@ Mac、`hust` 和 `d533` 共用 `origin`，通过 Git 保持代码一致。
 
 ## 7. 数据与评估协议
 
-- 配对数据中，`lq` 是有雾输入，`gt` 是清晰目标。普通文件夹模式按同名文件配对；文件名存在固定差异时使用 `filename_tmpl`。裁剪、翻转和旋转对两张图同步执行。
+- 配对数据中，`lq` 是有雾输入，`gt` 是清晰目标。普通文件夹模式按同名文件配对；文件名存在固定差异时使用 `filename_tmpl`。裁剪、翻转和旋转对两张图同步执行。训练集可选 `photometric_opt` 在裁剪与翻转后仅扰动 `lq`，支持 `gamma`、`noise`、`jpeg` 三组配置，GT 不变；缺省时不启用。
 - 数据集输出统一为 RGB、`C × H × W`、`float32` 张量，默认数值范围为 `[0, 1]`；配置显式归一化时保持输入与网络约定一致。OpenCV 读入的 BGR 图像通过 `img2tensor(..., bgr2rgb=True)` 转换。
 - 数据集使用软链接放入 `datasets/`。开跑前核对配对关系、图像尺寸、样本数和划分路径。训练集可用 `filter_min_size: true` 按 `gt_size` 过滤小图；长方形裁剪配合 `use_rot: false`。
 - 标准 LQ→GT 训练直接复用 `PairedImageDataset`。需要额外模态、独立图像池或特殊采样时，再增加数据集类，并让返回字典的键与模型的 `feed_data` 对应。

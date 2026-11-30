@@ -1,5 +1,8 @@
 import cv2
+import math
 import random
+
+import numpy as np
 import torch
 
 
@@ -157,6 +160,50 @@ def augment(imgs, hflip=True, rotation=True, flows=None, return_status=False):
             return imgs, (hflip, vflip, rot90)
         else:
             return imgs
+
+
+def hazy_photometric_augment(img, opt=None):
+    """Apply optional camera-style degradations to the hazy image only.
+
+    Supported opt groups: gamma (prob, range, log_uniform), noise
+    (prob, sigma_range), and jpeg (prob, quality_range). The input and output
+    are float32 HWC images in [0, 1]; channel order is preserved.
+    """
+    if not opt:
+        return img
+    gamma_opt = opt.get('gamma') or {}
+    if random.random() < float(gamma_opt.get('prob', 0.0)):
+        lower, upper = (float(v) for v in gamma_opt['range'])
+        if not 0 < lower <= upper:
+            raise ValueError(f'Invalid gamma range: {lower}, {upper}')
+        if gamma_opt.get('log_uniform', True):
+            gamma = math.exp(random.uniform(math.log(lower), math.log(upper)))
+        else:
+            gamma = random.uniform(lower, upper)
+        img = np.power(np.clip(img, 0.0, 1.0), gamma).astype(np.float32)
+
+    noise_opt = opt.get('noise') or {}
+    if random.random() < float(noise_opt.get('prob', 0.0)):
+        lower, upper = (float(v) for v in noise_opt['sigma_range'])
+        if not 0 <= lower <= upper:
+            raise ValueError(f'Invalid noise sigma range: {lower}, {upper}')
+        sigma = random.uniform(lower, upper)
+        noise = np.random.normal(0.0, sigma, (*img.shape[:2], 1)).astype(np.float32)
+        img = img + noise
+
+    jpeg_opt = opt.get('jpeg') or {}
+    if random.random() < float(jpeg_opt.get('prob', 0.0)):
+        lower, upper = (int(v) for v in jpeg_opt['quality_range'])
+        if not 1 <= lower <= upper <= 100:
+            raise ValueError(f'Invalid JPEG quality range: {lower}, {upper}')
+        quality = random.randint(lower, upper)
+        image_u8 = np.clip(np.round(np.clip(img, 0.0, 1.0) * 255.0), 0, 255).astype(np.uint8)
+        success, encoded = cv2.imencode('.jpg', image_u8, [cv2.IMWRITE_JPEG_QUALITY, quality])
+        if not success:
+            raise RuntimeError('JPEG encoding failed during hazy photometric augmentation.')
+        img = cv2.imdecode(encoded, cv2.IMREAD_COLOR).astype(np.float32) / 255.0
+
+    return np.clip(img, 0.0, 1.0).astype(np.float32)
 
 
 def img_rotate(img, angle, center=None, scale=1.0):
