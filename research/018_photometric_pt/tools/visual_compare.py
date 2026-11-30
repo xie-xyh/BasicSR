@@ -61,7 +61,8 @@ def main():
         net = build_network(opt['network_g']).to(device).eval()
         raw = torch.load(REPO_ROOT / checkpoint, map_location='cpu')
         state = raw[args.param_key] if isinstance(raw, dict) and args.param_key in raw else raw
-        net.load_state_dict(state, strict=True)
+        strict = opt['network_g']['type'] != 'MaritimeLoRANet'
+        net.load_state_dict(state, strict=strict)
         models[label] = net
         print(f'Loaded {label}: {checkpoint}')
 

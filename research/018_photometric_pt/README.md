@@ -156,3 +156,5 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 - 启动器：`launch_pseudo_lora.sh`，检查数据审计文件、探针目录、断点频率和原生 SwanLab `dehaze-probes`；待 GPU 空位后启动并补充 run 链接。
 
 这条路线用于检验“经过颜色/曝光筛选的监督伪配对，是否比纯无配对语义引导更稳定”。后续仍与 017n/o 的 CLIP 路线及 018a/b 同协议比较，不能预先把教师输出当成真实 GT。
+
+**018d @500 首点**：Dense PSNR/SSIM `26.8288 / 0.9135`，OWI `FADE=2.4412, NIQE=4.9129, BRISQUE=37.3375`。合成遗忘尚小，真实 FADE 尚未超过控制组。8 场景全图与 1:1 复核见 `results/018_photometric_pt/owi_018d_500_visual*.png`，未见明显蓝色复制或新增颗粒，继续观察至 1k/2k。
