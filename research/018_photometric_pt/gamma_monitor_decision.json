@@ -1,5 +1,32 @@
 {
-  "status": "waiting_for_second_validation",
+  "status": "stop_018b",
   "threshold": "FADE > 1.10x and Dense PSNR drop > 0.30 at two consecutive validations",
-  "latest": 3000
+  "iter": 4000,
+  "control": {
+    "dense_psnr": 27.0095,
+    "dense_ssim": 0.914,
+    "mist_psnr": 32.6356,
+    "mist_ssim": 0.9776,
+    "moderate_psnr": 30.3469,
+    "moderate_ssim": 0.9512,
+    "real_fade": 2.3159,
+    "real_niqe": 4.9198,
+    "real_brisque": 37.3235
+  },
+  "gamma": {
+    "dense_psnr": 26.3325,
+    "dense_ssim": 0.9126,
+    "mist_psnr": 31.3321,
+    "mist_ssim": 0.9761,
+    "moderate_psnr": 29.6181,
+    "moderate_ssim": 0.9503,
+    "real_fade": 2.7985,
+    "real_niqe": 4.9932,
+    "real_brisque": 36.89
+  },
+  "negative_points": [
+    4000
+  ],
+  "launched_018d": "research/018_photometric_pt/run_018d_pseudo_lora",
+  "launch_note": "Initial automatic launch raced GPU memory release; recovered after free memory reached the launcher threshold."
 }

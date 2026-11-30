@@ -139,6 +139,8 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 
 目前视觉差异小于指标差异，未见新增颗粒，但也未见稳定的真实去雾收益。若后续连续两个验证点满足“真实 FADE 恶化 >10% 且 Dense PSNR 降幅 >0.3 dB”，`tools/monitor_gamma.py` 将保留断点、停止 018b、写入 `gamma_monitor_decision.json`，随后自动启动 018d；否则继续训练，避免仅凭单点误杀。
 
+**4k 止损已执行**：018b `FADE=2.7985`（控制组 `2.3159`，恶化 20.8%），Dense PSNR `26.3325`（控制组 `27.0095`，低 0.677 dB）。018b 已在保存 4k 权重后停止，018d 随后启动。监控另修复了两个时序边界：验证尚未写全时不得判为继续，以及停止后必须等待显存实际释放再启动新任务。018d 原生 SwanLab：[`dehaze-probes/sxuq3s0i`](https://swanlab.cn/@xieyh/dehaze-probes/runs/sxuq3s0i)。
+
 ### 9.2 替代假设：筛选后的教师伪配对 + 监督 LoRA
 
 不再叠加同类 CLIP-LoRA，新增 **018d**（`probe_018d_pseudo_lora.yml`）：以官方 BiLaLoRA **Base**（不是 Base+LoRA）为教师，只对 `datasets/OWI/train` 生成伪清晰图，real-test 不参与教师推理、筛选或训练。

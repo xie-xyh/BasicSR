@@ -1,15 +1,15 @@
 {
-  "iteration": 2000,
+  "iteration": 4000,
   "gamma_minus_control": {
-    "dense_psnr": -0.5075000000000003,
-    "dense_ssim": -0.0005999999999999339,
-    "mist_psnr": -1.3644000000000034,
+    "dense_psnr": -0.6769999999999996,
+    "dense_ssim": -0.0014000000000000679,
+    "mist_psnr": -1.303499999999996,
     "mist_ssim": -0.0015000000000000568,
-    "moderate_psnr": -0.7126999999999981,
+    "moderate_psnr": -0.7288000000000032,
     "moderate_ssim": -0.0009000000000000119,
-    "real_fade": 0.3546999999999998,
-    "real_niqe": 0.05269999999999975,
-    "real_brisque": -0.25959999999999894
+    "real_fade": 0.48260000000000014,
+    "real_niqe": 0.07339999999999947,
+    "real_brisque": -0.4335000000000022
   },
-  "gamma_fade_ratio_vs_control": 1.1536895012782182
+  "gamma_fade_ratio_vs_control": 1.20838550887344
 }

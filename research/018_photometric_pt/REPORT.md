@@ -35,8 +35,9 @@
 | 018a @2k | 26.9529 | 32.6251 | 30.3406 | 2.3079 | 4.9135 | 37.2907 |
 | 018b Gamma @2k | 26.4454 | 31.2607 | 29.6279 | 2.6626 | 4.9662 | 37.0311 |
 | 018a 控制 @4k | 27.0095 | 32.6356 | 30.3469 | 2.3159 | 4.9198 | 37.3235 |
+| 018b Gamma @4k | 26.3325 | 31.3321 | 29.6181 | 2.7985 | 4.9932 | 36.8900 |
 
-首点 Gamma 真实 FADE 相对控制组恶化约 15.4%，合成三子集同时下降，未满足晋级条件。该结果仅为早期趋势；连续负结果才会触发止损，018c 不启动。
+首点 Gamma 真实 FADE 相对控制组恶化约 15.4%，合成三子集同时下降，未满足晋级条件。该结果仅为早期趋势；连续负结果才会触发止损，018c 不启动。4k 复核进一步确认：Gamma 真实 FADE 比控制组高 **20.8%**，Dense PSNR 低 **0.677 dB**，两项止损阈值均满足，018b 已在保存 4k checkpoint 后停止。
 
 控制组到 4k 的三个合成子集均保持或略升，真实 FADE 仅变化 `+0.008`，说明额外续训本身稳定，但没有带来显著真实收益。`validation_history.csv`、`validation_latest.json` 与 `results/018_photometric_pt/validation_curves.png` 已同步记录该基准。
 
@@ -67,6 +68,8 @@
 - Gamma 的 Dense PSNR 比控制组低 0.3 dB 以上。
 
 止损后保留 checkpoint，写入 `gamma_monitor_decision.json`，再自动启动 018d；未满足条件则继续训练。验证历史由 `tools/summarize_validation.py` 汇总为 `validation_history.csv` 与 `validation_latest.json`。
+
+实际执行中，监控先修复了“验证尚未写全时误判继续”的时序问题，并在停止后等待 GPU 显存实际释放。018b 最终于 4k 止损，018d 已正常启动：[`dehaze-probes/sxuq3s0i`](https://swanlab.cn/@xieyh/dehaze-probes/runs/sxuq3s0i)。
 
 ## 5. 待完成工作
 

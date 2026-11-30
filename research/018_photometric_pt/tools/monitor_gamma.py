@@ -66,7 +66,12 @@ def main():
         for iteration in common:
             if iteration >= 4000 and is_negative(records_a[iteration], records_b[iteration]):
                 negative_points.append(iteration)
-        latest = max(common) if common else None
+        complete_common = [
+            iteration for iteration in common
+            if 'real_fade' in records_a[iteration] and 'real_fade' in records_b[iteration]
+            and 'dense_psnr' in records_a[iteration] and 'dense_psnr' in records_b[iteration]
+        ]
+        latest = max(complete_common) if complete_common else None
         if negative_points:
             latest_negative = max(negative_points)
             decision.update({
@@ -102,6 +107,13 @@ def main():
         time.sleep(1)
     output = RUN_B / 'stopped_by_monitor.txt'
     output.write_text('018b stopped after two concordant negative validations; checkpoints preserved.\n')
+    for _ in range(120):
+        free_mib = int(subprocess.check_output([
+            'nvidia-smi', '-i', '1', '--query-gpu=memory.free', '--format=csv,noheader,nounits'
+        ], text=True).strip())
+        if free_mib >= 18000:
+            break
+        time.sleep(1)
     if RUN_D.exists():
         raise FileExistsError(f'Refusing to overwrite {RUN_D}')
     subprocess.run([
