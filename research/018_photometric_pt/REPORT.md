@@ -76,6 +76,8 @@
 
 **018e @1k**：`FADE=2.4343`、`NIQE=4.9282`、`BRISQUE=37.2595`，Dense PSNR/SSIM `26.8996 / 0.9137`。FADE 与 500 基本持平，Dense PSNR 再升 `0.0133 dB`，未出现 018d 的连续遗忘趋势。
 
+**018e @2k（完训）**：`FADE=2.4364`、`NIQE=4.9343`、`BRISQUE=37.2822`，Dense PSNR/SSIM `26.9066 / 0.9138`。真实指标总体稳定，Dense PSNR 为历次最高，未出现 018d 的持续遗忘。最终 LoRA 为 `experiments/probes/probe_018e_015e_PseudoBase_LoRAConservative_2k_B4G1/models/net_g_latest.pth`。已启动统一 500 图六指标与 1:1 审计，输出目录为 `results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/`。
+
 ## 4. 自动决策规则
 
 `tools/monitor_gamma.py` 仅在连续两个验证点同时满足以下条件时停止 018b：

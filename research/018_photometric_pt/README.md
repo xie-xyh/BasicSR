@@ -162,3 +162,5 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 **018d 在 2k 停止并切换 018e**：`FADE=2.5909`、Dense PSNR `26.6261`，连续多个点差于 500，继续训练已呈教师风格过拟合与遗忘扩大趋势。018e 从 018d@500 重启，改为 `lr=5e-5`、`pixel_opt=0.5`、`syn_replay=2.0`，原生 SwanLab 为 [`dehaze-probes/mr8s6cbh`](https://swanlab.cn/@xieyh/dehaze-probes/runs/mr8s6cbh)。
 
 **018e @500**：`FADE=2.4328`，Dense PSNR `26.8863`，较 018d@500 分别改善 `0.0084` 与 `0.0575 dB`，保守配方暂时遏制遗忘，但真实表现尚未超过控制组，继续观察至 1k/2k。
+
+**018e @2k 完训**：`FADE=2.4364`，Dense PSNR/SSIM `26.9066 / 0.9138`，总体稳定且合成指标为历次最高。最终权重为 `experiments/probes/probe_018e_015e_PseudoBase_LoRAConservative_2k_B4G1/models/net_g_latest.pth`，统一 500 图六指标与 1:1 审计已启动，结果写入 `results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/`。
