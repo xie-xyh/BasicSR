@@ -1,0 +1,75 @@
+# 018 光度域续训与真实海雾跨域适配研究报告（进行中）
+
+> 状态：实验进行中。本报告只记录已经验证的事实，不将早期趋势写成最终结论。
+
+## 1. 研究问题
+
+1. 015e 在原有 OWH 配对数据上继续训练，是否能够仅凭额外交互提高真实海雾表现？
+2. hazy-only Gamma 光度域随机化能否缓解 OWH 合成雾图与真实雾图的亮度分布差异？
+3. 如果光度增强无效，经过颜色/曝光筛选的官方 BiLaLoRA Base 教师伪配对 + 监督 LoRA，能否获得更稳定的真实域改善？
+
+## 2. 固定协议
+
+- 基座：`015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth`，`params_ema`，SHA256 `75358975bdb67c3420496c510c715cec993892863b89c44a4ad147a68e327241`。
+- 续训：weight-only 初始化，不继承旧优化器或 scheduler；Adam `lr=5e-5`，8k，`use_hflip=true, use_rot=false`。
+- 对照：018a 原数据与 018b hazy-only Gamma（`p=0.5`，log-uniform `[0.75,2.0]`）严格同协议。
+- 合成验证：OWH Dense/Mist/Moderate internal-v2，PSNR/SSIM。
+- 真实验证：OWI-val100，FADE/NIQE/BRISQUE；real-test 仅用于最终评估，不用于中途选模。
+- 视觉协议：固定 OWI 场景的全图与同坐标 1:1 局部，不能只看无参考指标。
+- 探针隔离：`experiments/probes`、`tb_logger/probes`、SwanLab `dehaze-probes`；断点每 1000 iter。
+
+## 3. 已验证的实验记录
+
+### 3.1 工程与数据验证
+
+- 018a/b 均通过双 GPU 4-iter 全链路冒烟，015e 严格加载、混合验证指标、保存与 EMA 重载通过，见 `verification.json`。
+- SwanLab 首批标量上传已确认：
+  - 018a：[`ql9ximu8`](https://swanlab.cn/@xieyh/dehaze-probes/runs/ql9ximu8)
+  - 018b：[`j6ui20ue`](https://swanlab.cn/@xieyh/dehaze-probes/runs/j6ui20ue)
+- 普通 MaritimeSFNet checkpoint 的统一终评分支已验证，见 `plain_eval_verification.json`。
+
+### 3.2 2k 早期对照
+
+| 模型 | Dense PSNR | Mist PSNR | Moderate PSNR | OWI FADE↓ | OWI NIQE↓ | OWI BRISQUE↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| 018a @2k | 26.9529 | 32.6251 | 30.3406 | 2.3079 | 4.9135 | 37.2907 |
+| 018b Gamma @2k | 26.4454 | 31.2607 | 29.6279 | 2.6626 | 4.9662 | 37.0311 |
+
+首点 Gamma 真实 FADE 相对控制组恶化约 15.4%，合成三子集同时下降，未满足晋级条件。该结果仅为早期趋势；连续负结果才会触发止损，018c 不启动。
+
+视觉证据：
+
+- `results/018_photometric_pt/owi_2k_visual.png`
+- `results/018_photometric_pt/owi_2k_visual_native1to1.png`
+
+目前未见新增颗粒，但也未见稳定真实收益。
+
+### 3.3 018d 替代路线与伪标签审计
+
+- 教师：官方 BiLaLoRA Base，不使用 Base+LoRA，避免把更强色彩风格直接作为监督目标。
+- 教师输入仅限 `datasets/OWI/train`，real-test 不参与生成、筛选或训练。
+- 共 1858 对，按训练池亮度、饱和度、B−R 和暗部截断筛选后保留 1609 对、拒绝 249 对。
+- 审计文件：`pseudo_bila_audit.csv`、`pseudo_bila_rejected.txt`、`pseudo_bila_audit_summary.json`。
+- 多模态审计：`results/018_photometric_pt/pseudo_audit_sheet.png`。
+- 数据与训练冒烟：`pseudo_verification.json`，1609 对读取、像素损失反传和 EMA 保存/重载通过。
+
+018d 使用筛选后伪配对 L1、RN101 余弦内容锁、抗颗粒/颜色/范围约束及合成回放，不使用 CLIP 方向损失。它用于检验监督伪配对是否比纯无配对语义引导更稳定，不将教师输出视为真实 GT。
+
+## 4. 自动决策规则
+
+`tools/monitor_gamma.py` 仅在连续两个验证点同时满足以下条件时停止 018b：
+
+- Gamma 的真实 FADE > 控制组 1.10 倍；
+- Gamma 的 Dense PSNR 比控制组低 0.3 dB 以上。
+
+止损后保留 checkpoint，写入 `gamma_monitor_decision.json`，再自动启动 018d；未满足条件则继续训练。验证历史由 `tools/summarize_validation.py` 汇总为 `validation_history.csv` 与 `validation_latest.json`。
+
+## 5. 待完成工作
+
+- 018a/b 第二及后续验证点、最终评估与停止/完训结论；
+- 018d 的 SwanLab 链接、4k 训练结果、真实视觉复核及与 017n/o 的对照；
+- 最佳主干与 LoRA 的 500 图六指标、1:1 视觉图、权重路径和最终论文候选分析。
+
+## 6. Git 与产物
+
+代码、配置、验证脚本和本报告均通过 Git 管理。运行日志、源码/清单/权重 SHA256、SwanLab 链接和最终结果在对应小节持续补充。图像、权重和看板产物按仓库同步约定保存，不把临时冒烟产物当作正式结果。
