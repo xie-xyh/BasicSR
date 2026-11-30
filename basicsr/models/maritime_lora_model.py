@@ -8,6 +8,7 @@ optimizer logging, and combines:
 - Wave-3 anti-grain guard (`antigrain_opt`: smooth-region HF increase hinge + chroma + range)
 - Legacy Wave-1/2 losses (`clip_prompt_opt`, `vgg_struct_opt`, `mscn_nss_opt`, `chroma_guard_opt`)
 - Optional physical priors (`dcp_opt`, `dispersion_opt`, `tv_opt`)
+- Optional aligned pseudo-pair supervision (`pixel_opt` when `gt` is provided)
 - Optional CoA/BiProLoRA-style synthetic OWH replay (`syn_replay_opt`)
 
 Wave-3 Bug Fix:
@@ -143,6 +144,11 @@ class MaritimeLoRAModel(SDLoRAModel):
 
         l_total = self.output.new_zeros(())
         loss_dict = OrderedDict()
+
+        if self.cri_pix is not None and hasattr(self, 'gt'):
+            l_pix = self.cri_pix(self.output, self.gt)
+            l_total = l_total + l_pix
+            loss_dict['l_pix'] = l_pix
 
         # Wave-3/4 unified CLIP guidance (Zero-Shot Ortho / QA / Learned 016b/d / CLIP Surgery / RN101)
         if self.cri_clip_guide is not None:

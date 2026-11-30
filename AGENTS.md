@@ -119,7 +119,7 @@ Mac、`hust` 和 `d533` 共用 `origin`，通过 Git 保持代码一致。
 - 配对数据中，`lq` 是有雾输入，`gt` 是清晰目标。普通文件夹模式按同名文件配对；文件名存在固定差异时使用 `filename_tmpl`。裁剪、翻转和旋转对两张图同步执行。训练集可选 `photometric_opt` 在裁剪与翻转后仅扰动 `lq`，支持 `gamma`、`noise`、`jpeg` 三组配置，GT 不变；缺省时不启用。
 - 数据集输出统一为 RGB、`C × H × W`、`float32` 张量，默认数值范围为 `[0, 1]`；配置显式归一化时保持输入与网络约定一致。OpenCV 读入的 BGR 图像通过 `img2tensor(..., bgr2rgb=True)` 转换。
 - 数据集使用软链接放入 `datasets/`。开跑前核对配对关系、图像尺寸、样本数和划分路径。训练集可用 `filter_min_size: true` 按 `gt_size` 过滤小图；长方形裁剪配合 `use_rot: false`。
-- 标准 LQ→GT 训练直接复用 `PairedImageDataset`。需要额外模态、独立图像池或特殊采样时，再增加数据集类，并让返回字典的键与模型的 `feed_data` 对应。
+- 标准 LQ→GT 训练直接复用 `PairedImageDataset`。需要额外模态、独立图像池或特殊采样时，再增加数据集类，并让返回字典的键与模型的 `feed_data` 对应。`UnpairedRealDehazeDataset` 可选 `dataroot_gt` 读取同 stem 的教师伪清晰图，与真实雾图同步裁剪和翻转；`MaritimeLoRAModel` 在收到 `gt` 时会实际计算 `pixel_opt`，未提供 GT 时保持原有无配对训练行为。
 - 使用训练集拟合，内部验证集选模型和调参，官方测试集做最终评估。按清晰原图或场景检查不同划分之间的重复与近重复。
 - 对照实验沿用相同的数据清单、输入预处理、指标参数和训练预算，并记录代码版本与配置版本。配对图像使用全参考指标；真实雾图使用无参考指标结合人工看图，耗时指标放在集中评估阶段。
 

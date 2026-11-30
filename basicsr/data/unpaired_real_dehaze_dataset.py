@@ -3,10 +3,12 @@
 Supports three clean data streams in a single DataLoader sample:
 1. Primary stream (`lq`): leak-free real hazy maritime images (e.g. `datasets/OWI/train`
    or `datasets/OWH/Unpaired/train/hazy` with optional `exclude_file`).
-2. Optional unpaired real clear reference (`clean_ref`): randomly sampled from
+2. Optional aligned pseudo-clear target (`gt`): same-stem images from `dataroot_gt`,
+   cropped and flipped together with `lq` for supervised teacher-student adaptation.
+3. Optional unpaired real clear reference (`clean_ref`): randomly sampled from
    `datasets/OWH/Unpaired/train/clean` for unpaired Natural Scene Statistics /
    VGG distribution / CLIP clean-centroid alignment.
-3. Optional synthetic paired replay (`syn_lq`, `syn_gt`): randomly sampled from
+4. Optional synthetic paired replay (`syn_lq`, `syn_gt`): randomly sampled from
    OWH screened synthetic training manifest for CoA / BiProLoRA style dual-domain
    anti-forgetting stabilization.
 
@@ -64,7 +66,20 @@ class UnpairedRealDehazeDataset(data.Dataset):
         if not self.lq_paths:
             raise RuntimeError(f'No hazy images found in {self.lq_folder}.')
 
-        # 2. Optional unpaired real clear pool (e.g. datasets/OWH/Unpaired/train/clean)
+        self.gt_folder = opt.get('dataroot_gt')
+        self.gt_paths = {}
+        if self.gt_folder:
+            for path in sorted(list(scandir(self.gt_folder, full_path=True))):
+                self.gt_paths[osp.splitext(osp.basename(path))[0]] = path
+
+        # 2. Optional aligned pseudo-clear target pool
+        self.gt_folder = opt.get('dataroot_gt')
+        self.gt_paths = {}
+        if self.gt_folder:
+            for path in sorted(list(scandir(self.gt_folder, full_path=True))):
+                self.gt_paths[osp.splitext(osp.basename(path))[0]] = path
+
+        # 3. Optional unpaired real clear pool (e.g. datasets/OWH/Unpaired/train/clean)
         self.clean_folder = opt.get('dataroot_clean')
         if self.clean_folder:
             self.clean_paths = sorted(list(scandir(self.clean_folder, full_path=True)))
@@ -73,7 +88,7 @@ class UnpairedRealDehazeDataset(data.Dataset):
         else:
             self.clean_paths = []
 
-        # 3. Optional synthetic paired replay pool (CoA / BiProLoRA dual-domain anchor)
+        # 4. Optional synthetic paired replay pool (CoA / BiProLoRA dual-domain anchor)
         self.syn_lq_folder = opt.get('dataroot_syn_lq')
         self.syn_gt_folder = opt.get('dataroot_syn_gt')
         self.syn_pairs = []
@@ -101,15 +116,26 @@ class UnpairedRealDehazeDataset(data.Dataset):
     def __getitem__(self, index):
         client = self._get_client()
 
-        # Primary real hazy crop
+        # Primary real hazy crop, optionally aligned with a teacher-generated clear target
         lq_path = self.lq_paths[index % len(self.lq_paths)]
         img_lq = imfrombytes(client.get(lq_path, 'lq'), float32=True)
-        img_lq = _random_crop_img(img_lq, self.crop_size)
-        img_lq = augment(img_lq, self.use_hflip, self.use_rot)
-        sample = {
-            'lq': img2tensor(img_lq, bgr2rgb=True, float32=True),
-            'lq_path': lq_path,
-        }
+        sample = {'lq_path': lq_path}
+        if self.gt_folder:
+            stem = osp.splitext(osp.basename(lq_path))[0]
+            if stem not in self.gt_paths:
+                raise KeyError(f'No pseudo-GT target for {lq_path}')
+            gt_path = self.gt_paths[stem]
+            img_gt = imfrombytes(client.get(gt_path, 'gt'), float32=True)
+            if img_gt.shape != img_lq.shape:
+                raise ValueError(f'Pseudo pair size mismatch: {lq_path} vs {gt_path}')
+            img_gt, img_lq = paired_random_crop(img_gt, img_lq, self.crop_size, 1, gt_path)
+            img_gt, img_lq = augment([img_gt, img_lq], self.use_hflip, self.use_rot)
+            sample['gt'] = img2tensor(img_gt, bgr2rgb=True, float32=True)
+            sample['gt_path'] = gt_path
+        else:
+            img_lq = _random_crop_img(img_lq, self.crop_size)
+            img_lq = augment(img_lq, self.use_hflip, self.use_rot)
+        sample['lq'] = img2tensor(img_lq, bgr2rgb=True, float32=True)
 
         # Optional unpaired real clean crop
         if self.clean_paths:
