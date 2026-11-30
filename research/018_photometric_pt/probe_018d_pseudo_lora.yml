@@ -1,0 +1,195 @@
+# 018d: supervised pseudo-pair LoRA from screened official BiLaLoRA Base targets.
+name: probe_018d_015e_PseudoBase_LoRA_4k_B4G1
+model_type: MaritimeLoRAModel
+scale: 1
+num_gpu: 1
+manual_seed: 0
+
+datasets:
+  train:
+    name: OWI-pseudo-bila-base-screened
+    type: UnpairedRealDehazeDataset
+    dataroot_lq: datasets/OWI/train
+    dataroot_gt: datasets/OWI/pseudo_bila_base
+    exclude_file: research/018_photometric_pt/pseudo_bila_rejected.txt
+    dataroot_syn_lq: datasets/OWH/Mixed/train/hazy
+    dataroot_syn_gt: datasets/OWH/Mixed/train/clear
+    syn_meta_info_file: research/011_wavelet_unet/protocol_v2_20261118/confirm_011p_backbone_draft/train_manifest.txt
+    io_backend:
+      type: disk
+    crop_size: 480
+    use_hflip: true
+    use_rot: false
+    num_worker_per_gpu: 4
+    batch_size_per_gpu: 4
+    dataset_enlarge_ratio: 1
+    prefetch_mode: null
+  val:
+    name: OWI-val100
+    type: SingleImageDataset
+    dataroot_lq: datasets/OWI/val
+    meta_info_file: research/017_maritime_lora/owi_val100_manifest.txt
+    io_backend:
+      type: disk
+    metrics:
+      fade:
+        type: calculate_fade
+        better: lower
+      niqe:
+        type: calculate_niqe
+        better: lower
+      brisque:
+        type: calculate_brisque
+        better: lower
+  val_2:
+    name: OWH-Dense-internal-v2
+    type: PairedImageDataset
+    io_backend:
+      type: disk
+    dataroot_gt: datasets/OWH/Mixed/train/clear
+    dataroot_lq: datasets/OWH/Mixed/train/hazy
+    meta_info_file: research/011_wavelet_unet/protocol_v2_20261118/confirm_011p_backbone_draft/val_manifest.txt
+    metrics:
+      psnr:
+        type: calculate_psnr
+        crop_border: 0
+        test_y_channel: false
+        better: higher
+      ssim:
+        type: calculate_ssim
+        crop_border: 0
+        test_y_channel: false
+        better: higher
+
+network_g:
+  type: MaritimeLoRANet
+  backbone_ckpt: experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth
+  backbone_param_key: params_ema
+  lora_mode: lowfreq_physics_veil
+  rank: 8
+  group_ranks:
+    ms_lfm: 8
+    aniso_lk: 8
+    fcsf_low: 8
+  include_grouped: false
+  lora_dropout: 0.0
+  smooth_affine_opt:
+    hidden: 32
+    grids: [8, 16]
+    max_alpha: 0.75
+    min_alpha: -0.08
+    airlight_min: 0.60
+    shadow_eps: 0.08
+  backbone_opt:
+    widths: [36, 72, 144]
+    depths: [3, 3, 8]
+    use_reparam: true
+    use_cd: true
+    channel_spatial_attn: true
+    use_aniso_lk: true
+    lfm_cutoff_img: 0.025
+    lfm_edge_img: 0.01
+    lfm_mod_grids: [8, 16]
+    lk_strip: 31
+    lk_square: 15
+    use_axial_global: true
+    axial_kernel: 7
+    fcsf_scene_context: true
+    fcsf_alpha_bias: -1.2
+    basr_symmetric: true
+    basr_scene_gate: true
+    basr_g_max: 6.0
+    basr_refine: true
+    use_l2_aniso_lk: true
+    l2_lk_strip: 15
+    l2_lk_square: 7
+    use_mimo_input: true
+    use_deep_supervision: false
+    activation_checkpointing: high_res
+
+path:
+  experiments_root: experiments/probes
+  pretrain_network_g: null
+  strict_load_g: false
+  resume_state: null
+
+train:
+  ema_decay: 0.995
+  optim_g:
+    type: AdamW
+    lr: !!float 1e-4
+    weight_decay: !!float 1e-4
+    betas: [0.9, 0.99]
+  scheduler:
+    type: CosineAnnealingRestartLR
+    periods: [4000]
+    restart_weights: [1]
+    eta_min: !!float 2e-6
+  total_iter: 4000
+  warmup_iter: 200
+  grad_clip_norm: 1.0
+  pixel_opt:
+    type: L1Loss
+    loss_weight: 1.0
+    reduction: mean
+  clip_mse_opt:
+    type: CLIPRN101PerceptualLoss
+    loss_weight: 1.0
+    stage_weights: [0.0, 0.5, 1.0, 1.0, 0.5]
+    loss_type: cosine
+    clip_download_root: experiments/pretrained_models/clip
+  antigrain_opt:
+    type: AntiGrainGuardLoss
+    hf_inc_weight: 12.0
+    res_hf_weight: 3.0
+    smooth_only_hf: true
+    smooth_edge_tau: 0.015
+    chroma_weight: 5.0
+    chroma_margin: 0.001
+    neutral_shift_weight: 8.0
+    range_weight: 4.0
+  tv_opt:
+    type: TVLoss
+    loss_weight: 0.5
+  syn_replay_opt:
+    loss_weight: 1.0
+    every_iter: 4
+
+val:
+  val_freq: 500
+  save_img: false
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+      better: higher
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+      better: higher
+    fade:
+      type: calculate_fade
+      better: lower
+    niqe:
+      type: calculate_niqe
+      better: lower
+    brisque:
+      type: calculate_brisque
+      better: lower
+
+logger:
+  tb_logdir: tb_logger/probes
+  print_freq: 100
+  save_checkpoint_freq: 500
+  use_tb_logger: true
+  use_swanlab: true
+  swanlab:
+    project: dehaze-probes
+    mode: online
+    resume_id: null
+
+dist_params:
+  backend: nccl
+  port: 29604

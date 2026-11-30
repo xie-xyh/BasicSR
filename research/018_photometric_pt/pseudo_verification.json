@@ -1,0 +1,8 @@
+{
+  "accepted_pairs": 1609,
+  "rejected_pairs": 249,
+  "dataset_gt_alignment": "pass",
+  "supervised_lora_smoke": "pass",
+  "ema_checkpoint": "pass",
+  "smoke_artifacts_cleaned": true
+}

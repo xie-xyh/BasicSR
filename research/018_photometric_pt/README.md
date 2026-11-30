@@ -118,4 +118,39 @@ bash research/018_photometric_pt/launch_probe.sh 1 \
 - 配置、启动器与研究文档已建立；`verification.json` 记录静态检查、增强单元测试、GT 不变性及 A/B 双卡冒烟结果。
 - **2026-11-30 22:02 验证通过**：018a 在 GPU 0、018b 在 GPU 1 分别完成 4-iter 全链路冒烟，015e `params_ema` 严格加载、OWH 配对 + OWI 无 GT 混合验证、权重保存与 EMA 严格重载均通过；冒烟产物已清理。
 - **2026-11-30 22:04 首轮启动**：018a 在 GPU 0、018b 在 GPU 1 运行，配置副本、源码/清单/权重 SHA256、训练日志和 SwanLab 桥接证据分别保存于 `run_018a_control/` 与 `run_018b_gamma/`。云端 run 为 `ql9ximu8`（018a）与 `j6ui20ue`（018b），最终结果按同验证点对照填写。
-- **首批传输已核实**：两组均在 iter 100 写入 TensorBoard 标量，桥接日志分别记录 `synced 1 steps, latest=100`，确认云端并非仅创建空 run。当前仍在训练，尚未产生首个 2000-iter 验证点，不提前解读效果。
+- **首批传输已核实**：两组均在 iter 100 写入 TensorBoard 标量，桥接日志分别记录 `synced 1 steps, latest=100`，确认云端并非仅创建空 run。2k 初步对照与替代路线见 §9。
+
+
+---
+
+## 9. 2k 初步结果与 018d 监督伪配对替代路线
+
+### 9.1 Gamma 首点未通过晋级门
+
+| 模型 | Dense PSNR | Mist PSNR | Moderate PSNR | OWI FADE↓ | OWI NIQE↓ | OWI BRISQUE↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| 018a 控制 @2k | 26.9529 | 32.6251 | 30.3406 | 2.3079 | 4.9135 | 37.2907 |
+| 018b Gamma @2k | 26.4454 | 31.2607 | 29.6279 | 2.6626 | 4.9662 | 37.0311 |
+
+Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同时下降，未满足 §7 的晋级条件。该结果只代表 2k 早期趋势，继续保留到后续检查点复核；**018c 不启动**。多模态复核已保存：
+
+- `results/018_photometric_pt/owi_2k_visual.png`（8 个 OWI 场景全图）
+- `results/018_photometric_pt/owi_2k_visual_native1to1.png`（同坐标原像素局部）
+
+目前视觉差异小于指标差异，未见新增颗粒，但也未见稳定的真实去雾收益。若后续连续两个验证点满足“真实 FADE 恶化 >10% 且 Dense PSNR 降幅 >0.3 dB”，监控任务将保留断点、停止 018b 并释放 GPU，避免无效消耗。
+
+### 9.2 替代假设：筛选后的教师伪配对 + 监督 LoRA
+
+不再叠加同类 CLIP-LoRA，新增 **018d**（`probe_018d_pseudo_lora.yml`）：以官方 BiLaLoRA **Base**（不是 Base+LoRA）为教师，只对 `datasets/OWI/train` 生成伪清晰图，real-test 不参与教师推理、筛选或训练。
+
+- 教师权重：`/home/xieyuhang/Learn/BiLaLoRA/weight/Base.pth`，SHA256 `f30f27deb2f1932cdb10f1d1645e6306d337b21fd5e2932036e97b81c96fd616`；
+- 生成器：`tools/generate_pseudo_bila.py`；原尺寸 PNG 位于 `datasets/OWI/pseudo_bila_base/`，元数据位于 `datasets/OWI/pseudo_bila_base_metadata.json`；
+- 筛选器：`tools/audit_pseudo_bila.py`，仅使用 OWI 训练池统计，按亮度变化、饱和度变化、B−R 偏移和暗部截断的鲁棒/绝对门限拒绝异常教师标签；
+- 总计 1858 张，**接受 1609 / 拒绝 249**。逐图记录为 `pseudo_bila_audit.csv`，拒绝清单为 `pseudo_bila_rejected.txt`，汇总为 `pseudo_bila_audit_summary.json`。`nt_103` 等明显蓝色强化教师输出已被排除。
+
+018d 不使用 CLIP 方向损失，采用 `lowfreq_physics_veil`、伪配对 `L1(1.0)`、RN101 余弦内容锁、抗颗粒/颜色/范围约束和每 4 步合成回放，预算 4k、batch 4、单卡。`UnpairedRealDehazeDataset` 新增同 stem 伪 GT 同步裁剪/翻转，`MaritimeLoRAModel` 在收到 GT 时实际计算 `pixel_opt`；旧 017 无 GT 训练路径不变。
+
+- 数据与 2-iter 全链路验证已通过，见 `pseudo_verification.json`：1609 对读取正常、拒绝清单生效、`l_pix` 正常反传、LoRA EMA 保存/重载通过，临时冒烟产物已清理。
+- 启动器：`launch_pseudo_lora.sh`，检查数据审计文件、探针目录、断点频率和原生 SwanLab `dehaze-probes`；待 GPU 空位后启动并补充 run 链接。
+
+这条路线用于检验“经过颜色/曝光筛选的监督伪配对，是否比纯无配对语义引导更稳定”。后续仍与 017n/o 的 CLIP 路线及 018a/b 同协议比较，不能预先把教师输出当成真实 GT。
