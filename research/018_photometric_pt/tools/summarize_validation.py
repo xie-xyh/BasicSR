@@ -29,7 +29,10 @@ def main():
                     continue
                 writer.writerow({'model': model, 'iteration': iteration,
                                  **{key: record.get(key, '') for key in fields[1:]}})
-    common = sorted(set(histories['018a']) & set(histories['018b']))
+    common = sorted(
+        iteration for iteration in set(histories['018a']) & set(histories['018b'])
+        if 'real_fade' in histories['018a'][iteration] and 'real_fade' in histories['018b'][iteration]
+        and 'dense_psnr' in histories['018a'][iteration] and 'dense_psnr' in histories['018b'][iteration])
     latest = {}
     if common:
         iteration = common[-1]
