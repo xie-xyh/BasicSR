@@ -72,6 +72,8 @@
 
 **2k 决策**：`FADE=2.5909`、`NIQE=4.9590`、`BRISQUE=37.4805`，Dense PSNR/SSIM `26.6261 / 0.9134`，未恢复。018d 已在保留各阶段 checkpoint 后停止，018e 从 018d@500 重启，采用 `lr=5e-5`、`pixel_opt=0.5`、`syn_replay=2.0`，目标是降低教师风格过拟合与合成遗忘。018e SwanLab：[`dehaze-probes/mr8s6cbh`](https://swanlab.cn/@xieyh/dehaze-probes/runs/mr8s6cbh)。
 
+**018e @500**：`FADE=2.4328`、`NIQE=4.9253`、`BRISQUE=37.2800`，Dense PSNR/SSIM `26.8863 / 0.9136`。相对 018d@500，真实 FADE 小幅改善 `0.0084`，Dense PSNR 回升 `0.0575 dB`，说明保守配方暂时遏制遗忘，但尚未超过 018a 控制组，继续观察至 1k/2k。
+
 ## 4. 自动决策规则
 
 `tools/monitor_gamma.py` 仅在连续两个验证点同时满足以下条件时停止 018b：
