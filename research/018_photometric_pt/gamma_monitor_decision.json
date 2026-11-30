@@ -1,0 +1,5 @@
+{
+  "status": "waiting_for_second_validation",
+  "threshold": "FADE > 1.10x and Dense PSNR drop > 0.30 at two consecutive validations",
+  "latest": 3000
+}

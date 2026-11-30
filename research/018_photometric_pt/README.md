@@ -137,7 +137,7 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 - `results/018_photometric_pt/owi_2k_visual.png`（8 个 OWI 场景全图）
 - `results/018_photometric_pt/owi_2k_visual_native1to1.png`（同坐标原像素局部）
 
-目前视觉差异小于指标差异，未见新增颗粒，但也未见稳定的真实去雾收益。若后续连续两个验证点满足“真实 FADE 恶化 >10% 且 Dense PSNR 降幅 >0.3 dB”，监控任务将保留断点、停止 018b 并释放 GPU，避免无效消耗。
+目前视觉差异小于指标差异，未见新增颗粒，但也未见稳定的真实去雾收益。若后续连续两个验证点满足“真实 FADE 恶化 >10% 且 Dense PSNR 降幅 >0.3 dB”，`tools/monitor_gamma.py` 将保留断点、停止 018b、写入 `gamma_monitor_decision.json`，随后自动启动 018d；否则继续训练，避免仅凭单点误杀。
 
 ### 9.2 替代假设：筛选后的教师伪配对 + 监督 LoRA
 
