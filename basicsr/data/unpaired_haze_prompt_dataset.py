@@ -41,18 +41,21 @@ def _augment(image, use_hflip, use_rot, use_zoom):
     return image
 
 
-def _synthesize_artifact(image_uint8: np.ndarray, rng: np.random.RandomState) -> np.ndarray:
-    """Synthesize realistic Wave-1/2 dehazing failure artifacts on a clean/hazy image.
+def _synthesize_artifact(image_uint8: np.ndarray, rng: np.random.RandomState,
+                         exclude_contrast: bool = False) -> np.ndarray:
+    """Synthesize realistic Wave-1/2/3 dehazing failure artifacts on a clean/hazy image.
 
-    Targets the 4 exact failure modes diagnosed in 017 Wave-1/2:
+    Targets exact failure modes diagnosed in 017:
       1. Sandpaper colored & luma grain noise (MSCN_NSS / VGG_style failure)
       2. ViT-B/32 adversarial neon orange/blue blobs in sky/water (017a failure)
-      3. Chromatic cast / muddy cyan-green-yellow sky mottling (017b/c failure)
-      4. Over-darkening / harsh contrast crush (unbounded DCP failure)
+      3. Chromatic cast / muddy cyan-green-yellow mottling & cyan-blue tint (017b/c/j failure)
+      4. Over-darkening / harsh contrast crush (optional; excluded when exclude_contrast=True
+         so genuine physical haze removal is NEVER misclassified as an artifact!)
     """
     img = image_uint8.astype(np.float32) / 255.0
     h, w, _ = img.shape
-    modes = rng.choice(['grain', 'blobs', 'cast', 'crush'], size=int(rng.choice([1, 2], p=[0.6, 0.4])), replace=False)
+    pool = ['grain', 'blobs', 'cast'] if exclude_contrast else ['grain', 'blobs', 'cast', 'crush']
+    modes = rng.choice(pool, size=int(rng.choice([1, 2], p=[0.6, 0.4])), replace=False)
 
     for mode in modes:
         if mode == 'grain':
@@ -85,12 +88,19 @@ def _synthesize_artifact(image_uint8: np.ndarray, rng: np.random.RandomState) ->
                 alpha = float(rng.uniform(0.35, 0.85))
                 img = img * (1.0 - alpha * mask) + color * (alpha * mask)
         elif mode == 'cast':
-            # Spatially mottled cyan/blue/muddy-yellow tint
+            # Spatially mottled or uniform cyan/blue/muddy-yellow tint (also targets Wave-3A -R/+G/+B cast)
             low_noise = rng.normal(0.0, 1.0, (6, 8, 3)).astype(np.float32)
             mottle = cv2.resize(low_noise, (w, h), interpolation=cv2.INTER_CUBIC)
-            shift = np.array([rng.uniform(-0.18, 0.05), rng.uniform(-0.08, 0.12), rng.uniform(-0.05, 0.22)],
-                             dtype=np.float32).reshape(1, 1, 3)
-            img = img + shift + 0.07 * mottle
+            if rng.rand() < 0.5:
+                # Cool cyan-blue shortcut cast
+                shift = np.array([rng.uniform(-0.14, -0.02), rng.uniform(0.01, 0.08), rng.uniform(0.03, 0.16)],
+                                 dtype=np.float32).reshape(1, 1, 3)
+                mottle_scale = float(rng.uniform(0.0, 0.04))
+            else:
+                shift = np.array([rng.uniform(-0.18, 0.08), rng.uniform(-0.08, 0.12), rng.uniform(-0.08, 0.22)],
+                                 dtype=np.float32).reshape(1, 1, 3)
+                mottle_scale = 0.07
+            img = img + shift + mottle_scale * mottle
         elif mode == 'crush':
             # Over-darkened / over-saturated contrast crush
             gain = float(rng.uniform(1.35, 2.0))
@@ -121,14 +131,28 @@ class UnpairedHazePromptDataset(data.Dataset):
         self.use_rot = bool(opt.get('use_rot', True))
         self.use_zoom = bool(opt.get('use_zoom', True))
         self.enable_artifact_class = bool(opt.get('enable_artifact_class', False))
+        self.artifact_exclude_contrast = bool(opt.get('artifact_exclude_contrast', False))
+        self.artifact_from_both = bool(opt.get('artifact_from_both', False))
+        self.paired_scene_split = bool(opt.get('paired_scene_split', False))
         self.split_seed = int(opt.get('split_seed', 0))
 
-        hazy_paths = self._split_paths(opt['dataroot_lq'], 0)
-        clean_paths = self._split_paths(opt['dataroot_gt'], 1)
+        if self.paired_scene_split:
+            hazy_paths, clean_paths = self._split_paired_scenes(opt['dataroot_lq'], opt['dataroot_gt'])
+        else:
+            hazy_paths = self._split_paths(opt['dataroot_lq'], 0)
+            clean_paths = self._split_paths(opt['dataroot_gt'], 1)
         if not hazy_paths or not clean_paths:
             raise RuntimeError(f'Empty hazy/clean pool: {len(hazy_paths)}/{len(clean_paths)}.')
 
-        artifact_paths = list(clean_paths) if self.enable_artifact_class else []
+        if self.enable_artifact_class:
+            if self.artifact_from_both:
+                # Half from clean, half from hazy so artifact class is orthogonal to haze density
+                n_half = max(1, len(clean_paths) // 2)
+                artifact_paths = list(clean_paths[:n_half]) + list(hazy_paths[:len(clean_paths) - n_half])
+            else:
+                artifact_paths = list(clean_paths)
+        else:
+            artifact_paths = []
 
         phase = opt['phase']
         if phase == 'train' and opt.get('balance_classes', True):
@@ -171,6 +195,29 @@ class UnpairedHazePromptDataset(data.Dataset):
             paths = paths[:num_val] if self.opt['phase'] in ('val', 'test') else paths[num_val:]
         return paths
 
+    def _split_paired_scenes(self, root_lq, root_gt):
+        """Match hazy/clean by relative path and split identically by scene to eliminate dataset/camera shortcuts."""
+        lq_all = self._list_images(root_lq)
+        gt_all = self._list_images(root_gt)
+        gt_map = {osp.relpath(p, root_gt): p for p in gt_all}
+        pairs = []
+        for lp in lq_all:
+            rel = osp.relpath(lp, root_lq)
+            gp = gt_map.get(rel)
+            if gp is not None:
+                pairs.append((lp, gp))
+        if not pairs:
+            raise RuntimeError(f'paired_scene_split found 0 matching files between {root_lq} and {root_gt}.')
+        random.Random(self.split_seed).shuffle(pairs)
+        max_pairs = int(self.opt.get('max_pairs', 0))
+        if max_pairs > 0 and len(pairs) > max_pairs:
+            pairs = pairs[:max_pairs]
+        val_ratio = self.opt.get('val_ratio', 0)
+        if val_ratio > 0:
+            num_val = max(1, int(len(pairs) * val_ratio))
+            pairs = pairs[:num_val] if self.opt['phase'] in ('val', 'test') else pairs[num_val:]
+        return [p[0] for p in pairs], [p[1] for p in pairs]
+
     def __getitem__(self, index):
         path, label = self.samples[index]
         is_train = (self.opt['phase'] == 'train')
@@ -195,7 +242,7 @@ class UnpairedHazePromptDataset(data.Dataset):
         if label == 2:
             # Deterministic corruption during val; stochastic during train
             rng = np.random.RandomState(None if is_train else (self.split_seed * 10000 + index))
-            image = _synthesize_artifact(image, rng)
+            image = _synthesize_artifact(image, rng, exclude_contrast=self.artifact_exclude_contrast)
 
         if is_train:
             image = _augment(image, self.use_hflip, self.use_rot, self.use_zoom)

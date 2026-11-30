@@ -103,6 +103,94 @@ class SmoothAffineCalibrator(nn.Module):
         return (1.0 + dg) * j_base + db
 
 
+class ResidualVeilCalibrator(nn.Module):
+    """Wave-4 physics-coupled achromatic residual-veil calibrator.
+
+    Implements exact shadow-protected residual Koschmieder atmospheric-scattering
+    inversion on a strictly low-frequency (`8x8 + 16x16` bilinear) scalar field:
+        y(x) = z(x) + alpha(x) * (z(x) / (z(x) + shadow_eps)) * (z(x) - A(x))
+
+    Three mathematical guarantees by construction:
+      1. Zero sandpaper grain: alpha(x) is bilinearly upsampled from <=16x16 grids.
+      2. Zero sky darkening / noise inflation: on bright sky z(x) ~= A(x), so (z - A) ~= 0.
+      3. Zero blue/cyan sky-tint shortcut: alpha(x) is a SINGLE achromatic scalar shared
+         across R/G/B and A(x) is the scene's own detached smooth bright-channel envelope.
+      4. Exact step-0 identity: final 1x1 conv is zero-initialized -> alpha(x) == 0.
+    """
+
+    def __init__(self, in_ch: int = 3, hidden: int = 32, grids=(8, 16),
+                 max_alpha: float = 0.75, min_alpha: float = -0.08,
+                 airlight_min: float = 0.60, shadow_eps: float = 0.08):
+        super().__init__()
+        self.grids = tuple(grids)
+        self.max_alpha = float(max_alpha)
+        self.min_alpha = float(min_alpha)
+        self.airlight_min = float(airlight_min)
+        self.shadow_eps = float(shadow_eps)
+        c_in = (in_ch * 3) * len(self.grids)  # [j_base, image, image - j_base]
+        self.net = nn.Sequential(
+            nn.Conv2d(c_in, hidden, 3, padding=1, padding_mode='replicate'),
+            nn.GELU(),
+            nn.Conv2d(hidden, hidden, 3, padding=1, padding_mode='replicate'),
+            nn.GELU(),
+            nn.Conv2d(hidden, 1, 1))
+        nn.init.zeros_(self.net[-1].weight)
+        nn.init.zeros_(self.net[-1].bias)
+        self._disabled = False
+        self.last_gain_delta_abs = None
+        self.last_bias_delta_abs = None
+        self.last_veil_alpha_mean = None
+        self.last_veil_alpha_p95 = None
+
+    def set_disabled(self, flag: bool):
+        self._disabled = bool(flag)
+
+    def _estimate_airlight(self, image: torch.Tensor) -> torch.Tensor:
+        """Detached smooth local bright-channel upper envelope A(x) blended 50% achromatic."""
+        with torch.no_grad():
+            h, w = image.shape[-2:]
+            g_max = F.adaptive_max_pool2d(image, (min(h, 8), min(w, 8)))
+            g_smooth = F.avg_pool2d(F.pad(g_max, (1, 1, 1, 1), mode='replicate'), 3, 1)
+            a_rgb = F.interpolate(g_smooth, size=(h, w), mode='bilinear', align_corners=False)
+            a_gray = a_rgb.mean(dim=1, keepdim=True)
+            # 50% achromatic blend prevents tinted clouds from biasing airlight subtraction
+            a_field = (0.5 * a_rgb + 0.5 * a_gray).clamp_(self.airlight_min, 1.0)
+        return a_field
+
+    def forward(self, j_base: torch.Tensor, image: torch.Tensor) -> torch.Tensor:
+        if self._disabled:
+            return j_base
+        _, _, h, w = j_base.shape
+        feats = torch.cat((j_base, image, image - j_base), dim=1)
+        gmax = max(self.grids)
+        tgt = (min(h, gmax), min(w, gmax))
+        pooled = []
+        for g in self.grids:
+            p = F.adaptive_avg_pool2d(feats, (min(h, g), min(w, g)))
+            if p.shape[-2:] != tgt:
+                p = F.interpolate(p, size=tgt, mode='bilinear', align_corners=False)
+            pooled.append(p)
+        raw = self.net(torch.cat(pooled, dim=1))
+        raw = F.interpolate(raw, size=(h, w), mode='bilinear', align_corners=False)
+        # C^inf smooth asymmetric bounded map passing through exact 0.0 at raw == 0.0
+        # with strong non-zero slope alpha'(0) = 0.5 * (max_alpha + |min_alpha|)
+        a_pos = self.max_alpha
+        a_neg = abs(self.min_alpha)
+        alpha = (a_neg + (a_pos - a_neg) * torch.sigmoid(2.0 * raw)) * torch.tanh(raw)
+
+        airlight = self._estimate_airlight(image)
+        z_pos = j_base.clamp(0.0, 1.0)
+        w_shadow = z_pos / (z_pos + self.shadow_eps)
+        delta = alpha * w_shadow * (j_base - airlight)
+        out = j_base + delta
+
+        self.last_veil_alpha_mean = alpha.detach().mean()
+        self.last_veil_alpha_p95 = torch.quantile(alpha.detach().flatten(), 0.95)
+        self.last_gain_delta_abs = alpha.detach().abs().mean()
+        self.last_bias_delta_abs = delta.detach().abs().mean()
+        return out
+
+
 class ConvLoRA2d(nn.Module):
     """Zero-initialized low-rank adapter wrapping a frozen nn.Conv2d."""
 
@@ -284,7 +372,7 @@ class MaritimeLoRANet(nn.Module):
             r_val = _r_for(gname)
             return float(r_val if alpha is None else alpha)
 
-        if self.lora_mode in ('lowfreq_physics', 'lowfreq_physics_affine'):
+        if self.lora_mode in ('lowfreq_physics', 'lowfreq_physics_affine', 'lowfreq_physics_veil'):
             # Strictly freeze ALL pixel-level high-frequency amplification paths:
             # fcsf1, dec1, dec2, dec2_aniso_lk, basr_head.head, basr_refine.
             # Adapt ONLY global / 1/4-bottleneck low-frequency atmospheric modules!
@@ -312,6 +400,17 @@ class MaritimeLoRANet(nn.Module):
                     grids=tuple(sa_cfg.get('grids', (8, 16))),
                     max_gain_delta=float(sa_cfg.get('max_gain_delta', 0.5)),
                     max_bias_delta=float(sa_cfg.get('max_bias_delta', 0.25)),
+                )
+            elif self.lora_mode == 'lowfreq_physics_veil':
+                sa_cfg = dict(smooth_affine_opt or {})
+                self.smooth_calibrator = ResidualVeilCalibrator(
+                    in_ch=bb_kwargs.get('out_ch', 3),
+                    hidden=int(sa_cfg.get('hidden', 32)),
+                    grids=tuple(sa_cfg.get('grids', (8, 16))),
+                    max_alpha=float(sa_cfg.get('max_alpha', 0.75)),
+                    min_alpha=float(sa_cfg.get('min_alpha', -0.08)),
+                    airlight_min=float(sa_cfg.get('airlight_min', 0.60)),
+                    shadow_eps=float(sa_cfg.get('shadow_eps', 0.08)),
                 )
         elif self.lora_mode in ('physics_4groups', 'physics_gated', 'dual_lora', 'full_plus_physics'):
             targets = self.backbone.iter_lora_target_modules()
@@ -390,6 +489,9 @@ class MaritimeLoRANet(nn.Module):
             if self.smooth_calibrator.last_gain_delta_abs is not None:
                 diag['diag_cal_dg'] = self.smooth_calibrator.last_gain_delta_abs
                 diag['diag_cal_db'] = self.smooth_calibrator.last_bias_delta_abs
+            if getattr(self.smooth_calibrator, 'last_veil_alpha_mean', None) is not None:
+                diag['diag_veil_alpha'] = self.smooth_calibrator.last_veil_alpha_mean
+                diag['diag_veil_alpha_p95'] = self.smooth_calibrator.last_veil_alpha_p95
         if self.enable_group_gates:
             for gname, logit in self.group_gate_logits.items():
                 diag[f'diag_gate_{gname}'] = (2.0 * torch.sigmoid(logit.detach()))

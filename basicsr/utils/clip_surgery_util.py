@@ -65,6 +65,63 @@ ZERO_SHOT_MARITIME_BANKS = {
             'an over-processed hazy photo with harsh halos and dirty green-yellow stains',
         ],
     },
+    # Wave-4 empirically verified RN101 physical-dehaze bank (7-axis probe: dPhys35=+0.040, dPhys60=+0.061, dGrain=-0.066)
+    'maritime_qa_2c': {
+        'hazy': [
+            'a hazy foggy photo of an overcast grey sea and harbor with poor visibility',
+            'a misty daytime photo of ships on calm ocean obscured by thick fog',
+            'a heavily veiled hazy photograph of a coastline and vessels in sea fog',
+            'a washed-out low-contrast foggy maritime photograph',
+            'a murky hazy photo where distant ships are obscured by mist',
+            'a dull milky atmospheric haze photo with faded contrast',
+        ],
+        'clear': [
+            'a clear crisp photo of an overcast grey sea and harbor with sharp visibility',
+            'a haze-free daytime photo of ships on calm ocean under grey clouds',
+            'a crystal clear photograph of a coastline and vessels with no mist',
+            'a crisp high-contrast maritime photograph with clear visibility',
+            'a sharp clear photo with distinct distant ships and horizon',
+            'a haze-free clear sea and harbor photo with strong clarity',
+        ],
+    },
+}
+
+# Verified CLIP-IQA style multi-attribute zero-shot antonym pairs for maritime dehazing
+ZERO_SHOT_MARITIME_QA_PAIRS = {
+    'weather_matched': (
+        [
+            'a clear crisp photo of an overcast grey sea and harbor with sharp visibility',
+            'a haze-free daytime photo of ships on calm ocean under grey clouds',
+            'a crystal clear photograph of a coastline and vessels with no mist',
+        ],
+        [
+            'a hazy foggy photo of an overcast grey sea and harbor with poor visibility',
+            'a misty daytime photo of ships on calm ocean obscured by thick fog',
+            'a heavily veiled hazy photograph of a coastline and vessels in sea fog',
+        ],
+    ),
+    'crisp_contrast': (
+        [
+            'a crisp high-contrast maritime photograph with clear visibility',
+            'a sharp clear photo with distinct distant ships and horizon',
+            'a haze-free clear sea and harbor photo with strong clarity',
+        ],
+        [
+            'a washed-out low-contrast foggy maritime photograph',
+            'a murky hazy photo where distant ships are obscured by mist',
+            'a dull milky atmospheric haze photo with faded contrast',
+        ],
+    ),
+    'color_natural': (
+        [
+            'a photograph with natural balanced neutral white-balance colors',
+            'a realistic maritime photo with natural grey clouds and authentic colors',
+        ],
+        [
+            'a photograph with unnatural cyan or artificial blue color cast',
+            'an over-tinted maritime photo with fake neon blue or orange color shift',
+        ],
+    ),
 }
 
 
@@ -268,3 +325,21 @@ def encode_zero_shot_bank(clip_model, bank_name: str, device) -> dict:
         'delta_text': delta_text,
         'class_names': class_names,
     }
+
+
+def encode_zero_shot_qa_pairs(clip_model, pair_names, device) -> torch.Tensor:
+    """Encode a list of ZERO_SHOT_MARITIME_QA_PAIRS into [K, 2, D] (index 0=neg, 1=pos)."""
+    import clip
+
+    pairs = []
+    with torch.no_grad():
+        for pname in pair_names:
+            if pname not in ZERO_SHOT_MARITIME_QA_PAIRS:
+                raise ValueError(f'Unknown QA pair {pname!r}; available: {list(ZERO_SHOT_MARITIME_QA_PAIRS)}')
+            pos_list, neg_list = ZERO_SHOT_MARITIME_QA_PAIRS[pname]
+            tp = F.normalize(clip_model.encode_text(clip.tokenize(pos_list).to(device)).float(), dim=-1)
+            tn = F.normalize(clip_model.encode_text(clip.tokenize(neg_list).to(device)).float(), dim=-1)
+            tp = F.normalize(tp.mean(dim=0), dim=-1)
+            tn = F.normalize(tn.mean(dim=0), dim=-1)
+            pairs.append(torch.stack([tn, tp], dim=0))  # [2, D]
+    return torch.stack(pairs, dim=0)  # [K, 2, D]

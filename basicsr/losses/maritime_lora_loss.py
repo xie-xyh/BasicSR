@@ -37,6 +37,7 @@ from basicsr.utils.clip_surgery_util import (
     encode_rn101_stages_and_surgery,
     encode_vit_surgery,
     encode_zero_shot_bank,
+    encode_zero_shot_qa_pairs,
 )
 from basicsr.utils.registry import LOSS_REGISTRY
 
@@ -163,12 +164,14 @@ class CLIPRN101PerceptualLoss(nn.Module):
     def __init__(self,
                  loss_weight: float = 1.0,
                  clip_download_root: str = 'experiments/pretrained_models/clip',
-                 stage_weights=(1.0, 1.0, 0.8, 0.5, 0.3)):
+                 stage_weights=(1.0, 1.0, 0.8, 0.5, 0.3),
+                 inst_norm: bool = False):
         super().__init__()
         import clip
 
         self.loss_weight = float(loss_weight)
         self.stage_weights = tuple(float(w) for w in stage_weights)
+        self.inst_norm = bool(inst_norm)
         self.clip_rn, _ = clip.load(
             'RN101', device=torch.device('cpu'), jit=False,
             download_root=osp.expanduser(clip_download_root))
@@ -190,6 +193,12 @@ class CLIPRN101PerceptualLoss(nn.Module):
         x_224 = F.interpolate(x, size=(224, 224), mode='bicubic', align_corners=False, antialias=True)
         return (x_224 - self.clip_mean) / self.clip_std
 
+    @staticmethod
+    def _inorm(f: torch.Tensor) -> torch.Tensor:
+        mu = f.mean(dim=(2, 3), keepdim=True)
+        std = torch.sqrt(f.var(dim=(2, 3), keepdim=True, unbiased=False) + 1e-5)
+        return (f - mu) / std
+
     def forward(self, y: torch.Tensor, z_base: torch.Tensor) -> torch.Tensor:
         if self.loss_weight <= 0.0:
             return y.new_zeros(())
@@ -199,7 +208,10 @@ class CLIPRN101PerceptualLoss(nn.Module):
         loss = y.new_zeros(())
         for w, fy, fz in zip(self.stage_weights, fy_stages, fz_stages):
             if w > 0.0:
-                loss = loss + w * F.mse_loss(fy, fz)
+                if self.inst_norm:
+                    loss = loss + w * F.mse_loss(self._inorm(fy), self._inorm(fz))
+                else:
+                    loss = loss + w * F.mse_loss(fy, fz)
         return loss * self.loss_weight
 
 
@@ -234,7 +246,13 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
                  prob_weight: float = 0.3,
                  artifact_weight: float = 0.3,
                  h2c_anchor: str = 'x_hazy',
-                 surgery_layers: int = 6):
+                 surgery_layers: int = 6,
+                 loss_mode: str = 'linear',
+                 direct_h2c: bool = False,
+                 num_local_crops: int = 0,
+                 local_crop_size: int = 224,
+                 qa_pairs=None,
+                 qa_weight: float = 0.0):
         super().__init__()
         import clip
 
@@ -249,6 +267,11 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
         self.artifact_weight = float(artifact_weight)
         self.h2c_anchor = str(h2c_anchor)
         self.surgery_layers = int(surgery_layers)
+        self.loss_mode = str(loss_mode)
+        self.direct_h2c = bool(direct_h2c)
+        self.num_local_crops = int(num_local_crops)
+        self.local_crop_size = int(local_crop_size)
+        self.qa_weight = float(qa_weight)
 
         if self.prompt_source == 'learned':
             if not prompt_path:
@@ -282,6 +305,11 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
         self.num_classes = int(text_feats.shape[0])
         self.register_buffer('text_feats', text_feats)
         self.register_buffer('delta_text', delta_t)
+        if qa_pairs and self.qa_weight > 0.0:
+            qa_t = encode_zero_shot_qa_pairs(self.clip_model, list(qa_pairs), device=torch.device('cpu'))
+            self.register_buffer('qa_text_pairs', qa_t)  # [K, 2, D]
+        else:
+            self.qa_text_pairs = None
         self.register_buffer(
             'clip_mean', torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1))
         self.register_buffer(
@@ -309,35 +337,91 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
             g_feat = F.normalize(self.clip_model.encode_image(x_in).float(), dim=-1)
             return g_feat, None
 
-    def forward(self, y: torch.Tensor, x_hazy: torch.Tensor, z_base: torch.Tensor = None):
-        fy_global, fy_tokens = self._encode_visual(y, requires_grad=True)
+    def _view_losses(self, y_v: torch.Tensor, ref_v: torch.Tensor):
+        fy_global, fy_tokens = self._encode_visual(y_v, requires_grad=True)
 
-        # 1. Probability / Surgery Spatial Patch Alignment
         if self.use_surgery and fy_tokens is not None:
-            # Dense spatial patch similarity [B, N_patches, C] with redundant bias removed
             sim_spatial = clip_feature_surgery(fy_tokens, self.text_feats)[:, 1:, :]
-            probs_spatial = (self.temperature * sim_spatial).softmax(dim=-1)  # [B, N, C]
-            probs = probs_spatial.mean(dim=1)  # [B, C]
+            logits_spatial = self.temperature * sim_spatial  # [B, N, C]
+            probs = logits_spatial.softmax(dim=-1).mean(dim=1)  # [B, C]
+            log_p_clean = F.log_softmax(logits_spatial, dim=-1)[:, :, 1].mean(dim=1)
         else:
             logits = self.temperature * (fy_global @ self.text_feats.t())
             probs = logits.softmax(dim=-1)  # [B, C]
+            log_p_clean = F.log_softmax(logits, dim=-1)[:, 1]
 
         p_hazy = probs[:, 0].mean()
         p_clean = probs[:, 1].mean()
-        p_art = probs[:, 2].mean() if self.num_classes >= 3 else y.new_zeros(())
+        p_art = probs[:, 2].mean() if self.num_classes >= 3 else y_v.new_zeros(())
 
-        l_prob = (1.0 - p_clean) * self.prob_weight if self.prob_weight > 0.0 else y.new_zeros(())
-        l_art = p_art * self.artifact_weight if (self.artifact_weight > 0.0 and self.num_classes >= 3) else y.new_zeros(())
+        if self.prob_weight > 0.0:
+            if self.loss_mode == 'ce':
+                l_prob = (-log_p_clean.mean()) * self.prob_weight
+            else:
+                l_prob = (1.0 - p_clean) * self.prob_weight
+        else:
+            l_prob = y_v.new_zeros(())
 
-        # 2. Directional H2C alignment
-        l_h2c = y.new_zeros(())
+        # Optional multi-attribute CLIP-IQA style zero-shot antonym pairs
+        qa_score = None
+        if self.qa_text_pairs is not None and self.qa_weight > 0.0:
+            # fy_global: [B, D], qa_text_pairs: [K, 2, D] -> [B, K, 2]
+            qa_logits = self.temperature * torch.einsum('bd,kcd->bkc', fy_global, self.qa_text_pairs)
+            qa_probs = qa_logits.softmax(dim=-1)[:, :, 1]  # [B, K]
+            qa_score = qa_probs.mean()
+            if self.loss_mode == 'ce':
+                l_qa = (-F.log_softmax(qa_logits, dim=-1)[:, :, 1].mean()) * self.qa_weight
+            else:
+                l_qa = (1.0 - qa_score) * self.qa_weight
+            l_prob = l_prob + l_qa
+
+        l_art = p_art * self.artifact_weight if (self.artifact_weight > 0.0 and self.num_classes >= 3) else y_v.new_zeros(())
+
+        l_h2c = y_v.new_zeros(())
         if self.h2c_weight > 0.0:
-            ref_img = z_base.detach() if (self.h2c_anchor == 'z_base' and z_base is not None) else x_hazy
-            fx_global, _ = self._encode_visual(ref_img, requires_grad=False)
-            delta_v = fy_global - fx_global
-            delta_v_norm = delta_v / (delta_v.norm(dim=-1, keepdim=True) + 1e-6)
-            cos_h2c = (delta_v_norm * self.delta_text).sum(dim=-1)
-            l_h2c = (1.0 - cos_h2c).mean() * self.h2c_weight
+            if self.direct_h2c:
+                # Direct projection along weather-orthogonal haze->clean vector (zero dilution from z_base)
+                cos_h2c = (fy_global * self.delta_text).sum(dim=-1)
+                l_h2c = (1.0 - cos_h2c).mean() * self.h2c_weight
+            else:
+                fx_global, _ = self._encode_visual(ref_v, requires_grad=False)
+                delta_v = fy_global - fx_global
+                delta_v_norm = delta_v / (delta_v.norm(dim=-1, keepdim=True) + 1e-6)
+                cos_h2c = (delta_v_norm * self.delta_text).sum(dim=-1)
+                l_h2c = (1.0 - cos_h2c).mean() * self.h2c_weight
+
+        return l_prob, l_h2c, l_art, p_hazy, p_clean, p_art, qa_score
+
+    def forward(self, y: torch.Tensor, x_hazy: torch.Tensor, z_base: torch.Tensor = None):
+        ref_img = z_base.detach() if (self.h2c_anchor == 'z_base' and z_base is not None) else x_hazy
+        l_prob, l_h2c, l_art, p_hazy, p_clean, p_art, qa_score = self._view_losses(y, ref_img)
+
+        # Optional HazeCLIP-inspired local maritime crops (focus on lower-80% horizon/sea band + fine detail)
+        if self.num_local_crops > 0:
+            _, _, hh, ww = y.shape
+            cs = min(self.local_crop_size, hh, ww)
+            if cs >= 112 and (hh > cs or ww > cs):
+                n_views = 1 + self.num_local_crops
+                y_min = int(0.18 * (hh - cs)) if hh > cs + 32 else 0
+                for _ in range(self.num_local_crops):
+                    top = int(torch.randint(y_min, max(y_min + 1, hh - cs + 1), (1,)).item())
+                    left = int(torch.randint(0, max(1, ww - cs + 1), (1,)).item())
+                    yc = y[:, :, top:top + cs, left:left + cs]
+                    rc = ref_img[:, :, top:top + cs, left:left + cs]
+                    lp_c, lh_c, la_c, ph_c, pc_c, pa_c, qs_c = self._view_losses(yc, rc)
+                    l_prob = l_prob + lp_c
+                    l_h2c = l_h2c + lh_c
+                    l_art = l_art + la_c
+                    p_hazy = p_hazy + ph_c
+                    p_clean = p_clean + pc_c
+                    p_art = p_art + pa_c
+                    if qa_score is not None and qs_c is not None:
+                        qa_score = qa_score + qs_c
+                inv_n = 1.0 / float(n_views)
+                l_prob, l_h2c, l_art = l_prob * inv_n, l_h2c * inv_n, l_art * inv_n
+                p_hazy, p_clean, p_art = p_hazy * inv_n, p_clean * inv_n, p_art * inv_n
+                if qa_score is not None:
+                    qa_score = qa_score * inv_n
 
         diag = {
             'diag_p_hazy': p_hazy.detach(),
@@ -345,6 +429,8 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
         }
         if self.num_classes >= 3:
             diag['diag_p_art'] = p_art.detach()
+        if qa_score is not None:
+            diag['diag_qa_score'] = qa_score.detach()
 
         return l_prob, l_h2c, l_art, diag
 
@@ -368,7 +454,9 @@ class AntiGrainGuardLoss(nn.Module):
                  chroma_weight: float = 3.0,
                  chroma_margin: float = 0.008,
                  range_weight: float = 3.0,
-                 smooth_edge_tau: float = 0.02):
+                 smooth_edge_tau: float = 0.02,
+                 smooth_only_hf: bool = False,
+                 neutral_shift_weight: float = 0.0):
         super().__init__()
         self.hf_inc_weight = float(hf_inc_weight)
         self.res_hf_weight = float(res_hf_weight)
@@ -376,6 +464,8 @@ class AntiGrainGuardLoss(nn.Module):
         self.chroma_margin = float(chroma_margin)
         self.range_weight = float(range_weight)
         self.smooth_edge_tau = float(smooth_edge_tau)
+        self.smooth_only_hf = bool(smooth_only_hf)
+        self.neutral_shift_weight = float(neutral_shift_weight)
 
     @staticmethod
     def _high_pass(x: torch.Tensor) -> torch.Tensor:
@@ -387,8 +477,11 @@ class AntiGrainGuardLoss(nn.Module):
         hf_y = self._high_pass(y)
         hf_z = self._high_pass(z)
         edge_z = hf_z.abs().mean(dim=1, keepdim=True)
-        # Weight smooth sky/water 10x higher than textured ships/structures
-        smooth_w = 1.0 + 9.0 * torch.exp(-edge_z / self.smooth_edge_tau)
+        if self.smooth_only_hf:
+            # Strictly guard flat sky/water while allowing real edges (ships/waves/coast) to sharpen
+            smooth_w = 10.0 * torch.exp(-edge_z / self.smooth_edge_tau)
+        else:
+            smooth_w = 1.0 + 9.0 * torch.exp(-edge_z / self.smooth_edge_tau)
 
         l_hf_inc = (smooth_w * F.relu(hf_y.abs() - hf_z.abs())).mean() * self.hf_inc_weight \
             if self.hf_inc_weight > 0.0 else y.new_zeros(())
@@ -401,6 +494,11 @@ class AntiGrainGuardLoss(nn.Module):
             zn = z / torch.sqrt((z * z).sum(dim=1, keepdim=True) + 1e-4)
             cos_dist = 1.0 - (yn * zn).sum(dim=1)
             l_chroma = F.relu(cos_dist - self.chroma_margin).mean() * self.chroma_weight
+        if self.neutral_shift_weight > 0.0:
+            # Penalize unbalanced RGB color-cast shift while allowing achromatic haze-veil lift (dR ~= dG ~= dB)
+            d_mean = (y - z).mean(dim=(2, 3))  # [B, 3]
+            d_achrom = d_mean.mean(dim=1, keepdim=True)
+            l_chroma = l_chroma + (d_mean - d_achrom).abs().mean() * self.neutral_shift_weight
 
         l_range = y.new_zeros(())
         if self.range_weight > 0.0:

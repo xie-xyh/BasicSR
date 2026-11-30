@@ -144,10 +144,10 @@ class MaritimeLoRAModel(SDLoRAModel):
         l_total = self.output.new_zeros(())
         loss_dict = OrderedDict()
 
-        # Wave-3 unified CLIP guidance (Zero-Shot Ortho / Learned 016b / CLIP Surgery / RN101)
+        # Wave-3/4 unified CLIP guidance (Zero-Shot Ortho / QA / Learned 016b/d / CLIP Surgery / RN101)
         if self.cri_clip_guide is not None:
             l_prob, l_h2c, l_art, c_diag = self.cri_clip_guide(self.output, self.lq, z_base)
-            if self.cri_clip_guide.prob_weight > 0:
+            if self.cri_clip_guide.prob_weight > 0 or getattr(self.cri_clip_guide, 'qa_weight', 0.0) > 0:
                 l_total = l_total + l_prob
                 loss_dict['l_clip_prob'] = l_prob
             if self.cri_clip_guide.h2c_weight > 0:
