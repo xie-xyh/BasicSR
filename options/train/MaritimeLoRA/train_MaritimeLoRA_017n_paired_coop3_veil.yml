@@ -114,10 +114,11 @@ train:
     context_length: 8
     temperature: 30.0
     loss_mode: ce
-    prob_weight: 0.8
+    binary_hc_ce: true
+    prob_weight: 0.6
     h2c_weight: 0.6
     direct_h2c: true
-    artifact_weight: 0.5
+    artifact_weight: 0.10
     num_local_crops: 2
     local_crop_size: 224
 

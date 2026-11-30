@@ -252,7 +252,8 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
                  num_local_crops: int = 0,
                  local_crop_size: int = 224,
                  qa_pairs=None,
-                 qa_weight: float = 0.0):
+                 qa_weight: float = 0.0,
+                 binary_hc_ce: bool = False):
         super().__init__()
         import clip
 
@@ -272,6 +273,7 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
         self.num_local_crops = int(num_local_crops)
         self.local_crop_size = int(local_crop_size)
         self.qa_weight = float(qa_weight)
+        self.binary_hc_ce = bool(binary_hc_ce)
 
         if self.prompt_source == 'learned':
             if not prompt_path:
@@ -344,11 +346,13 @@ class MaritimeCLIPGuidanceLoss(nn.Module):
             sim_spatial = clip_feature_surgery(fy_tokens, self.text_feats)[:, 1:, :]
             logits_spatial = self.temperature * sim_spatial  # [B, N, C]
             probs = logits_spatial.softmax(dim=-1).mean(dim=1)  # [B, C]
-            log_p_clean = F.log_softmax(logits_spatial, dim=-1)[:, :, 1].mean(dim=1)
+            hc_logits = logits_spatial[:, :, :2] if self.binary_hc_ce else logits_spatial
+            log_p_clean = F.log_softmax(hc_logits, dim=-1)[:, :, 1].mean(dim=1)
         else:
             logits = self.temperature * (fy_global @ self.text_feats.t())
             probs = logits.softmax(dim=-1)  # [B, C]
-            log_p_clean = F.log_softmax(logits, dim=-1)[:, 1]
+            hc_logits = logits[:, :2] if self.binary_hc_ce else logits
+            log_p_clean = F.log_softmax(hc_logits, dim=-1)[:, 1]
 
         p_hazy = probs[:, 0].mean()
         p_clean = probs[:, 1].mean()
