@@ -1,0 +1,6 @@
+{
+  "n_real": 2,
+  "plain_backbone_strict_load": "pass",
+  "base_vis_diagnostics": "pass",
+  "smoke_artifacts_cleaned": true
+}

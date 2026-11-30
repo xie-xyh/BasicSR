@@ -13,6 +13,8 @@ Evaluates any trained 017* LoRA checkpoint (or `--base-only` frozen 014d/015e ba
    - `visual_audit_8scenes.png`: full-scene overview
    - `visual_audit_1to1_crops.png`: 1:1 NATIVE PIXEL 300x300 crops (NO downscaling!) of sky/mast/bridge/sunset
      with per-crop HF noise readouts so pixel-level sandpaper grain can never be hidden.
+5. `--plain-backbone` also evaluates ordinary MaritimeSFNet checkpoints (018a/b);
+   `--base-vis-dir` then supplies the frozen 015e outputs for diagnostics.
 """
 import argparse
 import csv
@@ -45,10 +47,20 @@ CROP_SCENES = [
 ]
 
 
-def _load_lora_model(train_cfg: Path, ckpt_path: Path, param_key: str, device, base_only: bool = False):
+def _load_lora_model(train_cfg: Path, ckpt_path: Path, param_key: str, device, base_only: bool = False,
+                     plain_backbone: bool = False):
     opt = yaml.safe_load((REPO_ROOT / train_cfg).read_text())
     net = build_network(opt['network_g']).to(device).eval()
-    if not base_only and ckpt_path is not None:
+    if plain_backbone:
+        if ckpt_path is None:
+            raise ValueError('--plain-backbone requires --ckpt')
+        raw = torch.load(REPO_ROOT / ckpt_path, map_location='cpu')
+        key = param_key if (isinstance(raw, dict) and param_key in raw) else 'params'
+        state = raw[key] if isinstance(raw, dict) and key in raw else raw
+        state = {(k[7:] if k.startswith('module.') else k): v for k, v in state.items()}
+        net.load_state_dict(state, strict=True)
+        print(f'Loaded plain MaritimeSFNet ckpt {ckpt_path} [{key}]: strict=True, tensors={len(state)}')
+    elif not base_only and ckpt_path is not None:
         raw = torch.load(REPO_ROOT / ckpt_path, map_location='cpu')
         key = param_key if (isinstance(raw, dict) and param_key in raw) else 'params'
         state = raw[key] if isinstance(raw, dict) and key in raw else raw
@@ -129,6 +141,8 @@ def main():
     parser.add_argument('--train-cfg', required=True, type=Path)
     parser.add_argument('--ckpt', default=None, type=Path)
     parser.add_argument('--base-only', action='store_true')
+    parser.add_argument('--plain-backbone', action='store_true',
+                        help='Load a plain MaritimeSFNet checkpoint with strict state_dict loading')
     parser.add_argument('--param-key', default='params_ema')
     parser.add_argument('--exp-name', default=None)
     parser.add_argument('--real-dir', default='datasets/OWH/real-test', type=Path)
@@ -141,7 +155,11 @@ def main():
     args = parser.parse_args()
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    net, opt = _load_lora_model(args.train_cfg, args.ckpt, args.param_key, device, base_only=args.base_only)
+    net, opt = _load_lora_model(
+        args.train_cfg, args.ckpt, args.param_key, device, base_only=args.base_only,
+        plain_backbone=args.plain_backbone)
+    if args.plain_backbone and not args.base_only and args.base_vis_dir is None:
+        raise ValueError('--plain-backbone requires --base-vis-dir for frozen-base diagnostics')
     exp_name = args.exp_name or (opt['name'] + ('_base' if args.base_only else ''))
     out_root = REPO_ROOT / 'results' / f'{exp_name}_realtest'
     vis_dir = out_root / 'visualization' / 'OWH-real-test'
@@ -204,8 +222,11 @@ def main():
     for idx, img_p in enumerate(real_files):
         lq_bgr = cv2.imread(str(img_p), cv2.IMREAD_COLOR)
         if args.base_only:
-            with net.disable_lora():
+            if args.plain_backbone:
                 out_bgr = _infer_one(net, lq_bgr, device)
+            else:
+                with net.disable_lora():
+                    out_bgr = _infer_one(net, lq_bgr, device)
             base_bgr = out_bgr
         else:
             out_bgr = _infer_one(net, lq_bgr, device)
@@ -215,6 +236,8 @@ def main():
                 if cands:
                     base_bgr = cv2.imread(str(cands[0]), cv2.IMREAD_COLOR)
             if base_bgr is None:
+                if args.plain_backbone:
+                    raise FileNotFoundError(f'Missing frozen 015e image for {img_p.stem} in {base_vis_dir}')
                 with net.disable_lora():
                     base_bgr = _infer_one(net, lq_bgr, device)
 
@@ -333,8 +356,11 @@ def main():
             lq_b = cv2.imread(str(lp), cv2.IMREAD_COLOR)
             gt_b = cv2.imread(str(gp), cv2.IMREAD_COLOR)
             if args.base_only:
-                with net.disable_lora():
+                if args.plain_backbone:
                     out_l = _infer_one(net, lq_b, device)
+                else:
+                    with net.disable_lora():
+                        out_l = _infer_one(net, lq_b, device)
                 out_0 = out_l
             else:
                 out_l = _infer_one(net, lq_b, device)
