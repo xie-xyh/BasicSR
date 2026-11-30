@@ -13,8 +13,8 @@
 
 | 组别 | 配置 | 唯一实验变量 | 状态 |
 |---|---|---|---|
-| **018a / C0** | `probe_018a_control.yml` | 015e 在原 OWH 上继续训练，排除“额外训练本身”的影响 | 首轮启动 |
-| **018b / C1** | `probe_018b_gamma.yml` | 仅增加 hazy-only 对数均匀 Gamma | 首轮启动 |
+| **018a / C0** | `probe_018a_control.yml` | 015e 在原 OWH 上继续训练，排除“额外训练本身”的影响 | **运行中**（2026-11-30 22:04） |
+| **018b / C1** | `probe_018b_gamma.yml` | 仅增加 hazy-only 对数均匀 Gamma | **运行中**（2026-11-30 22:04） |
 | **018c / C2** | `probe_018c_gamma_noise.yml` | Gamma + 低强度灰度噪声 | **待 018b 通过晋级门后决定** |
 
 三组公共设置：
@@ -60,8 +60,8 @@ photometric_opt:
 
 | 组别 | SwanLab 链接 | 本地桥接日志 |
 |---|---|---|
-| 018a | 启动后补充 | `run_018a_control/swanlab/console.log` |
-| 018b | 启动后补充 | `run_018b_gamma/swanlab/console.log` |
+| 018a | [`dehaze-probes/ql9ximu8`](https://swanlab.cn/@xieyh/dehaze-probes/runs/ql9ximu8) | `run_018a_control/swanlab/console.log` |
+| 018b | [`dehaze-probes/j6ui20ue`](https://swanlab.cn/@xieyh/dehaze-probes/runs/j6ui20ue) | `run_018b_gamma/swanlab/console.log` |
 
 ## 5. 数据与产物保存
 
@@ -117,4 +117,4 @@ bash research/018_photometric_pt/launch_probe.sh 1 \
 
 - 配置、启动器与研究文档已建立；`verification.json` 记录静态检查、增强单元测试、GT 不变性及 A/B 双卡冒烟结果。
 - **2026-11-30 22:02 验证通过**：018a 在 GPU 0、018b 在 GPU 1 分别完成 4-iter 全链路冒烟，015e `params_ema` 严格加载、OWH 配对 + OWI 无 GT 混合验证、权重保存与 EMA 严格重载均通过；冒烟产物已清理。
-- 首轮训练与 SwanLab run 链接待启动后补充，最终结果按 018a/b 同验证点对照填写。
+- **2026-11-30 22:04 首轮启动**：018a 在 GPU 0、018b 在 GPU 1 运行，配置副本、源码/清单/权重 SHA256、训练日志和 SwanLab 桥接证据分别保存于 `run_018a_control/` 与 `run_018b_gamma/`。云端 run 为 `ql9ximu8`（018a）与 `j6ui20ue`（018b），最终结果按同验证点对照填写。
