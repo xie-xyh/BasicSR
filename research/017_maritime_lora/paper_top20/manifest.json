@@ -1,0 +1,70 @@
+{
+  "selection": {
+    "rank_metrics": [
+      "fade",
+      "niqe",
+      "brisque"
+    ],
+    "eligible": "FADE, NIQE and BRISQUE all strictly lower than frozen 015e base",
+    "score": "mean of per-image relative reductions of FADE, NIQE and BRISQUE, in percent",
+    "topk_per_experiment": 20,
+    "auxiliary_metrics_not_used_for_ranking": [
+      "niqe_640",
+      "brisque_640",
+      "musiq",
+      "maniqa",
+      "clipiqa"
+    ]
+  },
+  "n_images_per_experiment": 500,
+  "eligible_counts": {
+    "017o": 292,
+    "017n": 272,
+    "017q": 128
+  },
+  "source_csv_sha256": {
+    "base": "565dd96ff4dac4b9119239d129df422f710420c9bbb7f71393dcae6ec519f93c",
+    "017o": "b4e7212aac1b9601b621601d944836a98409fbaf779c4ff7790bd3a776fe8b17",
+    "017n": "2673f89134f0b64362e6c2d3599c2275f1079da5dd388b2680b57514062e44fa",
+    "017q": "26813537de2bc5c85a45f5c173d1c82f905b897f76c5b8a8201466bf04c58362"
+  },
+  "source_csv": {
+    "base": "results/015e_MaritimeSFNetV2_100k_base_realtest/realtest_per_image.csv",
+    "017o": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/realtest_per_image.csv",
+    "017n": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/realtest_per_image.csv",
+    "017q": "results/017q_MaritimeLoRA_ZSQA_VeilCosCal_015e_2400_B4G1_realtest/realtest_per_image.csv"
+  },
+  "configs": {
+    "017o": "options/train/MaritimeLoRA/train_MaritimeLoRA_017o_paired_coop3_veil_cos.yml",
+    "017n": "options/train/MaritimeLoRA/train_MaritimeLoRA_017n_paired_coop3_veil.yml",
+    "017q": "options/train/MaritimeLoRA/train_MaritimeLoRA_017q_zs_qa_veil_cos_cal.yml"
+  },
+  "checkpoints": {
+    "base": "experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth",
+    "017o": "experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth",
+    "017n": "experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth",
+    "017q": "experiments/017q_MaritimeLoRA_ZSQA_VeilCosCal_015e_2400_B4G1/models/net_g_latest.pth"
+  },
+  "overview_sha256": {
+    "017n_top20.png": "b50b796c8ca9092196449fc32354863a949ecff31c017c5a8c45ae597fa55836",
+    "017q_top20.png": "7fe9782c5b96dca230af41e5e3ba165b5616447e2aa611aafee97e4aa9be3c19",
+    "CROSS_MODEL_017o_top20.png": "55db4e0e156eea0086305ea1d30633df7de92ae540a74444081663c66f84cec9",
+    "PAPER_CROSS_MODEL_4.png": "845aa13655fda954f28ecc88918fa9f8c22c5e1d3cdda9125339ef17f7079c8a",
+    "PAPER_MAIN_017o_top20.png": "6b0b930f436a8864084270b010690d93015efc31f2746c18a338782a2ac63408",
+    "PAPER_RECOMMENDED_017o_6.png": "07147f1549ea19ba024291a3bef8ebbd6361b1f629f1a6f385ea0277ac78c592"
+  },
+  "panel_counts": {
+    "017o": {
+      "full_scene": 20,
+      "native_crop": 20
+    },
+    "017n": {
+      "full_scene": 20,
+      "native_crop": 20
+    },
+    "017q": {
+      "full_scene": 20,
+      "native_crop": 20
+    }
+  }
+}

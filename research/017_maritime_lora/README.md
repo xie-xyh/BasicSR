@@ -227,3 +227,13 @@
    - **真实海事部署主力推荐 `017o`**（`experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth`，可经 `merge_lora()` 无损折叠进 `015e` 主干零额外延迟，且仅占 93.4k 可插拔参数）；
    - **合成/真实双域零遗忘保守档推荐 `017n`**（`experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth`，合成 `Dense-v2` 保持 `26.85 dB` 几乎零退化，真实 8 项全优于基座）；
    - **零训练提示词离线基线推荐 `017q`**（无需任何 prompt 训练，完全可迁移至无配对新海域）。
+
+---
+
+## 7. 论文代表图 Top20 筛选与整体对比（2026-11-30）
+
+- 选图文档：[`paper_top20/SELECTION.md`](paper_top20/SELECTION.md)；完整精度清单：`paper_top20/selected_top20_all.csv`，三组各 500 图的未删减排名位于 `paper_top20/all500/`。
+- 对 `017o / 017n / 017q` 分别筛选：先要求原生分辨率 `FADE / NIQE / BRISQUE` 三项都严格优于 `015e` 基座，再按三项相对改善率的等权均值排序取 Top20；候选数分别为 `292 / 272 / 128`，每张图均按“原雾图 / 未微调基座 / LoRA 后”三联排列。
+- 论文主图入口：`results/017_paper_top20/overview/PAPER_MAIN_017o_top20.png`；六场景人工复核精选：`PAPER_RECOMMENDED_017o_6.png`；同场景五列跨模型总览：`CROSS_MODEL_017o_top20.png`；四场景精简版：`PAPER_CROSS_MODEL_4.png`。
+- 每组均交付 20 张独立三联图与同坐标 1:1 原像素局部图（`results/017_paper_top20/{panels,native_crops}/`）。指标 Top20 保持客观排序，人工推荐与压暗/偏色/相近场景提示单独记录，不把精选子集用于替换 500 图整体均值。
+- 复现脚本：`research/017_maritime_lora/tools/build_top20_comparison.py`；直接读取既有评估 CSV，源文件 SHA256 与总览图哈希见 `paper_top20/manifest.json`。
