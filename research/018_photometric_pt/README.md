@@ -146,7 +146,7 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 - 教师权重：`/home/xieyuhang/Learn/BiLaLoRA/weight/Base.pth`，SHA256 `f30f27deb2f1932cdb10f1d1645e6306d337b21fd5e2932036e97b81c96fd616`；
 - 生成器：`tools/generate_pseudo_bila.py`；原尺寸 PNG 位于 `datasets/OWI/pseudo_bila_base/`，元数据位于 `datasets/OWI/pseudo_bila_base_metadata.json`；
 - 筛选器：`tools/audit_pseudo_bila.py`，仅使用 OWI 训练池统计，按亮度变化、饱和度变化、B−R 偏移和暗部截断的鲁棒/绝对门限拒绝异常教师标签；
-- 总计 1858 张，**接受 1609 / 拒绝 249**。逐图记录为 `pseudo_bila_audit.csv`，拒绝清单为 `pseudo_bila_rejected.txt`，汇总为 `pseudo_bila_audit_summary.json`。`nt_103` 等明显蓝色强化教师输出已被排除。
+- 总计 1858 张，**接受 1609 / 拒绝 249**。逐图记录为 `pseudo_bila_audit.csv`，拒绝清单为 `pseudo_bila_rejected.txt`，汇总为 `pseudo_bila_audit_summary.json`。`nt_103` 等明显蓝色强化教师输出已被排除。接受/拒绝各 4 组的多模态审计见 `results/018_photometric_pt/pseudo_audit_sheet.png`；接受侧仍有个别强色彩样本，故训练继续保留内容与颜色约束。
 
 018d 不使用 CLIP 方向损失，采用 `lowfreq_physics_veil`、伪配对 `L1(1.0)`、RN101 余弦内容锁、抗颗粒/颜色/范围约束和每 4 步合成回放，预算 4k、batch 4、单卡。`UnpairedRealDehazeDataset` 新增同 stem 伪 GT 同步裁剪/翻转，`MaritimeLoRAModel` 在收到 GT 时实际计算 `pixel_opt`；旧 017 无 GT 训练路径不变。
 

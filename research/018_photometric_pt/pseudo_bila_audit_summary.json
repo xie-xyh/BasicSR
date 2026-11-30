@@ -11,6 +11,7 @@
   "rule": "Reject any sample outside all four robust/absolute gates; no real-test statistics used",
   "audit_csv": "research/018_photometric_pt/pseudo_bila_audit.csv",
   "exclude_file": "research/018_photometric_pt/pseudo_bila_rejected.txt",
+  "audit_sheet": "results/018_photometric_pt/pseudo_audit_sheet.png",
   "rejected_examples": [
     {
       "lq_name": "nt_103.jpg",

@@ -30,6 +30,38 @@ def read_rgb(path):
     return cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
 
 
+def audit_panel(rgb, title, subtitle, width=480):
+    image = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    height = round(image.shape[0] * width / image.shape[1])
+    image = cv2.resize(image, (width, height), interpolation=cv2.INTER_AREA)
+    canvas = np.full((height + 58, width, 3), 248, dtype=np.uint8)
+    canvas[58:] = image
+    cv2.putText(canvas, title, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (20, 25, 35), 1, cv2.LINE_AA)
+    cv2.putText(canvas, subtitle, (8, 45), cv2.FONT_HERSHEY_SIMPLEX, 0.40, (40, 70, 125), 1, cv2.LINE_AA)
+    return canvas
+
+
+def save_audit_sheet(rows, source_paths, pseudo_paths):
+    accepted = [row for row in rows if row['accepted']]
+    rejected = sorted((row for row in rows if not row['accepted']),
+                      key=lambda row: abs(row['b_r_shift']), reverse=True)
+    if len(accepted) > 4:
+        accepted = [accepted[round(i * (len(accepted) - 1) / 3)] for i in range(4)]
+    selected = [(row, 'ACCEPT') for row in accepted] + [(row, 'REJECT') for row in rejected[:4]]
+    panels = []
+    for row, status in selected:
+        stem = Path(row['lq_name']).stem
+        subtitle = (f'dY {row["luma_change"]:+.3f} | dSat {row["sat_change"]:+.3f} | '
+                    f'dB-R {row["b_r_shift"]:+.3f}')
+        panels.append(audit_panel(read_rgb(source_paths[stem]), f'{status} {row["lq_name"]} | Hazy', subtitle))
+        panels.append(audit_panel(read_rgb(pseudo_paths[stem]), f'{status} {row["pseudo_name"]} | Teacher', subtitle))
+    sheet = np.concatenate([np.concatenate(panels[i:i + 2], axis=1) for i in range(0, len(panels), 2)], axis=0)
+    output = REPO_ROOT / 'results/018_photometric_pt/pseudo_audit_sheet.png'
+    output.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(output), sheet)
+    return output
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--input-dir', type=Path, default=REPO_ROOT / 'datasets/OWI/train')
@@ -105,12 +137,14 @@ def main():
     rejected = [r['lq_name'] for r in rows if not r['accepted']]
     (args.output_dir / 'pseudo_bila_accepted.txt').write_text('\n'.join(accepted) + '\n')
     (args.output_dir / 'pseudo_bila_rejected.txt').write_text('\n'.join(rejected) + ('\n' if rejected else ''))
+    sheet_path = save_audit_sheet(rows, source_paths, pseudo_paths)
     summary = {
         'n_input': len(rows), 'n_accepted': len(accepted), 'n_rejected': len(rejected),
         'limits': limits,
         'rule': 'Reject any sample outside all four robust/absolute gates; no real-test statistics used',
         'audit_csv': str(csv_path.relative_to(REPO_ROOT)),
         'exclude_file': str((args.output_dir / 'pseudo_bila_rejected.txt').relative_to(REPO_ROOT)),
+        'audit_sheet': str(sheet_path.relative_to(REPO_ROOT)),
         'rejected_examples': [r for r in rows if not r['accepted']][:20],
     }
     (args.output_dir / 'pseudo_bila_audit_summary.json').write_text(
