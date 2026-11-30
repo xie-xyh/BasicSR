@@ -152,11 +152,18 @@ def main():
         if p.is_file() and p.suffix.lower() in {'.png', '.jpg', '.jpeg'})
     base_vis_dir = (REPO_ROOT / args.base_vis_dir) if args.base_vis_dir else None
 
+    def _try_metric(name, dev):
+        try:
+            return pyiqa.create_metric(name, device=dev)
+        except Exception as e:
+            print(f'[WARN] Could not initialize pyiqa metric "{name}": {e}', flush=True)
+            return None
+
     m_niqe = pyiqa.create_metric('niqe', device='cpu')
     m_brisque = pyiqa.create_metric('brisque', device='cpu')
-    m_musiq = pyiqa.create_metric('musiq', device=device)
-    m_maniqa = pyiqa.create_metric('maniqa', device=device)
-    m_clipiqa = pyiqa.create_metric('clipiqa', device=device)
+    m_musiq = _try_metric('musiq', device)
+    m_maniqa = _try_metric('maniqa', device)
+    m_clipiqa = _try_metric('clipiqa', device)
 
     prompt_net = None
     prompt_ckpt = args.prompt_ckpt
@@ -230,9 +237,9 @@ def main():
         brisque_640 = float(m_brisque(t_640).item())
 
         with torch.no_grad():
-            musiq = float(m_musiq(t_gpu).item())
-            maniqa = float(m_maniqa(t_gpu).item())
-            clipiqa = float(m_clipiqa(t_gpu).item())
+            musiq = float(m_musiq(t_gpu).item()) if m_musiq is not None else float('nan')
+            maniqa = float(m_maniqa(t_gpu).item()) if m_maniqa is not None else float('nan')
+            clipiqa = float(m_clipiqa(t_gpu).item()) if m_clipiqa is not None else float('nan')
             p_hazy, p_clean, p_art = 0.0, 0.0, 0.0
             if prompt_net is not None:
                 ct = clip_tf(Image.fromarray(out_rgb)).unsqueeze(0).to(device)
@@ -344,29 +351,33 @@ def main():
         w.writerows(records)
 
     def _avg(k):
-        return float(np.mean([r[k] for r in records]))
+        vals = [r[k] for r in records if not np.isnan(r[k])]
+        return float(np.mean(vals)) if vals else None
+
+    def _r(val, ndigits=4):
+        return round(val, ndigits) if val is not None else None
 
     summary = {
         'exp_name': exp_name,
         'ckpt': str(args.ckpt) if args.ckpt else 'base_only',
         'n_real': len(records),
-        'FADE': round(_avg('fade'), 4),
-        'NIQE': round(_avg('niqe'), 4),
-        'BRISQUE': round(_avg('brisque'), 4),
-        'NIQE_640w': round(_avg('niqe_640'), 4),
-        'BRISQUE_640w': round(_avg('brisque_640'), 4),
-        'MUSIQ': round(_avg('musiq'), 4),
-        'MANIQA': round(_avg('maniqa'), 4),
-        'CLIP_IQA': round(_avg('clipiqa'), 4),
-        'smooth_hf': round(_avg('smooth_hf'), 4),
-        'smooth_hf_ratio_vs_base': round(_avg('smooth_hf_ratio'), 4),
-        'P_hazy': round(_avg('p_hazy'), 4),
-        'P_clean': round(_avg('p_clean'), 4),
-        'P_art': round(_avg('p_art'), 4),
-        'delta_l1_vs_base': round(_avg('delta_l1'), 4),
-        'dark_clip_pct': round(_avg('dark_clip_pct'), 3),
-        'sat_mean': round(_avg('sat_mean'), 4),
-        'rgb_shift': [round(_avg('shift_r'), 4), round(_avg('shift_g'), 4), round(_avg('shift_b'), 4)],
+        'FADE': _r(_avg('fade')),
+        'NIQE': _r(_avg('niqe')),
+        'BRISQUE': _r(_avg('brisque')),
+        'NIQE_640w': _r(_avg('niqe_640')),
+        'BRISQUE_640w': _r(_avg('brisque_640')),
+        'MUSIQ': _r(_avg('musiq')),
+        'MANIQA': _r(_avg('maniqa')),
+        'CLIP_IQA': _r(_avg('clipiqa')),
+        'smooth_hf': _r(_avg('smooth_hf')),
+        'smooth_hf_ratio_vs_base': _r(_avg('smooth_hf_ratio')),
+        'P_hazy': _r(_avg('p_hazy')),
+        'P_clean': _r(_avg('p_clean')),
+        'P_art': _r(_avg('p_art')),
+        'delta_l1_vs_base': _r(_avg('delta_l1')),
+        'dark_clip_pct': _r(_avg('dark_clip_pct'), 3),
+        'sat_mean': _r(_avg('sat_mean')),
+        'rgb_shift': [_r(_avg('shift_r')), _r(_avg('shift_g')), _r(_avg('shift_b'))],
         'syn_dense_v2_n': len(syn_psnr_lora),
         'syn_dense_psnr': round(float(np.mean(syn_psnr_lora)), 4) if syn_psnr_lora else None,
         'syn_dense_ssim': round(float(np.mean(syn_ssim_lora)), 4) if syn_ssim_lora else None,
