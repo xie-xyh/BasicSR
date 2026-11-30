@@ -54,6 +54,7 @@
 - 共 1858 对，按训练池亮度、饱和度、B−R 和暗部截断筛选后保留 1609 对、拒绝 249 对。
 - 审计文件：`pseudo_bila_audit.csv`、`pseudo_bila_rejected.txt`、`pseudo_bila_audit_summary.json`。
 - 多模态审计：`results/018_photometric_pt/pseudo_audit_sheet.png`。
+- 基座—教师差距审计：`results/018_photometric_pt/pseudo_vs_015e_sheet.png`。高变化样本中教师的桥梁、树林与近岸远景显著优于 015e，近清晰样本又基本保持原貌，证明伪配对存在可学习差距；同时需用内容锁限制教师曝光风格迁移。
 - 数据与训练冒烟：`pseudo_verification.json`，1609 对读取、像素损失反传和 EMA 保存/重载通过。
 
 018d 使用筛选后伪配对 L1、RN101 余弦内容锁、抗颗粒/颜色/范围约束及合成回放，不使用 CLIP 方向损失。它用于检验监督伪配对是否比纯无配对语义引导更稳定，不将教师输出视为真实 GT。
