@@ -43,6 +43,8 @@
 
 控制组到 6k：Dense/Mist/Moderate PSNR `27.0184 / 32.6871 / 30.3428`，OWI `FADE=2.3253, NIQE=4.9107, BRISQUE=37.3090`，仍保持整体稳定。已启动 A@6k 的统一 500 图终评，输出为 `results/018a_015e_control_6k_realtest/`，与 018e 同协议对照。
 
+首次 A@6k 评估在 GPU 0 与控制训练并发时因全尺寸推理显存不足失败；未中断控制训练，已改到 GPU 1 与 018e 共享评估卡重试（任务 `bash-93zo4xo5`）。018e 已完成首批 100/500 图，无权重或指标错误。
+
 视觉证据：
 
 - `results/018_photometric_pt/owi_2k_visual.png`
