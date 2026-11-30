@@ -165,13 +165,15 @@ class CLIPRN101PerceptualLoss(nn.Module):
                  loss_weight: float = 1.0,
                  clip_download_root: str = 'experiments/pretrained_models/clip',
                  stage_weights=(1.0, 1.0, 0.8, 0.5, 0.3),
-                 inst_norm: bool = False):
+                 inst_norm: bool = False,
+                 loss_type: str = 'mse'):
         super().__init__()
         import clip
 
         self.loss_weight = float(loss_weight)
         self.stage_weights = tuple(float(w) for w in stage_weights)
         self.inst_norm = bool(inst_norm)
+        self.loss_type = str(loss_type)
         self.clip_rn, _ = clip.load(
             'RN101', device=torch.device('cpu'), jit=False,
             download_root=osp.expanduser(clip_download_root))
@@ -208,7 +210,12 @@ class CLIPRN101PerceptualLoss(nn.Module):
         loss = y.new_zeros(())
         for w, fy, fz in zip(self.stage_weights, fy_stages, fz_stages):
             if w > 0.0:
-                if self.inst_norm:
+                if self.loss_type == 'cosine':
+                    # Per-spatial-location channel-vector cosine distance: strictly bounded in [0, 2],
+                    # zero flat-sky variance blowup, scale/contrast invariant, locks semantic layout!
+                    cos_s = F.cosine_similarity(fy, fz, dim=1, eps=1e-4)
+                    loss = loss + w * (1.0 - cos_s).mean()
+                elif self.inst_norm:
                     loss = loss + w * F.mse_loss(self._inorm(fy), self._inorm(fz))
                 else:
                     loss = loss + w * F.mse_loss(fy, fz)
