@@ -181,3 +181,49 @@
    - 修复全部管道 Bug（`diagnostics` 覆盖、`480×480` 尺度对齐、`eval_017_realtest.py` 增加 1:1 原像素裁切门与 `smoothHF/gainHF` 指标）；
    - 彻底移除 `MSCN_NSS` 与浅层 `VGG_style`，引入 **CoA/CLIP-LIT 同款 `CLIPRN101PerceptualLoss`（`L_clip_MSE` 5 阶段非归一化特征锁）**、**CLIP Surgery 密集 patch token 语义引导**、**`RN101` 卷积 CLIP 语义引导** 与 **平滑增益/残差抗颗粒护栏**；
    - 新增严格防颗粒的 **`lowfreq_physics`（冻结 `fcsf1/dec1/dec2/basr_head/basr_refine`，仅适配瓶颈低频与全局路径）** 与 **`lowfreq_affine`（叠加 16×16 空间低通限频仿射校准）** LoRA 模式，配合 `1e-5 ~ 3e-5` 温和学习率。
+
+---
+
+## 6. Wave-3 与 Wave-4 Auto-Research 实证结果（基于 `015e` 100k 终版主干，`d533` 双 3090，2026-11-30）
+
+> **实验基座与协议统一**：所有 Wave-3/4 实验均基于已完训的 `015e`（`MaritimeSFNetV2` 100k DDP `params_ema`，官方合成测试 Dense `26.95 dB / 0.9138`、Mist `32.65 dB / 0.9776`、Moderate `30.32 dB / 0.9510`）；严格在 `d533` 双 RTX 3090 上以 `taskset -c 0-7,12-31` 运行；全部核心模型均通过 **500 图 `OWH/real-test` 全量评估（离线完整 `FADE / NIQE / BRISQUE / @640w / MUSIQ / MANIQA / CLIP-IQA / smooth_hf_ratio / RGB shift / Dense-v2 防遗忘`）+ 1:1 原生像素裁切人工目检**。
+
+### 6.1 迭代演进路径：四次关键机制突破
+
+1. **Wave-3A（`017i` Zero-Shot CS-ViT-B/32 vs `017j` 跨池无配对 `016b` RN101，`lowfreq_physics_affine`）——彻底根治颗粒感，暴露两大残余瓶颈**：
+   - 架构改为 `lowfreq_physics_affine`（冻结全分辨率高频路径、0 全秩层）并移除 `MSCN_NSS` / `VGG_style` 后，`smooth_hf_ratio` 从 Wave-1/2 的 `2.0–4.6×` 降至 **`0.98×`**，1:1 像素**彻底消除沙砾颗粒与橙色对抗斑**；
+   - 但 1:1 差值图与梯度拆解暴露新瓶颈：① 未归一化 `CLIPRN101PerceptualLoss`（`stem+layer1`）与 CLIP 去雾驱动梯度呈强反向冲突（`cos = -0.4655`），把变化幅度锁死在 `dL1 = 0.003–0.007`；② `016b` 跨池训练（`OWI/train` 阴天监控 vs `OWH/Unpaired/clean` 晴天港湾）引入轻度青蓝偏移 `(-0.0057, +0.0033, +0.0089)`，且其伪影类误含 `contrast_crush` 反而把真实物理去雾当成伪影打压（`dPhys35 = +0.0005, dArt = +0.156`）。
+2. **Wave-4 物理架构创新：`ResidualVeilCalibrator`（`lora_mode: lowfreq_physics_veil`，93.4k 可训练参数 = `1.97%`，0 全秩层）**：
+   - 将原 3 通道仿射校准升级为**暗部保护、消色差、严格低通（`8×8 + 16×16` 双线性场）的物理残余雾幕消除头**：
+     $$y(x) = z(x) + \alpha(x) \cdot \frac{z(x)}{z(x) + 0.08} \cdot \bigl(z(x) - A(x)\bigr)$$
+     其中 $A(x)$ 为输入雾图 8×8 平滑亮通道上包络（50% 消色差混合），单标量场 $\alpha(x) \in [-0.08, 0.75]$ 经 $C^\infty$ 零点光滑非对称映射零初始化（step-0 精确恒等误差 `0.00e+00`，且 $\alpha'(0) = 0.415 > 0$）。从结构上同时保证：**零沙砾颗粒 + 亮天空 $z \approx A$ 自动零扰动 + 单标量消色差杜绝蓝天/青偏捷径**；
+   - 配套新增 `AntiGrainGuardLoss(smooth_only_hf=True, neutral_shift_weight=8.0)`（仅锁平滑天海高频、放行船体/岸线真实边缘锐化，同时惩罚不平衡 RGB 均值偏色、允许消色差去雾 $\Delta R \approx \Delta G \approx \Delta B < 0$）与 HazeCLIP 式多视角裁切（全图 + 2 路中下海平面局部 224 裁切）。
+3. **Wave-4 提示词机制突破（`016d` 同场景配对 + 纯伪影 CoOp3 + `binary_hc_ce`）**：
+   - 详见 [`research/016_haze_prompt/README.md`](../016_haze_prompt/README.md) §8：用 `OWH/Mixed/train` 同场景配对消除相机/蓝天混杂、剔除 `contrast_crush` 保留纯伪影（颗粒/橙蓝斑/青偏）、并在下游采用 2 类 H/C 剥离交叉熵（`binary_hc_ce=True`），使 8 场景反向去雾梯度在 **7/7 真实有雾图上 100% 强正向去雾**，在唯一已清晰场景 `#315` 自动回撤。
+4. **Wave-4B 损失锁修复：`CLIPRN101PerceptualLoss(loss_type='cosine')`**：
+   - `017m / 017n` 验证 `inst_norm` MSE 在平滑雾天近零方差通道上会产生 `0.18–0.22` 数值尖峰压制去雾幅度；将其替换为**逐空间位置通道余弦距离 `1 - cos(f_y, f_z, dim=1)`**（有界 `[0, 2]`、绝不爆炸、对对比度与去雾尺度不变、严格锁住语义几何），彻底释放 `017o` 全部真实去雾潜力。
+
+### 6.2 `015e` 基线与 Wave-3 / Wave-4 官方 500 图 `OWH/real-test` 全量对比表
+
+| 实验 | 提示词机制（`CLIP` 骨干） | 适配器与结构锁 | `FADE` ↓ | `NIQE` ↓ | `BRISQUE` ↓ | `NIQE@640w` ↓ | `BRISQUE@640w` ↓ | `MUSIQ` ↑ | `MANIQA` ↑ | `CLIP-IQA` ↑ | 平滑区 `sHF` 比值 | `dark_clip` | RGB 均值偏移 `(R,G,B)` | 合成 `Dense-v2` PSNR (Δ) | 1:1 视觉结论 | SwanLab |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---|
+| **`015e` 基座** | 无微调（冻结 100k `params_ema`） | — | 2.5166 | 5.2624 | 41.0701 | 5.5203 | 26.5651 | 54.4053 | 0.3701 | 0.4328 | `1.000×` | 0.363% | `(0, 0, 0)` | 26.9537 (`0.00`) | 干净无噪，但远景浓雾/桥塔残雾明显 | — |
+| `017i` (W3A) | 纯 Zero-Shot `ZS-Ortho-3c` (`CS-ViT-B/32`) | `lowfreq_affine` + raw `L_clip_MSE` | 2.5431 | 5.2788 | 41.1698 | 5.5546 | 26.6388 | 54.5876 | 0.3720 | 0.4369 | `0.984×` | 0.288% | `(-1,+1,+2)e-3` | 26.8886 (`-0.07`) | 零颗粒但过保守（`dL1=0.003`） | [`eg689c8d`](https://swanlab.cn/@xieyh/dehaze/runs/eg689c8d) |
+| `017j` (W3A) | 跨池无配对 `016b-CoOp3` (`RN101`) | `lowfreq_affine` + raw `L_clip_MSE` | 2.4893 | 5.2695 | 41.1637 | 5.5441 | 26.7876 | 54.7944 | **0.3732** | 0.4367 | `0.980×` | **0.252%** | `(-6,+3,+9)e-3` | 26.7857 (`-0.17`) | 零颗粒，但轻微青蓝偏色且偏保守 | [`nkjf2qmn`](https://swanlab.cn/@xieyh/dehaze/runs/nkjf2qmn) |
+| `017m` (W4A) | 纯 Zero-Shot `ZS-QA` (`RN101`, 3视角) | `lowfreq_veil` + `inst_norm` MSE | *(val100: 2.3238 vs base 2.3265)* | *(4.9038)* | *(37.41)* | — | — | — | — | — | `0.997×` | — | 消色差 | — | 零颗粒零偏色，受 `inst_norm` 尖峰限幅 | [`inl1xdj8`](https://swanlab.cn/@xieyh/dehaze/runs/inl1xdj8) |
+| `017p` (W4B 负对照) | 纯 Zero-Shot `ZS-QA` (`RN101`, 权重 4.0×) | `lowfreq_veil` + `cosine` 锁 | *(val100: 0.9488)* | *(4.9501)* | *(39.06)* | — | — | — | — | — | `1.071×` | 偏高 | 整体压暗 | — | **过度压暗天空（反面消融）**：证明高权 Zero-Shot 失控 | [`206434t1`](https://swanlab.cn/@xieyh/dehaze/runs/206434t1) |
+| **`017q` (W4B 校准 ZS)** | **纯 Zero-Shot `ZS-QA` (`RN101`, 校准权)** | `lowfreq_veil` + `cosine` 锁 | 2.3253 | 5.2329 | 41.4714 | 5.4751 | 26.6660 | 54.4495 | 0.3721 | 0.4387 | **`0.995×`** | 0.309% | **`(-27,-27,-27)e-3`** | 26.5786 (`-0.38`) | **1:1 极净无噪零偏色**，温和去雾但 BRISQUE 略升 | [`9koua31j`](https://swanlab.cn/@xieyh/dehaze/runs/9koua31j) |
+| **`017n` (W4A 保守 Pareto)** | **同场景配对 `016d-CoOp3` (`RN101`, `binary_hc_ce`)** | `lowfreq_veil` + `inst_norm` MSE | 2.4014 | 5.2315 | 40.8147 | 5.4993 | 26.1800 | 54.5670 | 0.3703 | 0.4343 | **`1.027×`** | 0.429% | **`(-5,-4,-4)e-3`** | **26.8491 (`-0.10`)** | **全部 8 项指标全线胜基座** + 零颗粒 + 零遗忘（`-0.10 dB`） | [`rs4jvhol`](https://swanlab.cn/@xieyh/dehaze/runs/rs4jvhol) |
+| **`017o` (W4B 终极冠军)** | **同场景配对 `016d-CoOp3` (`RN101`, `binary_hc_ce`)** | **`lowfreq_veil` + `cosine` 锁** | **1.7814** (`-29.2%`) | **5.0291** (`-0.233`) | **40.1107** (`-0.959`) | **5.3621** (`-0.158`) | **24.0889** (`-2.476`) | **54.9373** (`+0.532`) | 0.3649 | **0.4788** (`+10.6%`) | **`1.214×`** | 0.558% | **`(-62,-61,-59)e-3`** | 24.2005 (`-2.75`) | **真实去雾通透度质变**：桥塔/货轮/浓雾显著透亮，零沙砾零橙斑零偏色 | [`41of8pmf`](https://swanlab.cn/@xieyh/dehaze/runs/41of8pmf) |
+
+### 6.3 核心科学结论与交付建议
+
+1. **颗粒感根治已被彻底证实**：从 Wave-1/2 的 `sHF = 2.0–4.6×`（满屏彩色沙砾与对抗橙斑）收敛到 Wave-4 的 `0.995×`（`017q`）/ `1.027×`（`017n`）/ `1.214×`（`017o`），并在 1:1 原像素裁切上目检过关。关键归因：移除 `MSCN_NSS` / `VGG_style` + 冻结高分辨率解码与 `BASR` 全秩头 + 物理消色差低通残余雾幕头 + 通道余弦结构锁。
+2. **离线 Zero-Shot vs 训练 Prompt 的最终定论**：
+   - **精心设计的离线 Zero-Shot（`017q`：`RN101` 气候匹配 + 清晰对比度 + 色彩自然多属性对 + 物理残余雾幕头）完全可用且零颗粒零偏色**（`FADE 2.52→2.33`、`NIQE 5.26→5.23`、`sHF=0.995×`、`RGB=(-0.027,-0.027,-0.027)`、`Dense-v2 ΔPSNR=-0.38 dB`），且明显优于跨数据集有偏无配对训练的 `016a / 016b`；
+   - **但离线 Zero-Shot 的有效工作窗极窄**：权小偏弱（`017q` BRISQUE 略升 `+0.40`）、权大压黑阴天天空（`017p`）；
+   - **同场景配对 + 纯伪影训练的 `016d` 提示词（配合 `binary_hc_ce`）在同架构下全面胜出**：`017n` 以仅 `-0.10 dB` 合成代价实现 **8/8 全指标全绿**；`017o` 进一步将真实 `FADE` 压降 **29.2%**（`2.5166 → 1.7814`）、`NIQE` 降至 `5.029`、`BRISQUE@640w` 降至 **`24.09`**（与 RTTS 顶会论文 `20.x` 同量级）、`CLIP-IQA` 暴涨 `+10.6%`（`0.4328 → 0.4788`），在 `#220` 浓雾跨江大桥、`#035` 集装箱船、`#088` 港机、`#145` 浓雾巡逻艇上呈现肉眼可见的通透度跃升。
+3. **双档部署交付建议**：
+   - **真实海事部署主力推荐 `017o`**（`experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth`，可经 `merge_lora()` 无损折叠进 `015e` 主干零额外延迟，且仅占 93.4k 可插拔参数）；
+   - **合成/真实双域零遗忘保守档推荐 `017n`**（`experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth`，合成 `Dense-v2` 保持 `26.85 dB` 几乎零退化，真实 8 项全优于基座）；
+   - **零训练提示词离线基线推荐 `017q`**（无需任何 prompt 训练，完全可迁移至无配对新海域）。
