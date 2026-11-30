@@ -24,7 +24,7 @@ import yaml
 
 config = yaml.safe_load(Path(sys.argv[1]).read_text())
 resume_mode = sys.argv[2] == '--auto_resume'
-assert config['name'].startswith('probe_018d_')
+assert config['name'].startswith(('probe_018d_', 'probe_018e_'))
 assert config['num_gpu'] == 1
 assert config['path']['experiments_root'] == 'experiments/probes'
 assert config['path']['resume_state'] is None
@@ -32,7 +32,8 @@ assert config['network_g']['backbone_ckpt'] == 'experiments/015e_MaritimeSFNetV2
 assert config['datasets']['train']['dataroot_gt'] == 'datasets/OWI/pseudo_bila_base'
 assert config['datasets']['train']['exclude_file'] == 'research/018_photometric_pt/pseudo_bila_rejected.txt'
 assert config['train']['pixel_opt']['loss_weight'] > 0
-assert config['train']['total_iter'] == 4000
+assert config['train']['total_iter'] in (2000, 4000)
+assert config['path'].get('param_key_g', 'params_ema') == 'params_ema'
 assert config['logger']['tb_logdir'] == 'tb_logger/probes'
 assert config['logger']['use_tb_logger'] is True
 assert config['logger']['use_swanlab'] is True
