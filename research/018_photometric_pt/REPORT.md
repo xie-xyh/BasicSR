@@ -70,6 +70,8 @@
 
 **1k 预警**：`FADE=2.5365`、`NIQE=4.9433`、`BRISQUE=37.4191`，Dense PSNR/SSIM `26.6620 / 0.9133`，真实与合成指标均较 500 回退。对应 `owi_018d_1000_visual*.png` 仍无明显蓝色复制或颗粒，暂按“教师风格过拟合与合成遗忘风险”处理，而非视觉灾难。若 2k 不恢复，将降低学习率或加强合成回放/内容约束，而不是继续单纯延长训练。
 
+**2k 决策**：`FADE=2.5909`、`NIQE=4.9590`、`BRISQUE=37.4805`，Dense PSNR/SSIM `26.6261 / 0.9134`，未恢复。018d 已在保留各阶段 checkpoint 后停止，018e 从 018d@500 重启，采用 `lr=5e-5`、`pixel_opt=0.5`、`syn_replay=2.0`，目标是降低教师风格过拟合与合成遗忘。018e SwanLab：[`dehaze-probes/mr8s6cbh`](https://swanlab.cn/@xieyh/dehaze-probes/runs/mr8s6cbh)。
+
 ## 4. 自动决策规则
 
 `tools/monitor_gamma.py` 仅在连续两个验证点同时满足以下条件时停止 018b：

@@ -158,3 +158,5 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 这条路线用于检验“经过颜色/曝光筛选的监督伪配对，是否比纯无配对语义引导更稳定”。后续仍与 017n/o 的 CLIP 路线及 018a/b 同协议比较，不能预先把教师输出当成真实 GT。
 
 **018d @500 首点**：Dense PSNR/SSIM `26.8288 / 0.9135`，OWI `FADE=2.4412, NIQE=4.9129, BRISQUE=37.3375`。合成遗忘尚小，真实 FADE 尚未超过控制组。8 场景全图与 1:1 复核见 `results/018_photometric_pt/owi_018d_500_visual*.png`，未见明显蓝色复制或新增颗粒，继续观察至 1k/2k。
+
+**018d 在 2k 停止并切换 018e**：`FADE=2.5909`、Dense PSNR `26.6261`，连续多个点差于 500，继续训练已呈教师风格过拟合与遗忘扩大趋势。018e 从 018d@500 重启，改为 `lr=5e-5`、`pixel_opt=0.5`、`syn_replay=2.0`，原生 SwanLab 为 [`dehaze-probes/mr8s6cbh`](https://swanlab.cn/@xieyh/dehaze-probes/runs/mr8s6cbh)。
