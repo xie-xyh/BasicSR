@@ -1,0 +1,110 @@
+# 016c: Bug-fixed, Leak-Free, 3-Class Artifact-Aware CoOp-Anchored Maritime Prompt on CLIP ViT-B/32
+# Parallel backbone control to 016b (ViT-B/32 vs RN101) — also pairs directly with CS-ViT-B/32 CLIP Surgery.
+
+name: 016c_HazePrompt_ViTB32_CoOp3_OWI_4k_B16G1
+model_type: HazePromptModel
+scale: 1
+num_gpu: 1
+manual_seed: 0
+
+datasets:
+  train:
+    name: OWI-unpaired-3c-train
+    type: UnpairedHazePromptDataset
+    dataroot_lq: datasets/OWI/train
+    dataroot_gt: datasets/OWH/Unpaired/train/clean
+    io_backend:
+      type: disk
+    val_ratio: 0.05
+    split_seed: 0
+    balance_classes: true
+    enable_artifact_class: true
+    crop_size: 480
+    clip_size: 224
+    interp_mode: bicubic
+    use_hflip: true
+    use_rot: false
+    use_zoom: false
+    num_worker_per_gpu: 6
+    batch_size_per_gpu: 16
+    dataset_enlarge_ratio: 1
+    pin_memory: true
+    prefetch_mode: cpu
+
+  val:
+    name: OWI-unpaired-3c-val
+    type: UnpairedHazePromptDataset
+    dataroot_lq: datasets/OWI/train
+    dataroot_gt: datasets/OWH/Unpaired/train/clean
+    io_backend:
+      type: disk
+    val_ratio: 0.05
+    split_seed: 0
+    balance_classes: false
+    enable_artifact_class: true
+    crop_size: 480
+    clip_size: 224
+    interp_mode: bicubic
+    use_hflip: false
+    use_rot: false
+    use_zoom: false
+    num_worker_per_gpu: 0
+    batch_size_per_gpu: 1
+    prefetch_mode: ~
+
+network_g:
+  type: HazePromptLearner
+  clip_model: ViT-B/32
+  clip_download_root: experiments/pretrained_models/clip
+  context_length: 8
+  num_classes: 3
+  learn_context_only: true
+  init_texts:
+    - "hazy foggy maritime photo over water"
+    - "clear crisp natural maritime photo over water"
+    - "grainy noisy maritime photo with color blotches and artifacts"
+  prompt_init: ~
+  temperature: 30.0
+  precision: fp32
+
+path:
+  pretrain_network_g: ~
+  strict_load_g: false
+  resume_state: ~
+
+train:
+  ema_decay: 0
+  optim_g:
+    type: AdamW
+    lr: !!float 5e-4
+    weight_decay: !!float 1e-3
+    betas: [0.9, 0.999]
+  scheduler:
+    type: CosineAnnealingRestartLR
+    periods: [4000]
+    restart_weights: [1]
+    eta_min: !!float 1e-5
+  total_iter: 4000
+  warmup_iter: 200
+  label_smoothing: 0.05
+  prompt_reg_weight: 0.1
+  grad_clip_norm: 1.0
+
+val:
+  val_freq: 1000
+  save_img: false
+  pbar: false
+
+logger:
+  print_freq: 200
+  save_checkpoint_freq: 2000
+  use_tb_logger: true
+  use_swanlab: true
+  swanlab:
+    project: dehaze
+    mode: online
+    resume_id: ~
+
+dist_params:
+  backend: nccl
+  port: 29518

@@ -5,7 +5,16 @@ losslessly folds all AnisoRepConv3x3 blocks via `fold_reparam()`, freezes the
 entire backbone, and injects strictly zero-initialized ConvLoRA2d adapters into
 selectable physics-decoupled or ablation-control target groups:
 
-- `physics_4groups` (Ours): ms_lfm, aniso_lk, axial_global, fcsf, basr
+- `lowfreq_physics` (Wave-3 Anti-Grain): freezes ALL pixel-level/high-frequency
+  paths (`fcsf1`, `dec1`, `dec2`, `dec2_aniso_lk`, `basr_head`, `basr_refine`)
+  and injects LoRA ONLY into global/low-frequency atmospheric modules
+  (`ms_lfm`, `axial_global`, `asfb1/2.aniso_lk`, `fcsf3`, `fcsf2`).
+- `lowfreq_physics_affine` (Wave-3 Champion): `lowfreq_physics` + a strictly
+  low-pass `SmoothAffineCalibrator` operating on pooled 8x8+16x16 grids
+  bilinearly upsampled to full resolution. Guarantees zero pixel-level gainHF
+  explosion while giving full channel-selective atmospheric light & haze-veil
+  calibration.
+- `physics_4groups` (Wave-1/2): ms_lfm, aniso_lk, axial_global, fcsf, basr
 - `physics_gated` (BiLaLoRA-inspired): physics_4groups + learnable per-group
   sigmoid gates alpha_g in (0, 2) initialized at 1.0
 - `dual_lora` (PiSA-SR-inspired): decoupled tone (ms_lfm, basr) and detail
@@ -15,13 +24,13 @@ selectable physics-decoupled or ablation-control target groups:
   Conv2d layers in the folded backbone
 
 Key engineering guarantees:
-1. Exact step-0 identity: lora_B is zero-initialized, so output == F_0(x) at
-   initialization with 0.00e+00 max diff.
+1. Exact step-0 identity: lora_B and SmoothAffineCalibrator output conv are
+   zero-initialized, so output == F_0(x) at initialization with 0.00e+00 max diff.
 2. Zero-copy frozen reference pass: `with net.disable_lora():` temporarily
-   bypasses all LoRA branches to compute z_0 = F_0(x) without duplicating the
-   backbone in VRAM.
-3. Exact lossless merge: `merge_lora()` folds every ConvLoRA2d (when groups==1)
-   directly back into base Conv2d weights for zero inference overhead.
+   bypasses all LoRA branches and SmoothAffineCalibrator to compute z_0 = F_0(x)
+   without duplicating the backbone in VRAM.
+3. Exact lossless merge: `merge_lora()` folds every ConvLoRA2d directly back
+   into base Conv2d weights for zero inference overhead.
 """
 from collections import OrderedDict
 from contextlib import contextmanager
@@ -37,16 +46,65 @@ from basicsr.utils.registry import ARCH_REGISTRY
 from .maritime_sfnet_arch import MaritimeSFNet
 
 
-class ConvLoRA2d(nn.Module):
-    """Zero-initialized low-rank adapter wrapping a frozen nn.Conv2d.
+class SmoothAffineCalibrator(nn.Module):
+    """Strictly low-frequency (8x8 + 16x16 bilinear) channel-selective affine calibrator.
 
-    For standard convolutions (groups == 1):
-        Delta_W = (alpha / rank) * B @ A, implemented as
-        B(1x1, r->out) o A(kh x kw, in->r, same stride/padding/dilation).
-    For grouped/depthwise convolutions (groups > 1):
-        Uses a lightweight depthwise-preserving residual branch (zero-init
-        channel scale + optional depthwise delta) if `allow_grouped=True`.
+    Takes `[J_base, I_hazy]` pooled to multi-scale coarse grids `(8, 16)`, predicts
+    bounded smooth per-channel gain & bias corrections:
+        J_out = (1 + max_gain_delta * tanh(dg_L)) * J_base + max_bias_delta * tanh(db_L)
+    Because the spatial field is generated on a <=16x16 coarse grid and bilinearly
+    upsampled, its cutoff frequency is strictly bounded by <= 8 / H — making it
+    structurally impossible to inject sandpaper grain or ViT patch blobs while
+    retaining full capacity to correct real maritime blue airlight and residual veil.
     """
+
+    def __init__(self, in_ch: int = 3, hidden: int = 32, grids=(8, 16),
+                 max_gain_delta: float = 0.5, max_bias_delta: float = 0.25):
+        super().__init__()
+        self.grids = tuple(grids)
+        self.max_gain_delta = float(max_gain_delta)
+        self.max_bias_delta = float(max_bias_delta)
+        c_in = (in_ch * 2) * len(self.grids)
+        self.net = nn.Sequential(
+            nn.Conv2d(c_in, hidden, 3, padding=1, padding_mode='replicate'),
+            nn.GELU(),
+            nn.Conv2d(hidden, hidden, 3, padding=1, padding_mode='replicate'),
+            nn.GELU(),
+            nn.Conv2d(hidden, in_ch * 2, 1))
+        nn.init.zeros_(self.net[-1].weight)
+        nn.init.zeros_(self.net[-1].bias)
+        self._disabled = False
+        self.last_gain_delta_abs = None
+        self.last_bias_delta_abs = None
+
+    def set_disabled(self, flag: bool):
+        self._disabled = bool(flag)
+
+    def forward(self, j_base: torch.Tensor, image: torch.Tensor) -> torch.Tensor:
+        if self._disabled:
+            return j_base
+        _, _, h, w = j_base.shape
+        pair = torch.cat((j_base, image), dim=1)
+        gmax = max(self.grids)
+        tgt = (min(h, gmax), min(w, gmax))
+        pooled = []
+        for g in self.grids:
+            p = F.adaptive_avg_pool2d(pair, (min(h, g), min(w, g)))
+            if p.shape[-2:] != tgt:
+                p = F.interpolate(p, size=tgt, mode='bilinear', align_corners=False)
+            pooled.append(p)
+        raw = self.net(torch.cat(pooled, dim=1))
+        raw = F.interpolate(raw, size=(h, w), mode='bilinear', align_corners=False)
+        raw_g, raw_b = raw.chunk(2, dim=1)
+        dg = self.max_gain_delta * torch.tanh(raw_g)
+        db = self.max_bias_delta * torch.tanh(raw_b)
+        self.last_gain_delta_abs = dg.detach().abs().mean()
+        self.last_bias_delta_abs = db.detach().abs().mean()
+        return (1.0 + dg) * j_base + db
+
+
+class ConvLoRA2d(nn.Module):
+    """Zero-initialized low-rank adapter wrapping a frozen nn.Conv2d."""
 
     def __init__(self, base_conv: nn.Conv2d, rank: int = 8, alpha: float = None,
                  group_name: str = 'default', dropout: float = 0.0):
@@ -67,7 +125,9 @@ class ConvLoRA2d(nn.Module):
         self.groups = base_conv.groups
         self.padding_mode = base_conv.padding_mode
 
-        eff_rank = max(1, min(int(rank), self.in_channels // self.groups, self.out_channels // self.groups))
+        max_dim = min(self.in_channels // self.groups, self.out_channels // self.groups)
+        eff_rank = max(1, min(int(rank), max_dim))
+        self.is_full_rank = (eff_rank >= max_dim)
         self.rank = eff_rank
         self.alpha = float(eff_rank if alpha is None else alpha)
         self.scaling = self.alpha / float(self.rank)
@@ -86,15 +146,13 @@ class ConvLoRA2d(nn.Module):
             nn.init.kaiming_uniform_(self.lora_a.weight, a=math.sqrt(5))
             nn.init.zeros_(self.lora_b.weight)
         else:
-            # Depthwise / grouped conv: low-rank per-group is degenerate (in_c/g == 1),
-            # so use a zero-initialized channel-wise gain delta (exact mergeable!).
             self.lora_a = None
             self.lora_b = None
             self.dw_scale = nn.Parameter(torch.zeros(self.out_channels, 1, 1, 1))
 
         self._disabled = False
         self._runtime_scale = 1.0
-        self._group_gate_ref = None  # optional callable returning scalar gate tensor
+        self._group_gate_ref = None
 
     def bind_group_gate(self, gate_fn):
         self._group_gate_ref = gate_fn
@@ -113,7 +171,6 @@ class ConvLoRA2d(nn.Module):
         if self.groups == 1:
             delta = self.lora_b(self.lora_a(self.lora_dropout(x))) * (self.scaling * self._runtime_scale)
             return base_out + delta * gate
-        # Depthwise multiplicative kernel scale: (1 + scale * gate) * base_conv(x)
         delta_w = self.base.weight * (self.dw_scale * (self._runtime_scale * gate))
         return F.conv2d(
             x, self.base.weight + delta_w, self.base.bias,
@@ -131,7 +188,6 @@ class ConvLoRA2d(nn.Module):
         ).to(device=self.base.weight.device, dtype=self.base.weight.dtype)
 
         if self.groups == 1:
-            # lora_b: (out, r, 1, 1), lora_a: (r, in, kh, kw) -> einsum 'or,rikh->oikh'
             b_mat = self.lora_b.weight[:, :, 0, 0]
             a_w = self.lora_a.weight
             delta_w = torch.einsum('or,rihw->oihw', b_mat, a_w) * (self.scaling * self._runtime_scale * gate)
@@ -180,7 +236,8 @@ class MaritimeLoRANet(nn.Module):
                  lora_dropout: float = 0.0,
                  enable_group_gates: bool = False,
                  tone_scale: float = 1.0,
-                 detail_scale: float = 1.0):
+                 detail_scale: float = 1.0,
+                 smooth_affine_opt: dict = None):
         super().__init__()
         self.lora_mode = str(lora_mode)
         self.enable_group_gates = bool(enable_group_gates or lora_mode == 'physics_gated')
@@ -206,7 +263,6 @@ class MaritimeLoRANet(nn.Module):
             else:
                 state = raw
             state = {(k[7:] if k.startswith('module.') else k): v for k, v in state.items()}
-            # Drop training-only deep-supervision aux heads if present in ckpt
             state = {k: v for k, v in state.items() if not k.startswith('aux_head_')}
             self.backbone.load_state_dict(state, strict=True)
 
@@ -219,6 +275,7 @@ class MaritimeLoRANet(nn.Module):
         self._lora_modules = []
         self._group_names = []
         group_ranks = dict(group_ranks or {})
+        self.smooth_calibrator = None
 
         def _r_for(gname):
             return int(group_ranks.get(gname, rank))
@@ -227,7 +284,36 @@ class MaritimeLoRANet(nn.Module):
             r_val = _r_for(gname)
             return float(r_val if alpha is None else alpha)
 
-        if self.lora_mode in ('physics_4groups', 'physics_gated', 'dual_lora', 'full_plus_physics'):
+        if self.lora_mode in ('lowfreq_physics', 'lowfreq_physics_affine'):
+            # Strictly freeze ALL pixel-level high-frequency amplification paths:
+            # fcsf1, dec1, dec2, dec2_aniso_lk, basr_head.head, basr_refine.
+            # Adapt ONLY global / 1/4-bottleneck low-frequency atmospheric modules!
+            lf_targets = OrderedDict([
+                ('ms_lfm', [self.backbone.asfb1.ms_lfm.mod, self.backbone.asfb2.ms_lfm.mod]),
+                ('aniso_lk', [m for m in (self.backbone.asfb1.aniso_lk, self.backbone.asfb2.aniso_lk) if m is not None]),
+                ('fcsf_low', [self.backbone.fcsf3, self.backbone.fcsf2]),
+            ])
+            # Also include AxialGlobalProfile (Conv1d) if present in 015e: unfreeze its zero-init last 1x1 projections
+            # or keep bottleneck Conv2d LoRA clean and strictly bounded.
+            for gname, mods in lf_targets.items():
+                if not mods:
+                    continue
+                self._group_names.append(gname)
+                for m in mods:
+                    _replace_convs_in_module(
+                        m, rank=_r_for(gname), alpha=_a_for(gname),
+                        group_name=gname, include_grouped=include_grouped,
+                        dropout=lora_dropout, wrapped_list=self._lora_modules)
+            if self.lora_mode == 'lowfreq_physics_affine':
+                sa_cfg = dict(smooth_affine_opt or {})
+                self.smooth_calibrator = SmoothAffineCalibrator(
+                    in_ch=bb_kwargs.get('out_ch', 3),
+                    hidden=int(sa_cfg.get('hidden', 32)),
+                    grids=tuple(sa_cfg.get('grids', (8, 16))),
+                    max_gain_delta=float(sa_cfg.get('max_gain_delta', 0.5)),
+                    max_bias_delta=float(sa_cfg.get('max_bias_delta', 0.25)),
+                )
+        elif self.lora_mode in ('physics_4groups', 'physics_gated', 'dual_lora', 'full_plus_physics'):
             targets = self.backbone.iter_lora_target_modules()
             for gname, mods in targets.items():
                 if not mods:
@@ -264,14 +350,12 @@ class MaritimeLoRANet(nn.Module):
                 gn = lm.group_name
                 lm.bind_group_gate(lambda g=gn: 2.0 * torch.sigmoid(self.group_gate_logits[g]))
 
-        # 6. Dual-LoRA runtime scaling (PiSA-SR style)
         if self.lora_mode == 'dual_lora':
             self.set_dual_scales(self.tone_scale, self.detail_scale)
 
         self.diagnostics = {}
 
     def set_dual_scales(self, tone_scale: float = 1.0, detail_scale: float = 1.0):
-        """Adjust tone ({ms_lfm, basr}) and detail ({aniso_lk, axial_global, fcsf}) LoRA scales."""
         self.tone_scale = float(tone_scale)
         self.detail_scale = float(detail_scale)
         for lm in self._lora_modules:
@@ -282,19 +366,30 @@ class MaritimeLoRANet(nn.Module):
 
     @contextmanager
     def disable_lora(self):
-        """Temporarily disable all LoRA branches to run the exact frozen backbone F_0."""
+        """Temporarily disable all LoRA branches & calibrator to run exact frozen F_0."""
         prev = [m._disabled for m in self._lora_modules]
+        prev_cal = self.smooth_calibrator._disabled if self.smooth_calibrator is not None else None
         try:
             for m in self._lora_modules:
                 m.set_disabled(True)
+            if self.smooth_calibrator is not None:
+                self.smooth_calibrator.set_disabled(True)
             yield
         finally:
             for m, flag in zip(self._lora_modules, prev):
                 m.set_disabled(flag)
+            if self.smooth_calibrator is not None:
+                self.smooth_calibrator.set_disabled(prev_cal)
 
     def forward(self, image):
         out = self.backbone(image)
+        if self.smooth_calibrator is not None:
+            out = self.smooth_calibrator(out, image)
         diag = OrderedDict(self.backbone.diagnostics)
+        if self.smooth_calibrator is not None and not self.smooth_calibrator._disabled:
+            if self.smooth_calibrator.last_gain_delta_abs is not None:
+                diag['diag_cal_dg'] = self.smooth_calibrator.last_gain_delta_abs
+                diag['diag_cal_db'] = self.smooth_calibrator.last_bias_delta_abs
         if self.enable_group_gates:
             for gname, logit in self.group_gate_logits.items():
                 diag[f'diag_gate_{gname}'] = (2.0 * torch.sigmoid(logit.detach()))
@@ -323,9 +418,14 @@ class MaritimeLoRANet(nn.Module):
                 p.numel() for lm in self._lora_modules if lm.group_name == gname
                 for p in lm.parameters() if p.requires_grad)
             by_group[gname] = cnt
+        if self.smooth_calibrator is not None:
+            by_group['smooth_calibrator'] = sum(
+                p.numel() for p in self.smooth_calibrator.parameters() if p.requires_grad)
+        full_rank_layers = sum(1 for lm in self._lora_modules if lm.is_full_rank)
         return {
             'lora_mode': self.lora_mode,
             'num_lora_layers': len(self._lora_modules),
+            'full_rank_layers': full_rank_layers,
             'total_params': total,
             'trainable_params': trainable,
             'trainable_pct': 100.0 * trainable / max(total, 1),

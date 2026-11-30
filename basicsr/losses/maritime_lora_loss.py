@@ -1,21 +1,30 @@
 """Losses for 017 MaritimeSFNet-LoRA real-world domain adaptation.
 
-Modular, hypothesis-driven losses combining 2024-2026 top-venue ideas:
-1. CLIPHazePromptLoss (CoA CVPR 2025 + BiLaLoRA CVPR 2026 H2C + optional
-   real-clean CLIP alignment): uses frozen OpenAI CLIP ViT-B/32 and exported
-   `haze_prompt.pth` (`016a`) with differentiable multi-view preprocessing.
-2. NormalizedVGGStructureLoss (CLIP-LIT + UCL-Dehaze): locks geometric content
-   to frozen backbone output z_0 via channel-normalized VGG features (allowing
-   haze removal & contrast boost without geometric drift), plus optional
-   batch-level feature-moment alignment toward unpaired real clear maritime photos.
-3. MSCNNaturalnessLoss (differentiable Natural Scene Statistics alignment):
-   matches multi-scale (1x & 1/2x) local contrast and MSCN distribution moments
-   toward unpaired real clear maritime images (`OWH/Unpaired/train/clean`),
-   directly bridging the synthetic->real NIQE/BRISQUE naturalness gap.
-4. ChromaAndRangeGuardLoss (005_sim2real lesson): hinge chromaticity direction
-   constraint + smooth-region high-frequency noise suppression + range guard.
+Wave-1/2 legacy losses (kept intact for backward compatibility):
+1. CLIPHazePromptLoss (016a ViT-B/32 global CLS)
+2. NormalizedVGGStructureLoss
+3. MSCNNaturalnessLoss
+4. ChromaAndRangeGuardLoss
+
+Wave-3 Anti-Grain CLIP-Guided losses (addressing 017 §4.5 forensic diagnosis):
+5. CLIPRN101PerceptualLoss (`L_clip_MSE`): exact CoA (CVPR 2025) / CLIP-LIT (ICCV 2023)
+   5-stage frozen CLIP-RN101 visual feature MSE against frozen backbone z_0 (NO instance
+   norm — blocks noise explosion, contrast crushing, and ViT blobs while allowing smooth
+   haze removal).
+6. MaritimeCLIPGuidanceLoss: unified CLIP vision-language supervision supporting:
+   - Backbones: `RN101` (CNN inductive bias, zero 32x32 ViT patch grid), `ViT-B/32`,
+     `CS-ViT-B/32` (CLIP Surgery V-V dense spatial patch tokens), and `CS-RN101`
+   - Prompt sources:
+       * `zero_shot`: Weather-Matched Orthogonalized Maritime Prompt Banks
+         (`vanilla`, `maritime_ortho_2c`, `maritime_ortho_3c`)
+       * `learned`: exported `haze_prompt.pth` (016a 2-class or 016b/c 3-class CoOp-anchored)
+   - Terms: BiLaLoRA H2C directional alignment + calibrated natural-clean probability
+     + explicit 3rd-class artifact repulsion (`P(artifact)` penalty).
+7. AntiGrainGuardLoss: strictly prevents smooth-region high-frequency noise increase
+   relative to frozen backbone z_0 (`relu(|hf_y| - |hf_z|)` + L2/L1 smooth residual HF),
+   paired with directional chromaticity hinge and dynamic-range guard.
 """
-import math
+from os import path as osp
 
 import torch
 from torch import nn
@@ -23,12 +32,18 @@ from torch.nn import functional as F
 
 from basicsr.archs.haze_prompt_arch import HazePromptLearner
 from basicsr.archs.vgg_arch import VGGFeatureExtractor
+from basicsr.utils.clip_surgery_util import (
+    clip_feature_surgery,
+    encode_rn101_stages_and_surgery,
+    encode_vit_surgery,
+    encode_zero_shot_bank,
+)
 from basicsr.utils.registry import LOSS_REGISTRY
 
 
 @LOSS_REGISTRY.register()
 class CLIPHazePromptLoss(nn.Module):
-    """Frozen CLIP ViT-B/32 + learned haze_prompt.pth (prob + BiLaLoRA H2C + clean align)."""
+    """Frozen CLIP ViT-B/32 + learned haze_prompt.pth (Wave-1/2 compatible)."""
 
     def __init__(self,
                  prompt_path: str,
@@ -58,7 +73,6 @@ class CLIPHazePromptLoss(nn.Module):
         self.learner.requires_grad_(False)
         self.learner.eval()
 
-        # Precompute fixed normalized text embeddings [2, D] (0=hazy, 1=clean)
         with torch.no_grad():
             text_feats = self.learner.encode_text(normalize=True)
         self.register_buffer('text_feats', text_feats)
@@ -138,6 +152,267 @@ class CLIPHazePromptLoss(nn.Module):
 
 
 @LOSS_REGISTRY.register()
+class CLIPRN101PerceptualLoss(nn.Module):
+    """CoA (CVPR 2025) / CLIP-LIT (ICCV 2023) 5-stage frozen CLIP-RN101 perceptual MSE lock.
+
+    Compares intermediate conv features [stem, layer1, layer2, layer3, layer4] of
+    y against frozen backbone reference z_base WITHOUT instance normalization,
+    locking structural layout and smooth-region cleanliness against adversarial drift.
+    """
+
+    def __init__(self,
+                 loss_weight: float = 1.0,
+                 clip_download_root: str = 'experiments/pretrained_models/clip',
+                 stage_weights=(1.0, 1.0, 0.8, 0.5, 0.3)):
+        super().__init__()
+        import clip
+
+        self.loss_weight = float(loss_weight)
+        self.stage_weights = tuple(float(w) for w in stage_weights)
+        self.clip_rn, _ = clip.load(
+            'RN101', device=torch.device('cpu'), jit=False,
+            download_root=osp.expanduser(clip_download_root))
+        self.clip_rn.float()
+        self.clip_rn.requires_grad_(False)
+        self.clip_rn.eval()
+
+        self.register_buffer(
+            'clip_mean', torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1))
+        self.register_buffer(
+            'clip_std', torch.tensor([0.26862954, 0.26130258, 0.27577711]).view(1, 3, 1, 1))
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.clip_rn.eval()
+        return self
+
+    def _prep(self, x: torch.Tensor) -> torch.Tensor:
+        x_224 = F.interpolate(x, size=(224, 224), mode='bicubic', align_corners=False, antialias=True)
+        return (x_224 - self.clip_mean) / self.clip_std
+
+    def forward(self, y: torch.Tensor, z_base: torch.Tensor) -> torch.Tensor:
+        if self.loss_weight <= 0.0:
+            return y.new_zeros(())
+        _, _, fy_stages = encode_rn101_stages_and_surgery(self.clip_rn, self._prep(y), normalize=False)
+        with torch.no_grad():
+            _, _, fz_stages = encode_rn101_stages_and_surgery(self.clip_rn, self._prep(z_base.detach()), normalize=False)
+        loss = y.new_zeros(())
+        for w, fy, fz in zip(self.stage_weights, fy_stages, fz_stages):
+            if w > 0.0:
+                loss = loss + w * F.mse_loss(fy, fz)
+        return loss * self.loss_weight
+
+
+@LOSS_REGISTRY.register()
+class MaritimeCLIPGuidanceLoss(nn.Module):
+    """Wave-3 unified CLIP vision-language guidance (Zero-Shot Ortho / Learned 016b / CLIP Surgery / RN101).
+
+    Supports:
+    - `clip_model`: `'RN101'`, `'CS-RN101'`, `'ViT-B/32'`, `'CS-ViT-B/32'`
+      (`CS-*` activates CLIP Surgery V-V dense spatial patch tokens `[:, 1:, :]`
+      with redundant feature subtraction!)
+    - `prompt_source`:
+      * `'zero_shot'`: uses `ZERO_SHOT_MARITIME_BANKS[bank_name]` (e.g. `maritime_ortho_3c`)
+      * `'learned'`: loads exported `haze_prompt.pth` (2- or 3-class, auto-detects `prompt_tokens`)
+    - Loss terms:
+      * `h2c_weight`: BiLaLoRA directional cosine alignment `1 - cos(norm(f(y) - f(ref)), delta_text)`
+        where `ref` is `x_hazy` (default) or `z_base` (`h2c_anchor='z_base'`)
+      * `prob_weight`: `1 - P(clean)` (or spatial mean over surgery patch tokens for `CS-*`),
+        with calibrated `temperature` (default 25.0 instead of harsh 100.0 for smooth gradients)
+      * `artifact_weight`: explicit penalty on `P(artifact)` when 3rd class is available
+    """
+
+    def __init__(self,
+                 clip_model: str = 'RN101',
+                 prompt_source: str = 'zero_shot',
+                 bank_name: str = 'maritime_ortho_3c',
+                 prompt_path: str = None,
+                 clip_download_root: str = 'experiments/pretrained_models/clip',
+                 context_length: int = 16,
+                 temperature: float = 25.0,
+                 h2c_weight: float = 0.5,
+                 prob_weight: float = 0.3,
+                 artifact_weight: float = 0.3,
+                 h2c_anchor: str = 'x_hazy',
+                 surgery_layers: int = 6):
+        super().__init__()
+        import clip
+
+        self.clip_spec = str(clip_model)
+        self.use_surgery = self.clip_spec.startswith('CS-')
+        base_clip_name = self.clip_spec[3:] if self.use_surgery else self.clip_spec
+        self.is_resnet = base_clip_name.startswith('RN')
+        self.prompt_source = str(prompt_source)
+        self.temperature = float(temperature)
+        self.h2c_weight = float(h2c_weight)
+        self.prob_weight = float(prob_weight)
+        self.artifact_weight = float(artifact_weight)
+        self.h2c_anchor = str(h2c_anchor)
+        self.surgery_layers = int(surgery_layers)
+
+        if self.prompt_source == 'learned':
+            if not prompt_path:
+                raise ValueError('prompt_path is required when prompt_source="learned".')
+            learner = HazePromptLearner(
+                clip_model=base_clip_name,
+                clip_download_root=clip_download_root,
+                context_length=context_length,
+                prompt_init=prompt_path,
+                temperature=temperature,
+                precision='fp32')
+            learner.requires_grad_(False)
+            learner.eval()
+            self.clip_model = learner.clip
+            with torch.no_grad():
+                text_feats = learner.encode_text(normalize=True)
+            delta_t = F.normalize(text_feats[1:2] - text_feats[0:1], dim=-1)
+        elif self.prompt_source == 'zero_shot':
+            self.clip_model, _ = clip.load(
+                base_clip_name, device=torch.device('cpu'), jit=False,
+                download_root=osp.expanduser(clip_download_root))
+            self.clip_model.float()
+            self.clip_model.requires_grad_(False)
+            self.clip_model.eval()
+            bank_out = encode_zero_shot_bank(self.clip_model, bank_name, device=torch.device('cpu'))
+            text_feats = bank_out['class_feats']
+            delta_t = bank_out['delta_text']
+        else:
+            raise ValueError(f'Unknown prompt_source: {self.prompt_source!r}')
+
+        self.num_classes = int(text_feats.shape[0])
+        self.register_buffer('text_feats', text_feats)
+        self.register_buffer('delta_text', delta_t)
+        self.register_buffer(
+            'clip_mean', torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1))
+        self.register_buffer(
+            'clip_std', torch.tensor([0.26862954, 0.26130258, 0.27577711]).view(1, 3, 1, 1))
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.clip_model.eval()
+        return self
+
+    def _prep(self, x: torch.Tensor) -> torch.Tensor:
+        x_224 = F.interpolate(x, size=(224, 224), mode='bicubic', align_corners=False, antialias=True)
+        return (x_224 - self.clip_mean) / self.clip_std
+
+    def _encode_visual(self, x: torch.Tensor, requires_grad: bool):
+        x_in = self._prep(x)
+        ctx = torch.enable_grad() if requires_grad else torch.no_grad()
+        with ctx:
+            if self.is_resnet:
+                g_feat, tokens, _ = encode_rn101_stages_and_surgery(self.clip_model, x_in, normalize=True)
+                return g_feat, tokens
+            if self.use_surgery:
+                tokens = encode_vit_surgery(self.clip_model, x_in, num_surgery_layers=self.surgery_layers, normalize=True)
+                return tokens[:, 0, :], tokens
+            g_feat = F.normalize(self.clip_model.encode_image(x_in).float(), dim=-1)
+            return g_feat, None
+
+    def forward(self, y: torch.Tensor, x_hazy: torch.Tensor, z_base: torch.Tensor = None):
+        fy_global, fy_tokens = self._encode_visual(y, requires_grad=True)
+
+        # 1. Probability / Surgery Spatial Patch Alignment
+        if self.use_surgery and fy_tokens is not None:
+            # Dense spatial patch similarity [B, N_patches, C] with redundant bias removed
+            sim_spatial = clip_feature_surgery(fy_tokens, self.text_feats)[:, 1:, :]
+            probs_spatial = (self.temperature * sim_spatial).softmax(dim=-1)  # [B, N, C]
+            probs = probs_spatial.mean(dim=1)  # [B, C]
+        else:
+            logits = self.temperature * (fy_global @ self.text_feats.t())
+            probs = logits.softmax(dim=-1)  # [B, C]
+
+        p_hazy = probs[:, 0].mean()
+        p_clean = probs[:, 1].mean()
+        p_art = probs[:, 2].mean() if self.num_classes >= 3 else y.new_zeros(())
+
+        l_prob = (1.0 - p_clean) * self.prob_weight if self.prob_weight > 0.0 else y.new_zeros(())
+        l_art = p_art * self.artifact_weight if (self.artifact_weight > 0.0 and self.num_classes >= 3) else y.new_zeros(())
+
+        # 2. Directional H2C alignment
+        l_h2c = y.new_zeros(())
+        if self.h2c_weight > 0.0:
+            ref_img = z_base.detach() if (self.h2c_anchor == 'z_base' and z_base is not None) else x_hazy
+            fx_global, _ = self._encode_visual(ref_img, requires_grad=False)
+            delta_v = fy_global - fx_global
+            delta_v_norm = delta_v / (delta_v.norm(dim=-1, keepdim=True) + 1e-6)
+            cos_h2c = (delta_v_norm * self.delta_text).sum(dim=-1)
+            l_h2c = (1.0 - cos_h2c).mean() * self.h2c_weight
+
+        diag = {
+            'diag_p_hazy': p_hazy.detach(),
+            'diag_p_clean': p_clean.detach(),
+        }
+        if self.num_classes >= 3:
+            diag['diag_p_art'] = p_art.detach()
+
+        return l_prob, l_h2c, l_art, diag
+
+
+@LOSS_REGISTRY.register()
+class AntiGrainGuardLoss(nn.Module):
+    """Wave-3 anti-grain guard explicitly forbidding smooth-region HF noise inflation.
+
+    Combines:
+    1. Smooth-region HF increase hinge: penalizes `smooth_w * relu(|hf_y| - |hf_z|)`
+       so the adapter can NEVER add sandpaper noise to flat sky/water while staying
+       free to sharpen real edges (`edge_z > 0.02`).
+    2. Smooth-region residual HF penalty: `smooth_w * |hf(y - z)|`
+    3. Directional RGB chromaticity hinge (blocks blue/cyan/green sky cast)
+    4. Dark-clipping & out-of-[0,1] range guard
+    """
+
+    def __init__(self,
+                 hf_inc_weight: float = 15.0,
+                 res_hf_weight: float = 5.0,
+                 chroma_weight: float = 3.0,
+                 chroma_margin: float = 0.008,
+                 range_weight: float = 3.0,
+                 smooth_edge_tau: float = 0.02):
+        super().__init__()
+        self.hf_inc_weight = float(hf_inc_weight)
+        self.res_hf_weight = float(res_hf_weight)
+        self.chroma_weight = float(chroma_weight)
+        self.chroma_margin = float(chroma_margin)
+        self.range_weight = float(range_weight)
+        self.smooth_edge_tau = float(smooth_edge_tau)
+
+    @staticmethod
+    def _high_pass(x: torch.Tensor) -> torch.Tensor:
+        low = F.avg_pool2d(F.pad(x, (2, 2, 2, 2), mode='reflect'), kernel_size=5, stride=1)
+        return x - low
+
+    def forward(self, y: torch.Tensor, z_base: torch.Tensor):
+        z = z_base.detach()
+        hf_y = self._high_pass(y)
+        hf_z = self._high_pass(z)
+        edge_z = hf_z.abs().mean(dim=1, keepdim=True)
+        # Weight smooth sky/water 10x higher than textured ships/structures
+        smooth_w = 1.0 + 9.0 * torch.exp(-edge_z / self.smooth_edge_tau)
+
+        l_hf_inc = (smooth_w * F.relu(hf_y.abs() - hf_z.abs())).mean() * self.hf_inc_weight \
+            if self.hf_inc_weight > 0.0 else y.new_zeros(())
+        l_res_hf = (smooth_w * (hf_y - hf_z).abs()).mean() * self.res_hf_weight \
+            if self.res_hf_weight > 0.0 else y.new_zeros(())
+
+        l_chroma = y.new_zeros(())
+        if self.chroma_weight > 0.0:
+            yn = y / torch.sqrt((y * y).sum(dim=1, keepdim=True) + 1e-4)
+            zn = z / torch.sqrt((z * z).sum(dim=1, keepdim=True) + 1e-4)
+            cos_dist = 1.0 - (yn * zn).sum(dim=1)
+            l_chroma = F.relu(cos_dist - self.chroma_margin).mean() * self.chroma_weight
+
+        l_range = y.new_zeros(())
+        if self.range_weight > 0.0:
+            l_oob = (F.relu(-y) + F.relu(y - 1.0)).mean()
+            dark_y = F.relu(0.03 - y).mean()
+            dark_z = F.relu(0.03 - z).mean()
+            l_range = (l_oob + 2.0 * F.relu(dark_y - dark_z - 0.001)) * self.range_weight
+
+        return l_hf_inc + l_res_hf, l_chroma, l_range
+
+
+@LOSS_REGISTRY.register()
 class NormalizedVGGStructureLoss(nn.Module):
     """Channel-normalized VGG content lock to z_0 + optional unpaired clean-domain moment alignment."""
 
@@ -185,7 +460,6 @@ class NormalizedVGGStructureLoss(nn.Module):
             with torch.no_grad():
                 fc = self.vgg(clean_ref.detach())
             for lname in self.style_layers:
-                # Align batch-averaged channel mean and spatial contrast std toward real clean photos
                 y_mu = fy[lname].mean(dim=(0, 2, 3))
                 c_mu = fc[lname].mean(dim=(0, 2, 3))
                 y_std = torch.sqrt(fy[lname].var(dim=(2, 3), unbiased=False) + 1e-5).mean(dim=0)
@@ -198,12 +472,7 @@ class NormalizedVGGStructureLoss(nn.Module):
 
 @LOSS_REGISTRY.register()
 class MSCNNaturalnessLoss(nn.Module):
-    """Differentiable multi-scale MSCN Natural Scene Statistics alignment toward real clean images.
-
-    Computes the exact 7x7 Gaussian (sigma=7/6) MSCN decomposition underlying NIQE/BRISQUE
-    at 1x and 1/2x scales, and aligns batch-level local contrast, MSCN variance, excess
-    kurtosis, and adjacent-pixel product moments toward unpaired real clean maritime photos.
-    """
+    """Legacy Wave-1/2 MSCN NSS loss (kept for backward compatibility; see 017 §4.5)."""
 
     def __init__(self, loss_weight: float = 0.2, kernel_size: int = 7, sigma: float = 7.0 / 6.0):
         super().__init__()
@@ -224,11 +493,9 @@ class MSCNNaturalnessLoss(nn.Module):
         mu_sq = F.conv2d(F.pad(luma * luma, (self.pad,) * 4, mode='reflect'), self.gauss_kernel)
         sigma = torch.sqrt(F.relu(mu_sq - mu * mu) + 1e-6)
         mscn = (luma - mu) / (sigma + (1.0 / 255.0))
-        # Clamp extreme outliers for numerical stability of 4th moment
         mscn_c = torch.clamp(mscn, -5.0, 5.0)
         m_var = (mscn_c * mscn_c).mean()
         m_kurt = (mscn_c ** 4).mean() / (m_var * m_var + 1e-4)
-        # Adjacent pair products (H, V) capture sharpness vs haze blur
         p_h = (mscn_c[:, :, :, :-1] * mscn_c[:, :, :, 1:]).mean()
         p_v = (mscn_c[:, :, :-1, :] * mscn_c[:, :, 1:, :]).mean()
         log_sig = torch.log(sigma + 1e-3).mean()
@@ -241,8 +508,6 @@ class MSCNNaturalnessLoss(nn.Module):
         ly = self._to_luma(y)
         with torch.no_grad():
             lc = self._to_luma(clean_ref.detach())
-
-        # Scale 1 (1x) + Scale 2 (1/2x), matching NIQE/BRISQUE two-scale NSS
         s1_y = self._mscn_stats(ly)
         s2_y = self._mscn_stats(F.avg_pool2d(ly, 2))
         with torch.no_grad():
@@ -275,7 +540,6 @@ class ChromaAndRangeGuardLoss(nn.Module):
     def forward(self, y: torch.Tensor, z_base: torch.Tensor):
         z = z_base.detach()
 
-        # 1. Hinge RGB chromaticity direction guard (allows airlight removal, blocks hue flip)
         l_chroma = y.new_zeros(())
         if self.chroma_weight > 0.0:
             yn = y / (torch.sqrt((y * y).sum(dim=1, keepdim=True) + 1e-4))
@@ -283,21 +547,17 @@ class ChromaAndRangeGuardLoss(nn.Module):
             cos_dist = 1.0 - (yn * zn).sum(dim=1)
             l_chroma = F.relu(cos_dist - self.chroma_margin).mean() * self.chroma_weight
 
-        # 2. Smooth-region-weighted HF consistency (stops CLIP adversarial noise in sky/water)
         l_hf = y.new_zeros(())
         if self.hf_weight > 0.0:
             hf_y = self._high_pass(y)
             hf_z = self._high_pass(z)
-            # Weight smooth regions slightly higher so sky/sea stay clean for NIQE/BRISQUE
             edge_z = hf_z.abs().mean(dim=1, keepdim=True)
             smooth_w = 1.0 + 1.5 * torch.exp(-edge_z / 0.04)
             l_hf = (smooth_w * (hf_y - hf_z).abs()).mean() * self.hf_weight
 
-        # 3. Dynamic-range guard (prevents out-of-[0,1] overshoot & dark-crushing cheat)
         l_range = y.new_zeros(())
         if self.range_weight > 0.0:
             l_oob = (F.relu(-y) + F.relu(y - 1.0)).mean()
-            # Prevent excessive dark clipping compared to z_base
             dark_y = F.relu(0.03 - y).mean()
             dark_z = F.relu(0.03 - z).mean()
             l_range = (l_oob + F.relu(dark_y - dark_z - 0.002)) * self.range_weight

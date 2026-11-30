@@ -1,14 +1,18 @@
-"""Comprehensive auto-research evaluator for 017 MaritimeSFNet-LoRA experiments.
+"""Comprehensive auto-research evaluator for 017 MaritimeSFNet-LoRA experiments (Wave-3 upgraded).
 
-Evaluates any trained 017* LoRA checkpoint (or baseline 014d) on:
+Evaluates any trained 017* LoRA checkpoint (or `--base-only` frozen 014d/015e backbone) on:
 1. Full 500-image `datasets/OWH/real-test`:
-   - All 6 NR metrics: FADE↓, NIQE↓, BRISQUE↓, MUSIQ↑, MANIQA↑, CLIP-IQA↑
-   - 016a `haze_prompt.pth` residual haze probability P(hazy)↓
-   - Color/tone sanity stats vs frozen 014d baseline (delta L1, RGB shift, dark-clip%, saturation)
-2. Synthetic anti-forgetting check on `OWH-Dense-internal-v2` (94 pairs): PSNR / SSIM vs 014d
+   - All 6 NR metrics at native resolution: FADE↓, NIQE↓, BRISQUE↓, MUSIQ↑, MANIQA↑, CLIP-IQA↑
+   - Resolution-aligned `@640w` NIQE & BRISQUE (comparable scale to RTTS ~600px benchmarks)
+   - Smooth-region HF noise `smooth_hf` & `smooth_hf_ratio_vs_base` (hard quantitative anti-grain gate!)
+   - Optional prompt P(hazy) / P(clean) / P(artifact)
+   - Color/tone sanity stats vs frozen base (delta L1, RGB shift, dark-clip%, saturation)
+2. Synthetic anti-forgetting check on `OWH-Dense-internal-v2` (94 pairs): PSNR / SSIM vs frozen base
 3. Saves lossless output PNGs under `results/<exp_name>/visualization/OWH-real-test/`
-4. Generates an annotated 8-scene visual quality-gate grid (`visual_audit_8scenes.png`)
-   comparing `Hazy Input | 014d Base | <exp_name>` (or multi-model comparison sheet via `--compare-dirs`).
+4. Generates TWO visual quality-gate sheets:
+   - `visual_audit_8scenes.png`: full-scene overview
+   - `visual_audit_1to1_crops.png`: 1:1 NATIVE PIXEL 300x300 crops (NO downscaling!) of sky/mast/bridge/sunset
+     with per-crop HF noise readouts so pixel-level sandpaper grain can never be hidden.
 """
 import argparse
 import csv
@@ -32,19 +36,27 @@ from basicsr.utils import img2tensor, tensor2img
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
-# 8 diverse real-test audit scenes (heavy fog, harbor cranes, horizon, bright sky, water glare)
 AUDIT_INDICES = [0, 35, 88, 145, 220, 299, 380, 455]
+CROP_SCENES = [
+    (0, 'sky_dark', (0.15, 0.35)),
+    (145, 'sky_mast', (0.05, 0.25)),
+    (455, 'sunset_sky', (0.15, 0.15)),
+    (220, 'bridge_mist', (0.25, 0.35)),
+]
 
 
-def _load_lora_model(train_cfg: Path, ckpt_path: Path, param_key: str, device):
+def _load_lora_model(train_cfg: Path, ckpt_path: Path, param_key: str, device, base_only: bool = False):
     opt = yaml.safe_load((REPO_ROOT / train_cfg).read_text())
     net = build_network(opt['network_g']).to(device).eval()
-    raw = torch.load(REPO_ROOT / ckpt_path, map_location='cpu')
-    key = param_key if (isinstance(raw, dict) and param_key in raw) else 'params'
-    state = raw[key] if isinstance(raw, dict) and key in raw else raw
-    state = {(k[7:] if k.startswith('module.') else k): v for k, v in state.items()}
-    missing, unexpected = net.load_state_dict(state, strict=False)
-    print(f'Loaded LoRA ckpt {ckpt_path} [{key}]: loaded={len(state)}, unexpected={len(unexpected)}')
+    if not base_only and ckpt_path is not None:
+        raw = torch.load(REPO_ROOT / ckpt_path, map_location='cpu')
+        key = param_key if (isinstance(raw, dict) and param_key in raw) else 'params'
+        state = raw[key] if isinstance(raw, dict) and key in raw else raw
+        state = {(k[7:] if k.startswith('module.') else k): v for k, v in state.items()}
+        missing, unexpected = net.load_state_dict(state, strict=False)
+        print(f'Loaded LoRA ckpt {ckpt_path} [{key}]: loaded={len(state)}, unexpected={len(unexpected)}')
+    else:
+        print('Running in --base-only mode (frozen backbone without LoRA).')
     return net, opt
 
 
@@ -60,6 +72,21 @@ def _infer_one(net, bgr_img: np.ndarray, device) -> np.ndarray:
     if pad_h or pad_w:
         out = out[:, :, :h, :w]
     return tensor2img(out, rgb2bgr=True, out_type=np.uint8)
+
+
+def _measure_smooth_hf(bgr_img: np.ndarray) -> float:
+    gray = cv2.cvtColor(bgr_img, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+    hf = gray - cv2.GaussianBlur(gray, (5, 5), 1.0)
+    gx = cv2.Sobel(cv2.GaussianBlur(gray, (9, 9), 2.0), cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(cv2.GaussianBlur(gray, (9, 9), 2.0), cv2.CV_32F, 0, 1, ksize=3)
+    grad = np.hypot(gx, gy)
+    mask = grad < np.percentile(grad, 40)
+    return float(np.abs(hf[mask]).mean() * 1000.0)
+
+
+def _measure_crop_hf(bgr_crop: np.ndarray) -> float:
+    gray = cv2.cvtColor(bgr_crop, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+    return float((gray - cv2.GaussianBlur(gray, (5, 5), 1.0)).std() * 1000.0)
 
 
 def _put_fitted_text(canvas, text, x, y, max_w, base_scale, color, thickness):
@@ -85,21 +112,28 @@ def _panel(bgr, title, subtitle, target_w=420):
     return c
 
 
+def _crop_panel(bgr, y0, x0, crop_size, title, subtitle):
+    h, w = bgr.shape[:2]
+    crop = bgr[y0:y0 + crop_size, x0:x0 + crop_size] if (h >= y0 + crop_size and w >= x0 + crop_size) \
+        else cv2.resize(bgr, (crop_size, crop_size))
+    bar = 40
+    c = np.full((crop_size + bar, crop_size, 3), 248, dtype=np.uint8)
+    c[bar:, :] = crop
+    _put_fitted_text(c, title, 6, 17, crop_size - 12, 0.46, (20, 20, 20), 1)
+    _put_fitted_text(c, subtitle, 6, 34, crop_size - 12, 0.42, (30, 70, 150), 1)
+    return c
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--train-cfg', required=True, type=Path)
-    parser.add_argument('--ckpt', required=True, type=Path)
+    parser.add_argument('--ckpt', default=None, type=Path)
+    parser.add_argument('--base-only', action='store_true')
     parser.add_argument('--param-key', default='params_ema')
     parser.add_argument('--exp-name', default=None)
     parser.add_argument('--real-dir', default='datasets/OWH/real-test', type=Path)
-    parser.add_argument(
-        '--base-vis-dir',
-        default='results/014d_MaritimeSFNet_OWHscreened_100k_B16G1_realtest/visualization/OWH-real-test',
-        type=Path)
-    parser.add_argument(
-        '--prompt-ckpt',
-        default='experiments/016a_HazePrompt_OWHunpaired_8k_B16G1/haze_prompt.pth',
-        type=Path)
+    parser.add_argument('--base-vis-dir', default=None, type=Path)
+    parser.add_argument('--prompt-ckpt', default=None, type=Path)
     parser.add_argument(
         '--syn-manifest',
         default='research/011_wavelet_unet/protocol_v2_20261118/confirm_011p_backbone_draft/val_manifest.txt',
@@ -107,17 +141,16 @@ def main():
     args = parser.parse_args()
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    net, opt = _load_lora_model(args.train_cfg, args.ckpt, args.param_key, device)
-    exp_name = args.exp_name or opt['name']
+    net, opt = _load_lora_model(args.train_cfg, args.ckpt, args.param_key, device, base_only=args.base_only)
+    exp_name = args.exp_name or (opt['name'] + ('_base' if args.base_only else ''))
     out_root = REPO_ROOT / 'results' / f'{exp_name}_realtest'
     vis_dir = out_root / 'visualization' / 'OWH-real-test'
     vis_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Inference + 6 NR metrics + 016a P(hazy) + color sanity on 500 real-test images
     real_files = sorted(
         p for p in (REPO_ROOT / args.real_dir).iterdir()
         if p.is_file() and p.suffix.lower() in {'.png', '.jpg', '.jpeg'})
-    base_vis_dir = REPO_ROOT / args.base_vis_dir
+    base_vis_dir = (REPO_ROOT / args.base_vis_dir) if args.base_vis_dir else None
 
     m_niqe = pyiqa.create_metric('niqe', device='cpu')
     m_brisque = pyiqa.create_metric('brisque', device='cpu')
@@ -125,12 +158,29 @@ def main():
     m_maniqa = pyiqa.create_metric('maniqa', device=device)
     m_clipiqa = pyiqa.create_metric('clipiqa', device=device)
 
-    prompt_net = HazePromptLearner(
-        clip_model='ViT-B/32',
-        clip_download_root=str(REPO_ROOT / 'experiments/pretrained_models/clip'),
-        context_length=16,
-        prompt_init=str(REPO_ROOT / args.prompt_ckpt),
-    ).to(device).eval()
+    prompt_net = None
+    prompt_ckpt = args.prompt_ckpt
+    if prompt_ckpt is None:
+        for cand in (
+            Path('experiments/016b_HazePrompt_RN101_CoOp3_OWI_4k_B16G1/haze_prompt.pth'),
+            Path('experiments/016a_HazePrompt_OWHunpaired_8k_B16G1/haze_prompt.pth'),
+        ):
+            if (REPO_ROOT / cand).is_file():
+                prompt_ckpt = cand
+                break
+    if prompt_ckpt is not None and (REPO_ROOT / prompt_ckpt).is_file():
+        meta = torch.load(REPO_ROOT / prompt_ckpt, map_location='cpu')
+        c_model = meta.get('clip_model', 'ViT-B/32') if isinstance(meta, dict) else 'ViT-B/32'
+        n_cls = int(meta.get('num_classes', 2)) if isinstance(meta, dict) else 2
+        prompt_net = HazePromptLearner(
+            clip_model=c_model,
+            clip_download_root=str(REPO_ROOT / 'experiments/pretrained_models/clip'),
+            context_length=int(meta.get('context_length', 16)) if isinstance(meta, dict) else 16,
+            prompt_init=str(REPO_ROOT / prompt_ckpt),
+            num_classes=n_cls,
+        ).to(device).eval()
+        print(f'Loaded eval prompt {prompt_ckpt} ({c_model}, classes={n_cls})')
+
     clip_tf = transforms.Compose([
         transforms.Resize((224, 224), interpolation=transforms.InterpolationMode.BICUBIC),
         transforms.ToTensor(),
@@ -139,11 +189,28 @@ def main():
 
     records = []
     audit_rows = []
+    crop_rows = []
     audit_set = set(AUDIT_INDICES)
+    crop_map = {idx: (tag, pos) for idx, tag, pos in CROP_SCENES}
+    C = 300
 
     for idx, img_p in enumerate(real_files):
         lq_bgr = cv2.imread(str(img_p), cv2.IMREAD_COLOR)
-        out_bgr = _infer_one(net, lq_bgr, device)
+        if args.base_only:
+            with net.disable_lora():
+                out_bgr = _infer_one(net, lq_bgr, device)
+            base_bgr = out_bgr
+        else:
+            out_bgr = _infer_one(net, lq_bgr, device)
+            base_bgr = None
+            if base_vis_dir is not None and base_vis_dir.is_dir():
+                cands = list(base_vis_dir.glob(f'{img_p.stem}.*')) or list(base_vis_dir.glob(f'{img_p.stem}_*'))
+                if cands:
+                    base_bgr = cv2.imread(str(cands[0]), cv2.IMREAD_COLOR)
+            if base_bgr is None:
+                with net.disable_lora():
+                    base_bgr = _infer_one(net, lq_bgr, device)
+
         out_path = vis_dir / f'{img_p.stem}.png'
         cv2.imwrite(str(out_path), out_bgr)
 
@@ -154,60 +221,79 @@ def main():
         fade = float(fade_array(out_rgb))
         niqe = float(m_niqe(t_cpu).item())
         brisque = float(m_brisque(t_cpu).item())
+
+        # Resolution-aligned @640w NIQE/BRISQUE (RTTS-comparable pixel scale)
+        h_img, w_img = out_rgb.shape[:2]
+        rgb640 = cv2.resize(out_rgb, (640, max(64, int(round(640 * h_img / float(w_img))))), interpolation=cv2.INTER_AREA)
+        t_640 = torch.from_numpy(rgb640).permute(2, 0, 1).float().div_(255.0).unsqueeze(0)
+        niqe_640 = float(m_niqe(t_640).item())
+        brisque_640 = float(m_brisque(t_640).item())
+
         with torch.no_grad():
             musiq = float(m_musiq(t_gpu).item())
             maniqa = float(m_maniqa(t_gpu).item())
             clipiqa = float(m_clipiqa(t_gpu).item())
-            ct = clip_tf(Image.fromarray(out_rgb)).unsqueeze(0).to(device)
-            p_hazy = float(prompt_net(ct).softmax(dim=-1)[0, 0].item())
+            p_hazy, p_clean, p_art = 0.0, 0.0, 0.0
+            if prompt_net is not None:
+                ct = clip_tf(Image.fromarray(out_rgb)).unsqueeze(0).to(device)
+                probs = prompt_net(ct).softmax(dim=-1)[0]
+                p_hazy = float(probs[0].item())
+                p_clean = float(probs[1].item())
+                p_art = float(probs[2].item()) if probs.numel() >= 3 else 0.0
 
-        # Color/tone sanity stats
+        # Smooth-region HF noise & color sanity stats
+        shf_out = _measure_smooth_hf(out_bgr)
+        shf_base = _measure_smooth_hf(base_bgr)
+        shf_ratio = shf_out / (shf_base + 1e-6)
+
         out_f = out_rgb.astype(np.float32) / 255.0
+        base_f = cv2.cvtColor(base_bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
         dark_clip = float((out_f < 0.02).mean() * 100.0)
         sat_mean = float((out_f.max(axis=2) - out_f.min(axis=2)).mean())
-        delta_l1 = None
-        rgb_shift = [0.0, 0.0, 0.0]
-        base_bgr = None
-        if base_vis_dir.is_dir():
-            cands = list(base_vis_dir.glob(f'{img_p.stem}_*')) or list(base_vis_dir.glob(f'{img_p.stem}.*'))
-            if cands:
-                base_bgr = cv2.imread(str(cands[0]), cv2.IMREAD_COLOR)
-                if base_bgr is not None and base_bgr.shape == out_bgr.shape:
-                    base_f = cv2.cvtColor(base_bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
-                    delta_l1 = float(np.abs(out_f - base_f).mean())
-                    rgb_shift = [float((out_f[..., c] - base_f[..., c]).mean()) for c in range(3)]
+        delta_l1 = float(np.abs(out_f - base_f).mean())
+        rgb_shift = [float((out_f[..., c] - base_f[..., c]).mean()) for c in range(3)]
 
         rec = dict(
             name=img_p.name, fade=fade, niqe=niqe, brisque=brisque,
-            musiq=musiq, maniqa=maniqa, clipiqa=clipiqa, p_hazy=p_hazy,
-            dark_clip_pct=dark_clip, sat_mean=sat_mean,
-            delta_l1=delta_l1 if delta_l1 is not None else 0.0,
+            niqe_640=niqe_640, brisque_640=brisque_640,
+            musiq=musiq, maniqa=maniqa, clipiqa=clipiqa,
+            p_hazy=p_hazy, p_clean=p_clean, p_art=p_art,
+            smooth_hf=shf_out, smooth_hf_ratio=shf_ratio,
+            dark_clip_pct=dark_clip, sat_mean=sat_mean, delta_l1=delta_l1,
             shift_r=rgb_shift[0], shift_g=rgb_shift[1], shift_b=rgb_shift[2],
         )
         records.append(rec)
 
         if idx in audit_set:
             p1 = _panel(lq_bgr, f'#{idx:03d} Hazy ({img_p.name})', 'OWH real-test input')
-            if base_bgr is not None:
-                p2 = _panel(base_bgr, '014d Base (100k)', 'Frozen synthetic backbone')
-            else:
-                with net.disable_lora():
-                    b0 = _infer_one(net, lq_bgr, device)
-                p2 = _panel(b0, '014d Base (100k)', 'Frozen synthetic backbone')
+            p2 = _panel(base_bgr, 'Frozen Base', f'smoothHF {shf_base:.2f}')
             p3 = _panel(
                 out_bgr, f'{exp_name[:26]}',
-                f'FADE {fade:.2f} | NIQE {niqe:.2f} | BRIS {brisque:.1f} | Ph {p_hazy:.2f}')
+                f'FADE {fade:.2f} | NIQE {niqe:.2f} | BRIS {brisque:.1f} | sHF {shf_out:.2f} ({shf_ratio:.2f}x)')
             sep = np.full((p1.shape[0], 6, 3), 255, dtype=np.uint8)
             audit_rows.append(np.concatenate([p1, sep, p2, sep, p3], axis=1))
+
+        if idx in crop_map:
+            tag, (ry, rx) = crop_map[idx]
+            H, W = lq_bgr.shape[:2]
+            y0 = max(0, min(H - C, int(H * ry)))
+            x0 = max(0, min(W - C, int(W * rx)))
+            c_h = lq_bgr[y0:y0 + C, x0:x0 + C]
+            c_b = base_bgr[y0:y0 + C, x0:x0 + C]
+            c_o = out_bgr[y0:y0 + C, x0:x0 + C]
+            cp1 = _crop_panel(lq_bgr, y0, x0, C, f'#{idx:03d} {tag} Hazy ({W}x{H})', f'1:1 cropHF={_measure_crop_hf(c_h):.2f}')
+            cp2 = _crop_panel(base_bgr, y0, x0, C, 'Frozen Base (1:1 px)', f'1:1 cropHF={_measure_crop_hf(c_b):.2f}')
+            cp3 = _crop_panel(out_bgr, y0, x0, C, f'{exp_name[:24]} (1:1)', f'1:1 cropHF={_measure_crop_hf(c_o):.2f} ({_measure_crop_hf(c_o)/(_measure_crop_hf(c_b)+1e-6):.2f}x)')
+            sep = np.full((cp1.shape[0], 6, 3), 255, dtype=np.uint8)
+            crop_rows.append(np.concatenate([cp1, sep, cp2, sep, cp3], axis=1))
 
         if (idx + 1) % 100 == 0 or (idx + 1) == len(real_files):
             print(f'  Evaluated {idx + 1}/{len(real_files)} real-test images...', flush=True)
 
-    # Save visual audit grid
     if audit_rows:
         max_w = max(r.shape[1] for r in audit_rows)
         hdr = np.full((44, max_w, 3), 235, dtype=np.uint8)
-        _put_fitted_text(hdr, f'{exp_name} | 8-Scene Visual Quality Gate (real-test)', 10, 29, max_w - 20, 0.72, (15, 25, 45), 2)
+        _put_fitted_text(hdr, f'{exp_name} | 8-Scene Overview (real-test)', 10, 29, max_w - 20, 0.72, (15, 25, 45), 2)
         sep_h = np.full((6, max_w, 3), 220, dtype=np.uint8)
         stacked = [hdr]
         for r in audit_rows:
@@ -216,7 +302,17 @@ def main():
             stacked.extend([r, sep_h])
         cv2.imwrite(str(out_root / 'visual_audit_8scenes.png'), np.concatenate(stacked[:-1], axis=0))
 
-    # 2. Synthetic anti-forgetting check on OWH-Dense-internal-v2 (94 pairs)
+    if crop_rows:
+        max_w = max(r.shape[1] for r in crop_rows)
+        hdr = np.full((44, max_w, 3), 235, dtype=np.uint8)
+        _put_fitted_text(hdr, f'{exp_name} | 1:1 Native Pixel Anti-Grain Audit (NO resize)', 10, 29, max_w - 20, 0.62, (15, 25, 45), 2)
+        sep_h = np.full((6, max_w, 3), 220, dtype=np.uint8)
+        stacked = [hdr]
+        for r in crop_rows:
+            stacked.extend([r, sep_h])
+        cv2.imwrite(str(out_root / 'visual_audit_1to1_crops.png'), np.concatenate(stacked[:-1], axis=0))
+
+    # Synthetic anti-forgetting check on OWH-Dense-internal-v2 (94 pairs)
     syn_psnr_lora, syn_ssim_lora, syn_psnr_base, syn_ssim_base = [], [], [], []
     syn_manifest = REPO_ROOT / args.syn_manifest
     if syn_manifest.is_file():
@@ -229,15 +325,19 @@ def main():
                 continue
             lq_b = cv2.imread(str(lp), cv2.IMREAD_COLOR)
             gt_b = cv2.imread(str(gp), cv2.IMREAD_COLOR)
-            out_l = _infer_one(net, lq_b, device)
-            with net.disable_lora():
-                out_0 = _infer_one(net, lq_b, device)
+            if args.base_only:
+                with net.disable_lora():
+                    out_l = _infer_one(net, lq_b, device)
+                out_0 = out_l
+            else:
+                out_l = _infer_one(net, lq_b, device)
+                with net.disable_lora():
+                    out_0 = _infer_one(net, lq_b, device)
             syn_psnr_lora.append(float(calculate_psnr(out_l, gt_b, crop_border=0, test_y_channel=False)))
             syn_ssim_lora.append(float(calculate_ssim(out_l, gt_b, crop_border=0, test_y_channel=False)))
             syn_psnr_base.append(float(calculate_psnr(out_0, gt_b, crop_border=0, test_y_channel=False)))
             syn_ssim_base.append(float(calculate_ssim(out_0, gt_b, crop_border=0, test_y_channel=False)))
 
-    # Write per-image CSV and summary JSON
     with (out_root / 'realtest_per_image.csv').open('w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(records[0].keys()))
         w.writeheader()
@@ -248,16 +348,22 @@ def main():
 
     summary = {
         'exp_name': exp_name,
-        'ckpt': str(args.ckpt),
+        'ckpt': str(args.ckpt) if args.ckpt else 'base_only',
         'n_real': len(records),
         'FADE': round(_avg('fade'), 4),
         'NIQE': round(_avg('niqe'), 4),
         'BRISQUE': round(_avg('brisque'), 4),
+        'NIQE_640w': round(_avg('niqe_640'), 4),
+        'BRISQUE_640w': round(_avg('brisque_640'), 4),
         'MUSIQ': round(_avg('musiq'), 4),
         'MANIQA': round(_avg('maniqa'), 4),
         'CLIP_IQA': round(_avg('clipiqa'), 4),
-        'P_hazy_016a': round(_avg('p_hazy'), 4),
-        'delta_l1_vs_014d': round(_avg('delta_l1'), 4),
+        'smooth_hf': round(_avg('smooth_hf'), 4),
+        'smooth_hf_ratio_vs_base': round(_avg('smooth_hf_ratio'), 4),
+        'P_hazy': round(_avg('p_hazy'), 4),
+        'P_clean': round(_avg('p_clean'), 4),
+        'P_art': round(_avg('p_art'), 4),
+        'delta_l1_vs_base': round(_avg('delta_l1'), 4),
         'dark_clip_pct': round(_avg('dark_clip_pct'), 3),
         'sat_mean': round(_avg('sat_mean'), 4),
         'rgb_shift': [round(_avg('shift_r'), 4), round(_avg('shift_g'), 4), round(_avg('shift_b'), 4)],

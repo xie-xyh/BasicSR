@@ -12,9 +12,12 @@ from basicsr.utils.registry import MODEL_REGISTRY
 from .base_model import BaseModel
 
 
+CLASS_NAMES = ('hazy', 'clean', 'artifact')
+
+
 @MODEL_REGISTRY.register()
 class HazePromptModel(BaseModel):
-    """CLIP-LiT stage-1 training with CLIP frozen and only prompt embeddings optimized."""
+    """CLIP-LiT / CoOp prompt training with CLIP frozen and only prompt embeddings optimized."""
 
     def __init__(self, opt):
         super().__init__(opt)
@@ -33,6 +36,7 @@ class HazePromptModel(BaseModel):
         self.net_g.train()
         if self.opt['train'].get('ema_decay', 0) > 0:
             raise ValueError('EMA is not used for CLIP-LiT stage-1 prompt initialization.')
+        self.prompt_reg_weight = float(self.opt['train'].get('prompt_reg_weight', 0.0))
         self.setup_optimizers()
         self.setup_schedulers()
 
@@ -54,9 +58,11 @@ class HazePromptModel(BaseModel):
     def _batch_statistics(logits, labels):
         probabilities = logits.softmax(dim=-1)
         predictions = logits.argmax(dim=-1)
+        num_c = logits.shape[-1]
         stats = OrderedDict()
         stats['acc'] = (predictions == labels).float().mean()
-        for label, prefix in ((0, 'hazy'), (1, 'clean')):
+        for label in range(num_c):
+            prefix = CLASS_NAMES[label] if label < len(CLASS_NAMES) else f'c{label}'
             mask = labels == label
             if mask.any():
                 stats[f'acc_{prefix}'] = (predictions[mask] == label).float().mean()
@@ -66,14 +72,19 @@ class HazePromptModel(BaseModel):
     def optimize_parameters(self, current_iter):
         self.optimizer_g.zero_grad()
         logits = self.net_g(self.images)
-        loss = F.cross_entropy(logits, self.labels, label_smoothing=self.opt['train'].get('label_smoothing', 0))
+        loss_ce = F.cross_entropy(logits, self.labels, label_smoothing=self.opt['train'].get('label_smoothing', 0))
+        loss = loss_ce
+        loss_dict = OrderedDict(l_prompt=loss_ce.detach())
+        if self.prompt_reg_weight > 0.0:
+            l_reg = self.get_bare_model(self.net_g).prompt_anchor_l2() * self.prompt_reg_weight
+            loss = loss + l_reg
+            loss_dict['l_reg'] = l_reg.detach()
         loss.backward()
         grad_clip_norm = self.opt['train'].get('grad_clip_norm', 0)
         if grad_clip_norm > 0:
             torch.nn.utils.clip_grad_norm_(self.net_g.parameters(), grad_clip_norm)
         self.optimizer_g.step()
 
-        loss_dict = OrderedDict(l_prompt=loss.detach())
         with torch.no_grad():
             loss_dict.update(self._batch_statistics(logits, self.labels))
         self.log_dict = self.reduce_loss_dict(loss_dict)
@@ -85,16 +96,14 @@ class HazePromptModel(BaseModel):
     def nondist_validation(self, dataloader, current_iter, tb_logger, save_img):
         dataset_name = dataloader.dataset.opt['name']
         self.net_g.eval()
-        totals = dict(
-            loss=0.0,
-            correct=0,
-            count=0,
-            hazy_correct=0,
-            hazy_count=0,
-            clean_correct=0,
-            clean_count=0,
-            p_hazy=0.0,
-            p_clean=0.0)
+        num_c = self.get_bare_model(self.net_g).num_classes
+        totals = dict(loss=0.0, correct=0, count=0)
+        for c in range(num_c):
+            name = CLASS_NAMES[c] if c < len(CLASS_NAMES) else f'c{c}'
+            totals[f'{name}_correct'] = 0
+            totals[f'{name}_count'] = 0
+            totals[f'p_{name}'] = 0.0
+
         with torch.no_grad():
             for data in dataloader:
                 self.feed_data(data)
@@ -105,22 +114,22 @@ class HazePromptModel(BaseModel):
                 totals['loss'] += F.cross_entropy(logits, self.labels).item() * batch_size
                 totals['correct'] += (predictions == self.labels).sum().item()
                 totals['count'] += batch_size
-                for label, prefix in ((0, 'hazy'), (1, 'clean')):
-                    mask = self.labels == label
-                    count = mask.sum().item()
-                    totals[f'{prefix}_count'] += count
-                    totals[f'{prefix}_correct'] += (predictions[mask] == label).sum().item()
-                    totals[f'p_{prefix}'] += probabilities[mask, label].sum().item()
+                for c in range(num_c):
+                    name = CLASS_NAMES[c] if c < len(CLASS_NAMES) else f'c{c}'
+                    mask = self.labels == c
+                    cnt = mask.sum().item()
+                    totals[f'{name}_count'] += cnt
+                    totals[f'{name}_correct'] += (predictions[mask] == c).sum().item()
+                    totals[f'p_{name}'] += probabilities[mask, c].sum().item()
 
-        count = totals['count']
-        metrics = {
-            'loss': totals['loss'] / count,
-            'accuracy': totals['correct'] / count,
-            'hazy_recall': totals['hazy_correct'] / max(totals['hazy_count'], 1),
-            'clean_recall': totals['clean_correct'] / max(totals['clean_count'], 1),
-            'p_hazy': totals['p_hazy'] / max(totals['hazy_count'], 1),
-            'p_clean': totals['p_clean'] / max(totals['clean_count'], 1)
-        }
+        count = max(totals['count'], 1)
+        metrics = {'loss': totals['loss'] / count, 'accuracy': totals['correct'] / count}
+        for c in range(num_c):
+            name = CLASS_NAMES[c] if c < len(CLASS_NAMES) else f'c{c}'
+            c_cnt = max(totals[f'{name}_count'], 1)
+            metrics[f'{name}_recall'] = totals[f'{name}_correct'] / c_cnt
+            metrics[f'p_{name}'] = totals[f'p_{name}'] / c_cnt
+
         logger = get_root_logger()
         logger.info(f'Validation {dataset_name} @ {current_iter}: ' + ', '.join(f'{key}={value:.6f}'
                                                                                 for key, value in metrics.items()))
@@ -141,8 +150,9 @@ class HazePromptModel(BaseModel):
             'params': bare_net.prompt_state_dict(),
             'clip_model': bare_net.clip_model_name,
             'context_length': bare_net.context_length,
+            'num_classes': bare_net.num_classes,
             'temperature': bare_net.temperature,
-            'iter': current_iter
+            'iter': current_iter,
         }
         torch.save(checkpoint, osp.join(self.opt['path']['models'], f'net_g_{save_iter}.pth'))
         bare_net.export_coa_prompt(osp.join(self.opt['path']['experiments_root'], 'haze_prompt.pth'))
