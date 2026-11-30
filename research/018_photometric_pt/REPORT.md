@@ -41,6 +41,8 @@
 
 控制组到 4k 的三个合成子集均保持或略升，真实 FADE 仅变化 `+0.008`，说明额外续训本身稳定，但没有带来显著真实收益。`validation_history.csv`、`validation_latest.json` 与 `results/018_photometric_pt/validation_curves.png` 已同步记录该基准。
 
+控制组到 6k：Dense/Mist/Moderate PSNR `27.0184 / 32.6871 / 30.3428`，OWI `FADE=2.3253, NIQE=4.9107, BRISQUE=37.3090`，仍保持整体稳定。已启动 A@6k 的统一 500 图终评，输出为 `results/018a_015e_control_6k_realtest/`，与 018e 同协议对照。
+
 视觉证据：
 
 - `results/018_photometric_pt/owi_2k_visual.png`
