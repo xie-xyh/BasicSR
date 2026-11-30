@@ -1,0 +1,120 @@
+# 018 — 015e 光度域随机化续训探针（Gamma / 轻噪声）
+
+> 目的：在保留 015e 合成域能力的前提下，验证 **hazy-only 亮度/Gamma 域随机化**能否缓解合成 OWH 与真实海雾之间的曝光差异。首轮只比较“额外续训”与“额外续训 + Gamma”，不在同一轮混入噪声、JPEG、深度重雾化或 LoRA。
+
+## 1. 实验依据与固定约束
+
+- `research/005_sim2real/channel_stats.csv` 的亮度均值：Dense hazy `0.746`、Moderate hazy `0.720`、Mist hazy `0.661`，real-test 为 `0.605`。这些统计用于提出假设，**不用于从 real-test 反向选择 checkpoint 或反复调参**。
+- OWH 已包含 Mist / Moderate / Dense，首轮不再扩大雾浓度范围。
+- `015d` 单变量实验证明关闭旋转/上下翻转带来 Dense `+0.872`、Mist `+0.673`、Moderate `+0.577 dB`（`research/015_dense_upper_bound/README.md` §3.3）。本系列固定 `use_hflip: true, use_rot: false`。
+- 原始 OWH 图片和清单只读；所有光度增强均在 DataLoader 中在线完成，不落盘覆盖原图，也不修改 GT。
+
+## 2. 探针分组
+
+| 组别 | 配置 | 唯一实验变量 | 状态 |
+|---|---|---|---|
+| **018a / C0** | `probe_018a_control.yml` | 015e 在原 OWH 上继续训练，排除“额外训练本身”的影响 | 首轮启动 |
+| **018b / C1** | `probe_018b_gamma.yml` | 仅增加 hazy-only 对数均匀 Gamma | 首轮启动 |
+| **018c / C2** | `probe_018c_gamma_noise.yml` | Gamma + 低强度灰度噪声 | **待 018b 通过晋级门后决定** |
+
+三组公共设置：
+
+- `MaritimeSFNet` 与 015e 完全同构，仅将 activation checkpointing 用于单卡 `bs=16` 的显存控制；每组 `num_gpu=1, batch_size_per_gpu=16`，有效 batch 16，A/B 可在两张 3090 上并行。
+- 从 `experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth` 以 `param_key_g: params_ema`、`strict_load_g: true` 加载。
+- **这是 weight-only 初始化，不是恢复旧训练状态**：`resume_state: null`，优化器、scheduler 与 EMA 重新初始化，禁止 `--auto_resume` 作为首次启动方式。
+- Adam `lr=5e-5`，`betas=[0.9,0.99]`，8k 余弦到 `1e-6`，warmup 500，`total_iter=8000`，`ema_decay=0.999`。
+- 损失保持 `L1(1.0) + BandBalancedFFTLoss(1.0) + GradientLoss(0.2)`，训练清单、裁剪、种子与验证清单不变。
+
+## 3. 增强定义
+
+### 018a
+
+`photometric_opt: null`，执行路径与原 `PairedImageDataset` 完全一致。
+
+### 018b
+
+```yaml
+photometric_opt:
+  gamma:
+    prob: 0.5
+    range: [0.75, 2.0]
+    log_uniform: true
+```
+
+`I_aug = clip(I ** gamma, 0, 1)`。Gamma 在对数空间均匀采样：小于 1 提亮，大于 1 压暗；约一半样本保持不变，天然形成原域回放。增强发生在配对裁剪和水平翻转之后、BGR→RGB tensor 转换之前，只作用于 `lq`，GT 不变。
+
+### 018c（候选，未启动）
+
+在 018b 基础上，以 `prob=0.2` 添加 `sigma∈[0.0039,0.0118]`（约 `1–3/255`）的**单通道灰度高斯噪声**，三通道共享同一份噪声。JPEG 接口虽然已支持，但首轮与候选配置均未启用。
+
+## 4. 验证指标与 SwanLab 传输
+
+每 2000 iter 验证一次：
+
+- `OWH-Dense-internal-v2`（94 对）、`OWH-Mist-internal-v2`（94 对）、`OWH-Moderate-internal-v2`（95 对）：PSNR / SSIM；
+- `OWI-val100`：FADE / NIQE / BRISQUE。
+
+`SRModel` 现支持每个验证数据集用自己的 `metrics` 覆盖 `val.metrics`，默认配置行为不变；因此有 GT 与无 GT 数据不会误用彼此的指标。
+
+探针配置中的 `use_swanlab: false` **不代表不做云端传输**：它用于避免框架内重复初始化。启动器沿用 `research/011_wavelet_unet/tools/start_swanlab_bridge.sh`，将 `tb_logger/probes/<name>` 的标量持续上传至 SwanLab **`dehaze-probes`（online）**。训练结束后桥接器执行 `swanlab.finish()`。
+
+| 组别 | SwanLab 链接 | 本地桥接日志 |
+|---|---|---|
+| 018a | 启动后补充 | `run_018a_control/swanlab/console.log` |
+| 018b | 启动后补充 | `run_018b_gamma/swanlab/console.log` |
+
+## 5. 数据与产物保存
+
+每组产物分为两类：
+
+1. **BasicSR 正式训练产物**：`experiments/probes/<name>/`
+   - `models/`：每 1000 iter 保存含 `params` 与 `params_ema` 的权重；
+   - `training_states/`：每 1000 iter 保存优化器、scheduler、iter 等完整续训状态；
+   - 训练日志与启动配置副本。正常完训后的自动清理遵循仓库约定，只保留 `net_g_latest.pth`。
+2. **探针运行证据**：`research/018_photometric_pt/run_<组别>/`
+   - `console.log`：完整训练与验证日志；
+   - `probe.yml`：启动配置副本；
+   - `source.sha256`：网络、模型、数据集与增强实现哈希；
+   - `data_manifest.sha256`：训练清单和 OWI-val100 清单哈希；
+   - `pretrain.sha256`：015e 初始权重哈希；
+   - `revision.txt`：Git commit；
+   - `swanlab/`：桥接器日志与运行记录。
+
+TensorBoard 标量位于 `tb_logger/probes/<name>/`，SwanLab 本地缓存位于 `swanlog/`。跨机器同步代码和研究记录走 Git；权重、评估图与看板产物使用 `scripts/sync_experiments.sh`，需要训练中间状态时加 `--full`。
+
+## 6. 验证、启动与续跑
+
+```bash
+# 配置/增强静态检查
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python research/018_photometric_pt/verify_probe.py --config-only
+
+# A/B 两卡实际 4-iter 冒烟：数据→015e 严格加载→混合验证→保存→EMA 重载
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python research/018_photometric_pt/verify_probe.py
+
+# 首轮启动（d533；启动器默认 taskset -c 0-7,12-31）
+bash research/018_photometric_pt/launch_probe.sh 0 \
+  research/018_photometric_pt/probe_018a_control.yml \
+  research/018_photometric_pt/run_018a_control
+bash research/018_photometric_pt/launch_probe.sh 1 \
+  research/018_photometric_pt/probe_018b_gamma.yml \
+  research/018_photometric_pt/run_018b_gamma
+```
+
+冒烟产物验证成功后自动删除，结果保留在 `verification.json`。正式探针若异常中断，使用相同配置和新的 run 目录，并追加 `--auto_resume`，从最近的 `.state` 恢复。
+
+## 7. 晋级门与后续操作
+
+先比较 018a 与 018b 的同一验证点，不使用 real-test 选模：
+
+1. OWI-val100 FADE 相对 018a 有明确下降（建议至少约 10%）；
+2. 平均压暗、RGB 偏移和 1:1 天海区域没有恶化，平滑区不出现新增颗粒；
+3. 合成 Dense PSNR 相对 018a 降幅不超过 0.3 dB，Mist/Moderate 不出现明显系统性退化；
+4. 仅在 Gamma 有效且仍存在明确相机噪声/压缩问题时启动 018c。若 Gamma 无效，不继续叠加噪声，先复盘亮度分布与数据映射。
+
+后续正式基座是否从头重训，由 018a/b 的结果决定；胜出配方再进入 20k–30k 继续预训练或 60k–100k 正式重训，LoRA 仍放在更强基座之后。
+
+## 8. 实验日志
+
+- 配置、启动器与研究文档已建立；`verification.json` 记录静态检查、增强单元测试、GT 不变性及 A/B 双卡冒烟结果。
+- **2026-11-30 22:02 验证通过**：018a 在 GPU 0、018b 在 GPU 1 分别完成 4-iter 全链路冒烟，015e `params_ema` 严格加载、OWH 配对 + OWI 无 GT 混合验证、权重保存与 EMA 严格重载均通过；冒烟产物已清理。
+- 首轮训练与 SwanLab run 链接待启动后补充，最终结果按 018a/b 同验证点对照填写。

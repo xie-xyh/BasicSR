@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-11-30T22:02:13+08:00",
+  "config_audit": "pass",
+  "augmentation_unit": "pass",
+  "gt_passthrough": "pass",
+  "two_gpu_smoke": {
+    "018a": {
+      "exit_code": 0,
+      "checkpoint_verified": "smoke_018a_verify",
+      "ema_strict_reload": true,
+      "mixed_validation": true,
+      "smoke_artifacts_cleaned": true
+    },
+    "018b": {
+      "exit_code": 0,
+      "checkpoint_verified": "smoke_018b_verify",
+      "ema_strict_reload": true,
+      "mixed_validation": true,
+      "smoke_artifacts_cleaned": true
+    }
+  },
+  "train_manifest_sha256": "7621104415059836d113f3f98d4539dd597ee37d975e57a527f1d45f277aec63",
+  "real_manifest_sha256": "7bacc2ac4353a9938c882d183cca3ad03e05aacf505048ec8c3f98eee60230c6",
+  "pretrain_sha256": "75358975bdb67c3420496c510c715cec993892863b89c44a4ad147a68e327241"
+}
