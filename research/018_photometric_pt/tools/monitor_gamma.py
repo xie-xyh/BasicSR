@@ -26,13 +26,13 @@ def latest_metrics(log_path):
         if 'Saving models and training states' in line and current_iter is not None:
             records[current_iter] = {}
             section = None
-        elif line.startswith('Validation OWH-Dense'):
+        elif 'Validation OWH-Dense' in line:
             section = 'dense'
-        elif line.startswith('Validation OWH-Mist'):
+        elif 'Validation OWH-Mist' in line:
             section = 'mist'
-        elif line.startswith('Validation OWH-Moderate'):
+        elif 'Validation OWH-Moderate' in line:
             section = 'moderate'
-        elif line.startswith('Validation OWI-val100'):
+        elif 'Validation OWI-val100' in line:
             section = 'real'
         elif line.strip().startswith('#') and section and current_iter in records:
             match = re.search(r'#\s+(psnr|ssim|fade|niqe|brisque):\s+([\d.]+)', line)

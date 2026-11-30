@@ -1,1 +1,15 @@
-{}
+{
+  "iteration": 2000,
+  "gamma_minus_control": {
+    "dense_psnr": -0.5075000000000003,
+    "dense_ssim": -0.0005999999999999339,
+    "mist_psnr": -1.3644000000000034,
+    "mist_ssim": -0.0015000000000000568,
+    "moderate_psnr": -0.7126999999999981,
+    "moderate_ssim": -0.0009000000000000119,
+    "real_fade": 0.3546999999999998,
+    "real_niqe": 0.05269999999999975,
+    "real_brisque": -0.25959999999999894
+  },
+  "gamma_fade_ratio_vs_control": 1.1536895012782182
+}
