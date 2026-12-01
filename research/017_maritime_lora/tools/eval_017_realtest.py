@@ -355,12 +355,8 @@ def main():
                 continue
             lq_b = cv2.imread(str(lp), cv2.IMREAD_COLOR)
             gt_b = cv2.imread(str(gp), cv2.IMREAD_COLOR)
-            if args.base_only:
-                if args.plain_backbone:
-                    out_l = _infer_one(net, lq_b, device)
-                else:
-                    with net.disable_lora():
-                        out_l = _infer_one(net, lq_b, device)
+            if args.base_only or args.plain_backbone:
+                out_l = _infer_one(net, lq_b, device)
                 out_0 = out_l
             else:
                 out_l = _infer_one(net, lq_b, device)

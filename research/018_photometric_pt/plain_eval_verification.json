@@ -2,5 +2,10 @@
   "n_real": 2,
   "plain_backbone_strict_load": "pass",
   "base_vis_diagnostics": "pass",
+  "real_and_synthetic_eval": "pass",
+  "synthetic_pairs": 2,
+  "syn_dense_delta_psnr": 0.0,
+  "visual_audits": "pass",
+  "smoke_log": "plain_eval_verification.log",
   "smoke_artifacts_cleaned": true
 }
