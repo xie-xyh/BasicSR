@@ -1,0 +1,4 @@
+logs/
+visual_audits/
+__pycache__/
+*.pyc

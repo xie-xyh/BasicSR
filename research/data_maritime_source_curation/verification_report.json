@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "errors": [],
+  "total_audited": 92501,
+  "bucket_counts": {
+    "curated_clear/holdout_downstream_eval": 100,
+    "curated_clear/tierA_overcast_neutral": 10615,
+    "curated_clear/tierB_bright_sunny": 7958,
+    "curated_real_hazy/high_conf_real_hazy": 3178,
+    "curated_real_hazy/mild_hazy_review": 5155,
+    "rejected_audit/duplicate_or_test_leakage": 20988,
+    "rejected_audit/low_quality_or_blur": 1996,
+    "rejected_audit/low_resolution": 21109,
+    "rejected_audit/night_or_dark": 708,
+    "rejected_audit/non_maritime_or_indoor": 4583,
+    "rejected_audit/non_rgb_sensor_stream": 55,
+    "rejected_audit/rain_or_glare": 674,
+    "rejected_audit/ship_dominated_closeup": 15382
+  },
+  "checks": {
+    "broken_symlinks": 0,
+    "count_mismatches": {},
+    "leak_violations": 0,
+    "dup_violations": 0,
+    "duplicate_sha256_in_curated": 0,
+    "spot_decode_tested": 200,
+    "spot_decode_failed": 0,
+    "disk_free_gb": 494.83
+  }
+}
