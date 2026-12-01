@@ -1,0 +1,493 @@
+{
+  "n_scenes": 8,
+  "n_source_images": 48,
+  "selection_csv": "research/017_maritime_lora/paper_top20/017o_top20.csv",
+  "selection_csv_sha256": "9d4a75e33d3eb4930efae6fa1f420a83731f1951259b4881776df3eb86e73e63",
+  "full_scene_sheet": "results/018_photometric_pt/final_real_8scenes.png",
+  "full_scene_sheet_sha256": "7b891d725730a903fa03b2c44ddb876e7cf27853ea2493fa0953c1f374615d43",
+  "native_crop_sheet": "results/018_photometric_pt/final_real_8scenes_native1to1.png",
+  "native_crop_sheet_sha256": "941001bf4cbe71a3e0d6b49c8951e09846b95a23896345db2548edaaebb8e018",
+  "crop_policy": "017o Top20 fixed coordinates; identical for every method",
+  "source_images": [
+    {
+      "filename": "126.jpeg",
+      "role": "paper candidate: open sea",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/126.jpeg",
+      "sha256": "929109cf69f4c557385ba29432ba1a6a0627df74c7d44f7a84cf69d3b8044295",
+      "crop_x": 234,
+      "crop_y": 36,
+      "crop_size": 360
+    },
+    {
+      "filename": "126.jpeg",
+      "role": "paper candidate: open sea",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/126.png",
+      "sha256": "03f6aeaef8567d88428566007004b38b21683f64b21ebd7c100ddd8bd2fdf8cd",
+      "crop_x": 234,
+      "crop_y": 36,
+      "crop_size": 360
+    },
+    {
+      "filename": "126.jpeg",
+      "role": "paper candidate: open sea",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/126.png",
+      "sha256": "d4f7ea330a6303305e0ebc699b336d4177266613fe60de6bfbfef7cd8cc9d3fb",
+      "crop_x": 234,
+      "crop_y": 36,
+      "crop_size": 360
+    },
+    {
+      "filename": "126.jpeg",
+      "role": "paper candidate: open sea",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/126.png",
+      "sha256": "bffc5f378d668de4d7e75a23276fa828a59c50ebacc3041add2001fe564de88d",
+      "crop_x": 234,
+      "crop_y": 36,
+      "crop_size": 360
+    },
+    {
+      "filename": "126.jpeg",
+      "role": "paper candidate: open sea",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/126.png",
+      "sha256": "06bec5a202a71c83dbeda091656ea8b9163d787f1bcff90a3dbdfc2b8172a24a",
+      "crop_x": 234,
+      "crop_y": 36,
+      "crop_size": 360
+    },
+    {
+      "filename": "126.jpeg",
+      "role": "paper candidate: open sea",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/126.png",
+      "sha256": "60f3f3351247311b1b69e4c6642798204b73b99b420e64db85dc0536dfba341f",
+      "crop_x": 234,
+      "crop_y": 36,
+      "crop_size": 360
+    },
+    {
+      "filename": "385.jpeg",
+      "role": "paper candidate: distant bridge",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/385.jpeg",
+      "sha256": "f6d72d811261ea603cbc426f081d3bb017c116ed278f92b8eda35fbaee543c2b",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "385.jpeg",
+      "role": "paper candidate: distant bridge",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/385.png",
+      "sha256": "1581587ff48ca7f61aa28d93b329d20450c050040d8f678ab49f26d3e41bd67d",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "385.jpeg",
+      "role": "paper candidate: distant bridge",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/385.png",
+      "sha256": "f5c46183b4567bdffc193c8fc7901064d85d990417152a69a4842fe003055b94",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "385.jpeg",
+      "role": "paper candidate: distant bridge",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/385.png",
+      "sha256": "688af2e605103ed82b97db34ccdadc163df03e4133dcfbd44024f622b827d096",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "385.jpeg",
+      "role": "paper candidate: distant bridge",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/385.png",
+      "sha256": "e9e2eed79b911eb8fe5effc9cb5972314163c049ab5feb076e4c7b5a52a055fc",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "385.jpeg",
+      "role": "paper candidate: distant bridge",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/385.png",
+      "sha256": "3e6142c9f54b90564dbc1e3380d9f6da67cf51e17ffb6f8bb09db569a148d12a",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "100.jpeg",
+      "role": "paper candidate: container ship",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/100.jpeg",
+      "sha256": "b1ad22491183756543a7eb5266963d8679ccc1ff7433d63d639b1192f1dde2cf",
+      "crop_x": 234,
+      "crop_y": 335,
+      "crop_size": 360
+    },
+    {
+      "filename": "100.jpeg",
+      "role": "paper candidate: container ship",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/100.png",
+      "sha256": "6c7584907b826e59a07a235ae819a33f29bf6f2a403a19aa34ca34e367826713",
+      "crop_x": 234,
+      "crop_y": 335,
+      "crop_size": 360
+    },
+    {
+      "filename": "100.jpeg",
+      "role": "paper candidate: container ship",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/100.png",
+      "sha256": "d5b574ceb55d7574108bbf7334d932d360d88082fcabf6939644de42ac21054d",
+      "crop_x": 234,
+      "crop_y": 335,
+      "crop_size": 360
+    },
+    {
+      "filename": "100.jpeg",
+      "role": "paper candidate: container ship",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/100.png",
+      "sha256": "6ecad93aee5cbd8e884d2cbfc597dbcfe2724a900095d8315bcd561d9bfdd166",
+      "crop_x": 234,
+      "crop_y": 335,
+      "crop_size": 360
+    },
+    {
+      "filename": "100.jpeg",
+      "role": "paper candidate: container ship",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/100.png",
+      "sha256": "d7a2e8ba6eb9246b3092ccb103459236088a81bfe7f26d199310a31871190a62",
+      "crop_x": 234,
+      "crop_y": 335,
+      "crop_size": 360
+    },
+    {
+      "filename": "100.jpeg",
+      "role": "paper candidate: container ship",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/100.png",
+      "sha256": "bdf4aaa239be84bd288882b87542ca76078268558a12fd47e4cee23aa4c62bcd",
+      "crop_x": 234,
+      "crop_y": 335,
+      "crop_size": 360
+    },
+    {
+      "filename": "454.jpeg",
+      "role": "paper candidate: skyline",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/454.jpeg",
+      "sha256": "56bd8bbbdf6209fad48d672fc463641d7082ffbbe8382a323ede151768ac6708",
+      "crop_x": 32,
+      "crop_y": 0,
+      "crop_size": 345
+    },
+    {
+      "filename": "454.jpeg",
+      "role": "paper candidate: skyline",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/454.png",
+      "sha256": "f97ea94310ec21dc0453ca16396bd5dc72555e8573d5cbf70e41ea4d5c6864c4",
+      "crop_x": 32,
+      "crop_y": 0,
+      "crop_size": 345
+    },
+    {
+      "filename": "454.jpeg",
+      "role": "paper candidate: skyline",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/454.png",
+      "sha256": "5d3d0895e4d10789e5a4a45e93f9b67200b9c90003f903d1a591674d2e290069",
+      "crop_x": 32,
+      "crop_y": 0,
+      "crop_size": 345
+    },
+    {
+      "filename": "454.jpeg",
+      "role": "paper candidate: skyline",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/454.png",
+      "sha256": "b37d18acbb0d15a73f8c4cd79e55935519acd58d03526678b34f5c2f9b62f50a",
+      "crop_x": 32,
+      "crop_y": 0,
+      "crop_size": 345
+    },
+    {
+      "filename": "454.jpeg",
+      "role": "paper candidate: skyline",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/454.png",
+      "sha256": "e86dafe06873cda028e73c90808d11051f6441142e6dc8b0c59fd9ae2387d50a",
+      "crop_x": 32,
+      "crop_y": 0,
+      "crop_size": 345
+    },
+    {
+      "filename": "454.jpeg",
+      "role": "paper candidate: skyline",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/454.png",
+      "sha256": "f51e5cff1e82c4196919675871eb096ca0e30d3a429b0c9939c69255039ee816",
+      "crop_x": 32,
+      "crop_y": 0,
+      "crop_size": 345
+    },
+    {
+      "filename": "396.jpeg",
+      "role": "paper candidate: cargo ship",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/396.jpeg",
+      "sha256": "5041623637a2aa7576009758e3968ad0f759fdff4c32b927fd67bd568d2b805d",
+      "crop_x": 321,
+      "crop_y": 288,
+      "crop_size": 360
+    },
+    {
+      "filename": "396.jpeg",
+      "role": "paper candidate: cargo ship",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/396.png",
+      "sha256": "2feda9107574c22f88cca9a43306947b73511fea103e10d224b2ce2396131e86",
+      "crop_x": 321,
+      "crop_y": 288,
+      "crop_size": 360
+    },
+    {
+      "filename": "396.jpeg",
+      "role": "paper candidate: cargo ship",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/396.png",
+      "sha256": "c2a79038a39c1b1f183c0f6e4ca96c55e7643fe949f419f92a57fc3a9c1c17ea",
+      "crop_x": 321,
+      "crop_y": 288,
+      "crop_size": 360
+    },
+    {
+      "filename": "396.jpeg",
+      "role": "paper candidate: cargo ship",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/396.png",
+      "sha256": "cbe93d30a918da72477d8569383ca2ca64e2a7b9176681d8439b560f7ff65919",
+      "crop_x": 321,
+      "crop_y": 288,
+      "crop_size": 360
+    },
+    {
+      "filename": "396.jpeg",
+      "role": "paper candidate: cargo ship",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/396.png",
+      "sha256": "a07bb38351c4c5ecb7c3bd3c19085700784468b9a3f785e4120f04e13ba7790a",
+      "crop_x": 321,
+      "crop_y": 288,
+      "crop_size": 360
+    },
+    {
+      "filename": "396.jpeg",
+      "role": "paper candidate: cargo ship",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/396.png",
+      "sha256": "ca4b62f4764ac7af6b11baf05aa425d8afec0932c11358f7fd6716c57c00d3a9",
+      "crop_x": 321,
+      "crop_y": 288,
+      "crop_size": 360
+    },
+    {
+      "filename": "243.jpeg",
+      "role": "paper candidate: harbor details",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/243.jpeg",
+      "sha256": "382e8afc33180423d5fffa5164258a9a5222c73e2952eaf0964465f8ebe25def",
+      "crop_x": 29,
+      "crop_y": 58,
+      "crop_size": 360
+    },
+    {
+      "filename": "243.jpeg",
+      "role": "paper candidate: harbor details",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/243.png",
+      "sha256": "e61bafcb38bff59fb488c2efe27d3199f62cdeebf397f1cf311951cb352f6459",
+      "crop_x": 29,
+      "crop_y": 58,
+      "crop_size": 360
+    },
+    {
+      "filename": "243.jpeg",
+      "role": "paper candidate: harbor details",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/243.png",
+      "sha256": "f7135d10b2eac2cac3e4639c28a3d3e0ac30844ac7662469e9ec387ff1e93bee",
+      "crop_x": 29,
+      "crop_y": 58,
+      "crop_size": 360
+    },
+    {
+      "filename": "243.jpeg",
+      "role": "paper candidate: harbor details",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/243.png",
+      "sha256": "547642fba9c40f9eae115898fc43824998f229331bab5f215eebe7b05e372e59",
+      "crop_x": 29,
+      "crop_y": 58,
+      "crop_size": 360
+    },
+    {
+      "filename": "243.jpeg",
+      "role": "paper candidate: harbor details",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/243.png",
+      "sha256": "70ce16cbb7e08c1c37b4692a06409d34b26e5ce40b68f46ff68a66a7ed991bd2",
+      "crop_x": 29,
+      "crop_y": 58,
+      "crop_size": 360
+    },
+    {
+      "filename": "243.jpeg",
+      "role": "paper candidate: harbor details",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/243.png",
+      "sha256": "a35802449f64d6163010a7a55295ed7bda2697e1a2f980dcf7ae49818c43132b",
+      "crop_x": 29,
+      "crop_y": 58,
+      "crop_size": 360
+    },
+    {
+      "filename": "430.jpeg",
+      "role": "caution: darkened trees and sky",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/430.jpeg",
+      "sha256": "ef339cf9c23d6c5dd0b1df60a9dc57add3ba8753a666398da3dc25c2675f852a",
+      "crop_x": 64,
+      "crop_y": 203,
+      "crop_size": 360
+    },
+    {
+      "filename": "430.jpeg",
+      "role": "caution: darkened trees and sky",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/430.png",
+      "sha256": "0692ca22fa507f044cfac26110290a0af56d5b19a5f1a4c65ad408353384e02e",
+      "crop_x": 64,
+      "crop_y": 203,
+      "crop_size": 360
+    },
+    {
+      "filename": "430.jpeg",
+      "role": "caution: darkened trees and sky",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/430.png",
+      "sha256": "a2fec02404687f1749a28e3efb08da0c3f0c8d46a26f7b12ac734496a14ee6da",
+      "crop_x": 64,
+      "crop_y": 203,
+      "crop_size": 360
+    },
+    {
+      "filename": "430.jpeg",
+      "role": "caution: darkened trees and sky",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/430.png",
+      "sha256": "edb0a20958fabc9424885d8a595b2567291d85d042f2c4b22a204502202e153a",
+      "crop_x": 64,
+      "crop_y": 203,
+      "crop_size": 360
+    },
+    {
+      "filename": "430.jpeg",
+      "role": "caution: darkened trees and sky",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/430.png",
+      "sha256": "45eba901ff5093293d2a4c31e6688582514b58f682b0548dfea33a0a26cb59ba",
+      "crop_x": 64,
+      "crop_y": 203,
+      "crop_size": 360
+    },
+    {
+      "filename": "430.jpeg",
+      "role": "caution: darkened trees and sky",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/430.png",
+      "sha256": "4dc4cd06e1042ebc14ca5f9c69feff36b18b129dc1aff52bfca1548169598d13",
+      "crop_x": 64,
+      "crop_y": 203,
+      "crop_size": 360
+    },
+    {
+      "filename": "137.jpeg",
+      "role": "caution: color shift and high-frequency gain",
+      "method": "Hazy input",
+      "source": "datasets/OWH/real-test/137.jpeg",
+      "sha256": "301cf881d7f08072cdcc8e27f180ddab3e862b079d570c63fec6078026eb346b",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "137.jpeg",
+      "role": "caution: color shift and high-frequency gain",
+      "method": "015e frozen base",
+      "source": "results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test/137.png",
+      "sha256": "d5dfedf2f55f29bd79723e6afdc9979d7ca8565d428027298d83288a0846a752",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "137.jpeg",
+      "role": "caution: color shift and high-frequency gain",
+      "method": "017n conservative",
+      "source": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/visualization/OWH-real-test/137.png",
+      "sha256": "a70c394dbcface4e7cfcb8712dfde2cbc1ef4d011b51d8b36ce724543fc29531",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "137.jpeg",
+      "role": "caution: color shift and high-frequency gain",
+      "method": "017o strong real",
+      "source": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/visualization/OWH-real-test/137.png",
+      "sha256": "913168488ee05dd27f1569714fc8cc1524074d429300358781ec704775c84e6a",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "137.jpeg",
+      "role": "caution: color shift and high-frequency gain",
+      "method": "018a control @6k",
+      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/137.png",
+      "sha256": "8c178ca61391896702bd9bb776973a617c0659d7345ee3305b41a06df068e305",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    },
+    {
+      "filename": "137.jpeg",
+      "role": "caution: color shift and high-frequency gain",
+      "method": "018e pseudo @2k",
+      "source": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/visualization/OWH-real-test/137.png",
+      "sha256": "5199b560d4d658f59eb474f4d0014251f377fae8371c555bd58c564ae1898ac6",
+      "crop_x": 248,
+      "crop_y": 0,
+      "crop_size": 360
+    }
+  ]
+}
