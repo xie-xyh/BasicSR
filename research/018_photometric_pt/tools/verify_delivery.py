@@ -31,6 +31,26 @@ def main():
         if not condition:
             raise AssertionError(message)
 
+    smoke = load_json(DOC_ROOT / 'verification.json')
+    for key in ('config_audit', 'augmentation_unit', 'gt_passthrough'):
+        require(smoke[key] == 'pass', f'018a/b smoke failed: {key}')
+    for model, record in smoke['two_gpu_smoke'].items():
+        require(record['exit_code'] == 0 and record['ema_strict_reload'] is True, model)
+        require(record['mixed_validation'] is True and record['smoke_artifacts_cleaned'] is True, model)
+    plain = load_json(DOC_ROOT / 'plain_eval_verification.json')
+    for key in ('plain_backbone_strict_load', 'base_vis_diagnostics', 'real_and_synthetic_eval', 'visual_audits'):
+        require(plain[key] == 'pass', f'Plain-backbone regression failed: {key}')
+    require((DOC_ROOT / plain['smoke_log']).is_file(), 'Missing plain-backbone smoke log')
+    pseudo = load_json(DOC_ROOT / 'pseudo_verification.json')
+    for key in ('dataset_gt_alignment', 'supervised_lora_smoke', 'ema_checkpoint'):
+        require(pseudo[key] == 'pass', f'Pseudo-pair smoke failed: {key}')
+    audit = load_json(DOC_ROOT / 'pseudo_bila_audit_summary.json')
+    require(audit['n_input'] == 1858 and audit['n_accepted'] == 1609 and audit['n_rejected'] == 249, 'Pseudo audit mismatch')
+    for key, count in (('pseudo_bila_accepted.txt', 1609), ('pseudo_bila_rejected.txt', 249)):
+        actual = sum(1 for line in (DOC_ROOT / key).read_text().splitlines() if line.strip())
+        require(actual == count, f'{key}: expected {count}, got {actual}')
+    checks.append('018a/b dual-GPU smoke, plain real+synthetic regression and 1609/249 pseudo-pair audit')
+
     manifest = load_json(DOC_ROOT / 'weights_manifest.json')
     require(len(manifest['models']) == 6, 'Expected six model entries')
     for model in manifest['models']:

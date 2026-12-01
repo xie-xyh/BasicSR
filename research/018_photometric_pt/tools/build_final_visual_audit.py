@@ -16,7 +16,7 @@ METHODS = [
     ('015e frozen base', 'results/015e_MaritimeSFNetV2_100k_base_realtest'),
     ('017n conservative', 'results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest'),
     ('017o strong real', 'results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest'),
-    ('018a control @6k', 'results/018a_015e_control_6k_realtest'),
+    ('018a control @8k', 'results/018a_015e_control_8k_realtest'),
     ('018e pseudo @2k', 'results/018e_015e_PseudoBase_LoRAConservative_2k_realtest'),
 ]
 SCENES = [

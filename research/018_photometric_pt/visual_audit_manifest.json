@@ -4,9 +4,9 @@
   "selection_csv": "research/017_maritime_lora/paper_top20/017o_top20.csv",
   "selection_csv_sha256": "9d4a75e33d3eb4930efae6fa1f420a83731f1951259b4881776df3eb86e73e63",
   "full_scene_sheet": "results/018_photometric_pt/final_real_8scenes.png",
-  "full_scene_sheet_sha256": "7b891d725730a903fa03b2c44ddb876e7cf27853ea2493fa0953c1f374615d43",
+  "full_scene_sheet_sha256": "42d60fbc5b4221f2fa87dd3bfa4e5733bd08f4be0a8a73f5a07b0c8d1c5f81d5",
   "native_crop_sheet": "results/018_photometric_pt/final_real_8scenes_native1to1.png",
-  "native_crop_sheet_sha256": "941001bf4cbe71a3e0d6b49c8951e09846b95a23896345db2548edaaebb8e018",
+  "native_crop_sheet_sha256": "cc382bc700df80e6123e0440f7570d40cebecf60f18881e0fed5373929097b5a",
   "crop_policy": "017o Top20 fixed coordinates; identical for every method",
   "source_images": [
     {
@@ -52,9 +52,9 @@
     {
       "filename": "126.jpeg",
       "role": "paper candidate: open sea",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/126.png",
-      "sha256": "06bec5a202a71c83dbeda091656ea8b9163d787f1bcff90a3dbdfc2b8172a24a",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/126.png",
+      "sha256": "4ebc1f866873047d9414049c1176c6e58668d60e8110030559e4256ab630e3f3",
       "crop_x": 234,
       "crop_y": 36,
       "crop_size": 360
@@ -112,9 +112,9 @@
     {
       "filename": "385.jpeg",
       "role": "paper candidate: distant bridge",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/385.png",
-      "sha256": "e9e2eed79b911eb8fe5effc9cb5972314163c049ab5feb076e4c7b5a52a055fc",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/385.png",
+      "sha256": "ee83e9b80aa807e3755914fde78818d186d45ccbf85119a601eea0f6d3ee5384",
       "crop_x": 248,
       "crop_y": 0,
       "crop_size": 360
@@ -172,9 +172,9 @@
     {
       "filename": "100.jpeg",
       "role": "paper candidate: container ship",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/100.png",
-      "sha256": "d7a2e8ba6eb9246b3092ccb103459236088a81bfe7f26d199310a31871190a62",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/100.png",
+      "sha256": "9b1753f324b76da8af2c9cfa567c4a005fd574e3daa3a1e5dde2055b8664d64c",
       "crop_x": 234,
       "crop_y": 335,
       "crop_size": 360
@@ -232,9 +232,9 @@
     {
       "filename": "454.jpeg",
       "role": "paper candidate: skyline",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/454.png",
-      "sha256": "e86dafe06873cda028e73c90808d11051f6441142e6dc8b0c59fd9ae2387d50a",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/454.png",
+      "sha256": "d23f6a7eed6d4ca67516d73be772fa6d63a079d641dc3b480c099c8ed77fbc26",
       "crop_x": 32,
       "crop_y": 0,
       "crop_size": 345
@@ -292,9 +292,9 @@
     {
       "filename": "396.jpeg",
       "role": "paper candidate: cargo ship",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/396.png",
-      "sha256": "a07bb38351c4c5ecb7c3bd3c19085700784468b9a3f785e4120f04e13ba7790a",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/396.png",
+      "sha256": "9e5f0b4f6e09c555ee7b2a08bf0f7af67e85e849cc2fe54502e033f029c92367",
       "crop_x": 321,
       "crop_y": 288,
       "crop_size": 360
@@ -352,9 +352,9 @@
     {
       "filename": "243.jpeg",
       "role": "paper candidate: harbor details",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/243.png",
-      "sha256": "70ce16cbb7e08c1c37b4692a06409d34b26e5ce40b68f46ff68a66a7ed991bd2",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/243.png",
+      "sha256": "6fc1ee8f70c203ff548a510370d023692ca0ac9a0c375fd6c69f43734661ce02",
       "crop_x": 29,
       "crop_y": 58,
       "crop_size": 360
@@ -412,9 +412,9 @@
     {
       "filename": "430.jpeg",
       "role": "caution: darkened trees and sky",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/430.png",
-      "sha256": "45eba901ff5093293d2a4c31e6688582514b58f682b0548dfea33a0a26cb59ba",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/430.png",
+      "sha256": "0411ad47045c5dfebfcbadb57821b887273681b3b86b3fd790176349decedd7c",
       "crop_x": 64,
       "crop_y": 203,
       "crop_size": 360
@@ -472,9 +472,9 @@
     {
       "filename": "137.jpeg",
       "role": "caution: color shift and high-frequency gain",
-      "method": "018a control @6k",
-      "source": "results/018a_015e_control_6k_realtest/visualization/OWH-real-test/137.png",
-      "sha256": "8c178ca61391896702bd9bb776973a617c0659d7345ee3305b41a06df068e305",
+      "method": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/visualization/OWH-real-test/137.png",
+      "sha256": "b941ed23384c2e947261b49171116def92820f2ffc8c2282e92505caca726e4a",
       "crop_x": 248,
       "crop_y": 0,
       "crop_size": 360
