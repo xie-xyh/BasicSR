@@ -35,7 +35,7 @@ def main():
     base_dense = rows[0][1]['syn_dense_psnr']
     lines = [
         '# 真实海雾 500 图统一评估对照', '',
-        '除特别说明外，所有指标均来自同一 `eval_017_realtest.py` 协议。FADE/NIQE/BRISQUE 越低越好，MUSIQ/MANIQA/CLIP-IQA 越高越好。Dense 为 94 对 internal-v2，括号统一表示相对 015e 的 ΔPSNR；普通主干预设的自对照零值不直接采用。', '',
+        '除特别说明外，所有指标均来自同一 `eval_017_realtest.py` 协议。FADE/NIQE/BRISQUE 越低越好，MUSIQ/MANIQA/CLIP-IQA 越高越好。Dense 为 94 对 internal-v2，括号统一表示相对 015e 的 ΔPSNR；普通主干评估器给出的自对照零值不直接采用。', '',
         '| 模型 | FADE↓ | NIQE↓ | BRISQUE↓ | MUSIQ↑ | MANIQA↑ | CLIP-IQA↑ | sHF | Dark% | Dense PSNR (Δ) |',
         '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ]

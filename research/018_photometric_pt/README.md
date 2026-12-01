@@ -195,7 +195,25 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 - `visual_audit_manifest.json` 记录 48 张源图路径、SHA256 和裁切坐标；`tools/build_final_visual_audit.py` 直接复用已保存原尺寸 PNG，不重新推理或改变评估结果。
 - 六主图未见彩色沙砾或橙色对抗斑，017o 的船体、桥梁与港机边缘更突出，但存在亮度下压。`430` 的树冠明显压暗，`137` 蓝紫色温增强且 `sHF=1.545×`，这两个样本不作为自然度主证据。017n 变化较温和，是更保守的双域候选；017o 是强真实适配档，不是所有场景无条件最优。
 
-完整 OWH 官方 2,711 对合成终评正在 GPU 1 按 `015e → 017o → 017n` 串行执行；GPU 0 另跑 018a@8k 控制。LoRA 配置位于 `options/test/MaritimeLoRA/`，控制配置为 `options/test/MaritimeSFNet/test_MaritimeSFNet_018a_control_owh_official.yml`；输出与日志在 `results/*_official/`，最终四模型对照以实际完成结果为准。
+### 10.2 官方 OWH 2,711 对合成终评（已完成）
+
+四模型均通过 BasicSR `test.py` 完成 Dense 905、Mist 892、Moderate 914 对测试，RGB 原尺寸、`crop_border=0`，不使用旋转或翻转集成。下表为 PSNR，完整 SSIM、逐模型日志与配置/权重 SHA256 见 `official_synthetic_comparison.md/.json`。
+
+| 模型 | Dense | Mist | Moderate | 加权 PSNR（相对 015e） |
+|---|---:|---:|---:|---:|
+| 015e | 26.3822 | 33.0898 | 29.6744 | 29.6991 |
+| 018a @8k | 26.3933 | 33.1015 | 29.6913 | 29.7124（+0.0133） |
+| 017n | 26.2987 | 32.4845 | 29.4868 | 29.4089（-0.2903） |
+| 017o | 24.0065 | 25.6881 | 25.0598 | 24.9149（-4.7842） |
+
+最终交付结论：
+
+1. **共享主干保留 015e**：018a 的官方加权增益仅 `0.0133 dB`，真实 FADE 反而回退 `0.0271`，不构成更换基座的依据。
+2. **默认均衡 LoRA 为 017n**：真实 FADE 改善 `0.1152`，加权合成代价 `0.2903 dB`、Mist 代价 `0.6053 dB`；它是低遗忘而非零遗忘方案，适合需要兼顾合成与真实场景的实验。
+3. **强真实适配专用 LoRA 为 017o**：真实 FADE 改善 `0.7352`，真实场景去雾更直观，但加权合成损失 `4.7842 dB`、Mist 损失 `7.4017 dB`，且有部分样本压暗/局部色温变化。不能作为无条件通用最优模型。
+4. **018b Gamma、018a 原域续训、018d/e 教师伪配对均未晋级**。这些是当前配置下的负结果，不否定所有光度增强或教师监督。后续若继续研究，应换用独立真实配对数据或人工盲评，不能继续在同一 real-test 上反复选模。
+
+官方日志位于 `results/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2_official/`、`results/018a_015e_control_8k_official/`、`results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_official/` 与 `results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_official/`；汇总控制台记录为 `official_test_console.log` 和 `official_018a_console.log`。
 
 ---
 
@@ -223,11 +241,17 @@ CUDA_VISIBLE_DEVICES=0 taskset -c 0-7,12-31 \
 ### 11.2 官方合成全量与汇总
 
 ```bash
-# 依次测试；017n/o 的新测试 YAML 在 options/test/MaritimeLoRA/
-CUDA_VISIBLE_DEVICES=1 taskset -c 0-7,12-31 \
-  /home/xieyuhang/miniconda3/envs/basicsr/bin/python basicsr/test.py \
-  -opt options/test/MaritimeLoRA/test_MaritimeLoRA_017o_owh_official.yml \
-  --force_yml val:pbar=false
+# 四模型依次测试；也可在两张卡上拆成互不重复的两组。
+set -e
+for config in \
+  options/test/MaritimeSFNet/test_MaritimeSFNet_015e_owh_official.yml \
+  options/test/MaritimeSFNet/test_MaritimeSFNet_018a_control_owh_official.yml \
+  options/test/MaritimeLoRA/test_MaritimeLoRA_017o_owh_official.yml \
+  options/test/MaritimeLoRA/test_MaritimeLoRA_017n_owh_official.yml; do
+  CUDA_VISIBLE_DEVICES=1 taskset -c 0-7,12-31 \
+    /home/xieyuhang/miniconda3/envs/basicsr/bin/python basicsr/test.py \
+    -opt "$config" --force_yml val:pbar=false
+done
 
 /home/xieyuhang/miniconda3/envs/basicsr/bin/python \
   research/018_photometric_pt/tools/summarize_official_tests.py
@@ -237,6 +261,8 @@ CUDA_VISIBLE_DEVICES=1 taskset -c 0-7,12-31 \
   research/018_photometric_pt/tools/paired_realtest_stats.py
 /home/xieyuhang/miniconda3/envs/basicsr/bin/python \
   research/018_photometric_pt/tools/build_final_visual_audit.py
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python \
+  research/018_photometric_pt/tools/plot_final_pareto.py
 ```
 
 ### 11.3 权重与校验
@@ -250,4 +276,6 @@ CUDA_VISIBLE_DEVICES=1 taskset -c 0-7,12-31 \
   research/018_photometric_pt/tools/verify_delivery.py
 ```
 
-检查覆盖 6 个权重的哈希/张量数/有限值、017n/o 训练与测试网络一致性、7 组真实评估的完整性、配对统计、48 张视觉源图与两张审计图的哈希、官方 2,711 对结果及 018a/e SwanLab 上传完成记录；输出为 `delivery_verification.json`。
+检查覆盖 018a/b 双卡冒烟、普通主干真实＋合成回归、1609/249 伪配对审计、6 个权重的哈希/张量数/有限值、017n/o 训练与测试网络一致性、7 组真实评估、配对统计、48 张视觉源图与两张审计图、四模型官方 2,711 对结果及 018a/e SwanLab 上传完成记录；输出为 `delivery_verification.json`。
+
+**本次已实际执行通过**，`delivery_verification.json` 的 `status` 为 `passed`，八类检查均有记录。`summarize_official_tests.py` 在重复测试时选择最新时间戳的日志，并要求三个子集的样本数和指标完整，避免把中断日志当成完整结果。

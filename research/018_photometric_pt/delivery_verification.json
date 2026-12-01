@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-12-01T02:17:55.236019+00:00",
+  "git_revision": "bfe722e14adf9c86eb6f8c730ab16afeeef67ba0",
+  "checks": [
+    "018a/b dual-GPU smoke, plain real+synthetic regression and 1609/249 pseudo-pair audit",
+    "6 checkpoints: SHA256, size, tensor count, finite values and SwanLab links",
+    "017n/o official test networks exactly match their training networks",
+    "7 real-test summaries: all 500 images and 94 synthetic pairs complete",
+    "Paired fixed-seed bootstrap statistics are complete",
+    "48 original-resolution visual sources and two audit sheets verified by SHA256",
+    "Official Dense/Mist/Moderate 2,711-pair results and source hashes complete",
+    "018a and 018e local SwanLab bridges confirm completed uploads"
+  ]
+}

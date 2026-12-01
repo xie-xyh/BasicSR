@@ -1,0 +1,118 @@
+[
+  {
+    "name": "015e_MaritimeSFNetV2_OWHscreened_100k_B16G2_official",
+    "config": "options/test/MaritimeSFNet/test_MaritimeSFNet_015e_owh_official.yml",
+    "config_sha256": "7d85471c8639c29ed59bda2b578eac84eae2ed609f4df584b8693ab24bdc2d20",
+    "checkpoint": "experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth",
+    "checkpoint_sha256": "75358975bdb67c3420496c510c715cec993892863b89c44a4ad147a68e327241",
+    "param_key": "params_ema",
+    "log": "results/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2_official/test_015e_MaritimeSFNetV2_OWHscreened_100k_B16G2_official_20261201_093910.log",
+    "log_sha256": "28f3968c0eb70c5801b74c1d61dfca3c04475e2dd97aab30e86c1eb9f9096b42",
+    "counts": {
+      "OWH-Dense-test": 905,
+      "OWH-Mist-test": 892,
+      "OWH-Moderate-test": 914
+    },
+    "metrics": {
+      "OWH-Dense-test": {
+        "psnr": 26.3822,
+        "ssim": 0.9109
+      },
+      "OWH-Mist-test": {
+        "psnr": 33.0898,
+        "ssim": 0.9781
+      },
+      "OWH-Moderate-test": {
+        "psnr": 29.6744,
+        "ssim": 0.9493
+      }
+    }
+  },
+  {
+    "name": "018a_015e_control_8k_official",
+    "config": "options/test/MaritimeSFNet/test_MaritimeSFNet_018a_control_owh_official.yml",
+    "config_sha256": "06fa24e4ed2d16ae49f992207da3e0f84952ff99ff8ec7e7b77eee88bf1b1e19",
+    "checkpoint": "experiments/probes/probe_018a_015e_control_8k_B16G1/models/net_g_latest.pth",
+    "checkpoint_sha256": "a04cbd1ff5a1fa67fdfcaedb8fdf413b890bc48183bb970b5e9699eee3d0ef32",
+    "param_key": "params_ema",
+    "log": "results/018a_015e_control_8k_official/test_018a_015e_control_8k_official_20261201_095946.log",
+    "log_sha256": "992dfa500005be8ed057b50293d314d3ebc2dd041e0d43c9b2298f73098c655c",
+    "counts": {
+      "OWH-Dense-test": 905,
+      "OWH-Mist-test": 892,
+      "OWH-Moderate-test": 914
+    },
+    "metrics": {
+      "OWH-Dense-test": {
+        "psnr": 26.3933,
+        "ssim": 0.911
+      },
+      "OWH-Mist-test": {
+        "psnr": 33.1015,
+        "ssim": 0.9781
+      },
+      "OWH-Moderate-test": {
+        "psnr": 29.6913,
+        "ssim": 0.9494
+      }
+    }
+  },
+  {
+    "name": "017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_official",
+    "config": "options/test/MaritimeLoRA/test_MaritimeLoRA_017o_owh_official.yml",
+    "config_sha256": "98c2562956c1c0b834e8aabf80fecbe339eff58e0fcbcdb253bf6bd510098e3c",
+    "checkpoint": "experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth",
+    "checkpoint_sha256": "5302608a4ef5b51bc3038539df2b516e119f296fcacb279196a787c9d72d6355",
+    "param_key": "params_ema",
+    "log": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_official/test_017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_official_20261201_095242.log",
+    "log_sha256": "8f1bb8aff32950dc0b01421f8ea8ff1831bf12044df4356e4f944aea8f3719f4",
+    "counts": {
+      "OWH-Dense-test": 905,
+      "OWH-Mist-test": 892,
+      "OWH-Moderate-test": 914
+    },
+    "metrics": {
+      "OWH-Dense-test": {
+        "psnr": 24.0065,
+        "ssim": 0.8947
+      },
+      "OWH-Mist-test": {
+        "psnr": 25.6881,
+        "ssim": 0.9587
+      },
+      "OWH-Moderate-test": {
+        "psnr": 25.0598,
+        "ssim": 0.9299
+      }
+    }
+  },
+  {
+    "name": "017n_MaritimeLoRA_PairedCoOp3_Veil_015e_official",
+    "config": "options/test/MaritimeLoRA/test_MaritimeLoRA_017n_owh_official.yml",
+    "config_sha256": "364e85d930649306d3e52179c23114e56f3746f11d165b92e71238b2eab4376b",
+    "checkpoint": "experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth",
+    "checkpoint_sha256": "5fd73aee14070324c2447a34bd08a02dc2965057796667d9700a3d438f3a2ab1",
+    "param_key": "params_ema",
+    "log": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_official/test_017n_MaritimeLoRA_PairedCoOp3_Veil_015e_official_20261201_100342.log",
+    "log_sha256": "00ff0947cc75a209933273518bc02363006dda902eb4e29fef3ccf00337f4ddf",
+    "counts": {
+      "OWH-Dense-test": 905,
+      "OWH-Mist-test": 892,
+      "OWH-Moderate-test": 914
+    },
+    "metrics": {
+      "OWH-Dense-test": {
+        "psnr": 26.2987,
+        "ssim": 0.9101
+      },
+      "OWH-Mist-test": {
+        "psnr": 32.4845,
+        "ssim": 0.9762
+      },
+      "OWH-Moderate-test": {
+        "psnr": 29.4868,
+        "ssim": 0.9484
+      }
+    }
+  }
+]
