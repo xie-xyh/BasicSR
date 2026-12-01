@@ -1,0 +1,86 @@
+{
+  "format_version": 1,
+  "state_key": "params_ema",
+  "shared_backbone": "experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth",
+  "recommended_balanced_lora": "experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth",
+  "recommended_strong_real_lora": "experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth",
+  "usage": "LoRA-only checkpoints contain 42 tensors and must be loaded into MaritimeLoRANet with the frozen 015e backbone; strict_load_g=false is expected.",
+  "models": [
+    {
+      "id": "015e",
+      "role": "recommended_shared_backbone",
+      "path": "experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth",
+      "sha256": "75358975bdb67c3420496c510c715cec993892863b89c44a4ad147a68e327241",
+      "bytes": 63737766,
+      "tensors": 432,
+      "stored_parameter_values": 7931133,
+      "train_config": "options/train/MaritimeSFNet/train_MaritimeSFNet_015e_owh_100k_ddp.yml",
+      "test_config": "options/test/MaritimeSFNet/test_MaritimeSFNet_015e_owh_official.yml",
+      "real_evaluation": "results/015e_MaritimeSFNetV2_100k_base_realtest/eval_summary.json",
+      "swanlab": "https://swanlab.cn/@xieyh/dehaze/runs/jlagf5yp"
+    },
+    {
+      "id": "017n",
+      "role": "recommended_balanced_lora",
+      "path": "experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth",
+      "sha256": "5fd73aee14070324c2447a34bd08a02dc2965057796667d9700a3d438f3a2ab1",
+      "bytes": 775058,
+      "tensors": 42,
+      "stored_parameter_values": 93409,
+      "train_config": "options/train/MaritimeLoRA/train_MaritimeLoRA_017n_paired_coop3_veil.yml",
+      "test_config": "options/test/MaritimeLoRA/test_MaritimeLoRA_017n_owh_official.yml",
+      "real_evaluation": "results/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1_realtest/eval_summary.json",
+      "swanlab": "https://swanlab.cn/@xieyh/dehaze/runs/rs4jvhol"
+    },
+    {
+      "id": "017o",
+      "role": "recommended_strong_real_lora_with_exposure_caution",
+      "path": "experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth",
+      "sha256": "5302608a4ef5b51bc3038539df2b516e119f296fcacb279196a787c9d72d6355",
+      "bytes": 775058,
+      "tensors": 42,
+      "stored_parameter_values": 93409,
+      "train_config": "options/train/MaritimeLoRA/train_MaritimeLoRA_017o_paired_coop3_veil_cos.yml",
+      "test_config": "options/test/MaritimeLoRA/test_MaritimeLoRA_017o_owh_official.yml",
+      "real_evaluation": "results/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1_realtest/eval_summary.json",
+      "swanlab": "https://swanlab.cn/@xieyh/dehaze/runs/41of8pmf"
+    },
+    {
+      "id": "017q",
+      "role": "zero_shot_reference_lora",
+      "path": "experiments/017q_MaritimeLoRA_ZSQA_VeilCosCal_015e_2400_B4G1/models/net_g_latest.pth",
+      "sha256": "51d19ba6b50488257d95edeece4c8da6b067692d50cc58bfa40ae87f12da2e1e",
+      "bytes": 775058,
+      "tensors": 42,
+      "stored_parameter_values": 93409,
+      "train_config": "options/train/MaritimeLoRA/train_MaritimeLoRA_017q_zs_qa_veil_cos_cal.yml",
+      "real_evaluation": "results/017q_MaritimeLoRA_ZSQA_VeilCosCal_015e_2400_B4G1_realtest/eval_summary.json",
+      "swanlab": "https://swanlab.cn/@xieyh/dehaze/runs/9koua31j"
+    },
+    {
+      "id": "018a_8k",
+      "role": "original_domain_continuation_control_not_promoted",
+      "path": "experiments/probes/probe_018a_015e_control_8k_B16G1/models/net_g_latest.pth",
+      "sha256": "a04cbd1ff5a1fa67fdfcaedb8fdf413b890bc48183bb970b5e9699eee3d0ef32",
+      "bytes": 63737766,
+      "tensors": 432,
+      "stored_parameter_values": 7931133,
+      "train_config": "research/018_photometric_pt/probe_018a_control.yml",
+      "test_config": "options/test/MaritimeSFNet/test_MaritimeSFNet_018a_control_owh_official.yml",
+      "real_evaluation": "results/018a_015e_control_8k_realtest/eval_summary.json",
+      "swanlab": "https://swanlab.cn/@xieyh/dehaze-probes/runs/ql9ximu8"
+    },
+    {
+      "id": "018e_2k",
+      "role": "pseudo_pair_lora_control_not_promoted",
+      "path": "experiments/probes/probe_018e_015e_PseudoBase_LoRAConservative_2k_B4G1/models/net_g_latest.pth",
+      "sha256": "5967164238510b0cba25f469ccce5a42366b6aa253da1b15b58cbd67f5342927",
+      "bytes": 775058,
+      "tensors": 42,
+      "stored_parameter_values": 93409,
+      "train_config": "research/018_photometric_pt/probe_018e_conservative_lora.yml",
+      "real_evaluation": "results/018e_015e_PseudoBase_LoRAConservative_2k_realtest/eval_summary.json",
+      "swanlab": "https://swanlab.cn/@xieyh/dehaze-probes/runs/mr8s6cbh"
+    }
+  ]
+}

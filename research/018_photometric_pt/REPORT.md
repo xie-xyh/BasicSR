@@ -1,6 +1,6 @@
 # 018 光度域续训与真实海雾跨域适配研究报告（收尾评估中）
 
-> 状态：500 图真实终评与原像素复核已完成；018a@8k 终评及官方 2,711 对合成测试正在收尾。本报告只记录已经验证的事实，不将早期趋势写成最终结论。
+> 状态：018a@6k/8k、018e 与既有候选的 500 图真实终评及原像素复核已完成；官方 2,711 对合成测试正在收尾。本报告只记录已经验证的事实，不将早期趋势写成最终结论。
 
 ## 1. 研究问题
 
@@ -95,8 +95,7 @@
 
 ## 5. 当前剩余工作
 
-- 完成 018a@8k 的 500 图真实终评，与已完成 A@6k 区分记录；
-- 完成 015e、017o、017n 的官方 OWH 2,711 对合成测试并生成统一表；
+- 完成 015e、018a、017o、017n 的官方 OWH 2,711 对合成测试并生成统一表；
 - 固化权重 SHA256、完整 SwanLab 链接、复现命令和最终视觉/部署建议。
 
 ## 6. 500 图真实终评与模型选择
@@ -107,13 +106,14 @@
 | 017n | 2.4014 | 5.2315 | 40.8147 | 54.5670 | 0.4343 | 1.027 | 26.8491（-0.1046） |
 | 017o | **1.7814** | **5.0291** | **40.1107** | **54.9373** | **0.4788** | 1.214 | 24.2005（-2.7532） |
 | 017q | 2.3253 | 5.2329 | 41.4714 | 54.4495 | 0.4387 | 0.995 | 26.5786（-0.3751） |
+| 018a @8k | 2.5437 | 5.2821 | 41.1598 | 54.3796 | 0.4328 | 0.992 | 27.0199（+0.0662） |
 | 018a @6k | 2.5213 | 5.2769 | 41.1340 | 54.3746 | 0.4328 | 0.994 | 27.0184（+0.0647） |
 | 018e @2k | 2.6011 | 5.2671 | 41.1140 | 54.4814 | 0.4329 | 0.994 | 26.9068（-0.0469） |
 
 ### 6.1 对 018 路线的定论
 
 - **Gamma 续训负结果**：018b 连续两点同时恶化真实 FADE 与合成 PSNR，4k 止损，不叠加噪声或 JPEG，018c 不启动。说明“已有多种雾浓度 + 单向 Gamma”不能自动解决真实域差距。
-- **额外原域训练没有实质跨域收益**：018a@6k 的 Dense PSNR 仅提高约 0.065 dB，真实 FADE 反而平均回退 0.0047；配对 bootstrap 95% 区间 `[-0.0095, 0.0000]`。
+- **额外原域训练没有实质跨域收益**：018a@6k 的 Dense PSNR 仅提高约 0.065 dB，真实 FADE 反而平均回退 0.0047；018a@8k 的 500 图 FADE 为 `2.5437`，回退 `0.0271`，配对 bootstrap 95% 区间 `[-0.0315, -0.0230]`。8k 全图和 1:1 局部同样无新增颗粒，但无稳定远景收益。
 - **筛选教师伪配对稳定但不晋级**：018e 真实 FADE `2.6011`，比 015e 差 0.0845（3.36%）；Dense 仅下降约 0.047 dB、无颗粒并不代表去雾更有效。018d 的遗忘被 018e 遏制，但真实收益仍不成立。
 - 因而不以 018a/e 替换既有基座和 LoRA。当前保留 **015e 共享主干 + 017n 均衡 LoRA + 017o 强真实适配 LoRA** 的 Pareto 交付，最终合成全量表另列，不用 real-test 继续调参。
 
@@ -128,3 +128,14 @@
 ## 7. Git 与产物
 
 代码、配置、验证脚本和本报告均通过 Git 管理。运行日志、源码/清单/权重 SHA256、SwanLab 链接和最终结果在对应小节持续补充。图像、权重和看板产物按仓库同步约定保存，不把临时冒烟产物当作正式结果。
+
+| 角色 | 权重 | SwanLab |
+|---|---|---|
+| 共享主干 015e | `experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth` | [`jlagf5yp`](https://swanlab.cn/@xieyh/dehaze/runs/jlagf5yp) |
+| 均衡 LoRA 017n | `experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth` | [`rs4jvhol`](https://swanlab.cn/@xieyh/dehaze/runs/rs4jvhol) |
+| 强真实适配 LoRA 017o | `experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth` | [`41of8pmf`](https://swanlab.cn/@xieyh/dehaze/runs/41of8pmf) |
+| Zero-Shot 参考 017q | `experiments/017q_MaritimeLoRA_ZSQA_VeilCosCal_015e_2400_B4G1/models/net_g_latest.pth` | [`9koua31j`](https://swanlab.cn/@xieyh/dehaze/runs/9koua31j) |
+| 原域续训对照 018a | `experiments/probes/probe_018a_015e_control_8k_B16G1/models/net_g_latest.pth` | [`ql9ximu8`](https://swanlab.cn/@xieyh/dehaze-probes/runs/ql9ximu8) |
+| 教师伪配对对照 018e | `experiments/probes/probe_018e_015e_PseudoBase_LoRAConservative_2k_B4G1/models/net_g_latest.pth` | [`mr8s6cbh`](https://swanlab.cn/@xieyh/dehaze-probes/runs/mr8s6cbh) |
+
+完整哈希、参数量和配置索引见 `weights_manifest.json`；LoRA 均为 `params_ema`、42 个张量、93,409 个存储参数，必须与 015e 配合使用。最终复现与校验命令见 `README.md` §11。

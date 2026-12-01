@@ -179,13 +179,14 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 | 017n | 2.4014 | 5.2315 | 40.8147 | 54.5670 | 0.3703 | 0.4343 | 1.027 | 26.8491 (-0.1046) |
 | 017o | **1.7814** | **5.0291** | **40.1107** | **54.9373** | 0.3649 | **0.4788** | 1.214 | 24.2005 (-2.7532) |
 | 017q | 2.3253 | 5.2329 | 41.4714 | 54.4495 | 0.3721 | 0.4387 | 0.995 | 26.5786 (-0.3751) |
+| 018a @8k | 2.5437 | 5.2821 | 41.1598 | 54.3796 | 0.3705 | 0.4328 | 0.992 | 27.0199 (+0.0662) |
 | 018a @6k | 2.5213 | 5.2769 | 41.1340 | 54.3746 | 0.3705 | 0.4328 | 0.994 | 27.0184 (+0.0647) |
 | 018e @2k | 2.6011 | 5.2671 | 41.1140 | 54.4814 | 0.3701 | 0.4329 | 0.994 | 26.9068 (-0.0469) |
 
 - 018e 的真实 FADE 相对 015e **恶化 0.0845（3.36%）**，其他真实指标基本持平；合成只少掉约 0.047 dB、像素干净并不等于真实去雾提升。筛选教师伪配对路线的最终结论为**稳定但不晋级**，不能替代 017n/o。
-- 018a@6k 的 FADE 平均变化只有 `-0.0047`（负数表示回退），逐图 bootstrap 95% 区间 `[-0.0095, 0.0000]`；没有可辨识的真实域收益，不能仅凭合成约 `+0.065 dB` 宣称跨域改善。
+- 018a@6k 的 FADE 平均变化只有 `-0.0047`（负数表示回退），逐图 bootstrap 95% 区间 `[-0.0095, 0.0000]`；018a@8k 完成终评后 FADE 为 `2.5437`，回退扩大至 `-0.0271`，95% 区间 `[-0.0315, -0.0230]`。两点都没有可辨识的真实域收益，不能仅凭合成约 `+0.065 dB` 宣称跨域改善；8k 的全图与 1:1 局部同样未见新增颗粒或稳定远景收益。
 - 统一表：`evaluation_comparison.md/.json`；5,000 次逐图配对 bootstrap：`paired_realtest_statistics.md/.json`。普通主干的自对照零值没有被误写成相对 015e 的提升。
-- 普通主干终评曾在合成阶段错误调用 LoRA 专用 `disable_lora()`，已修复并完成“2 真实图 + 2 合成对 + 1:1 图”的端到端回归；记录为 `plain_eval_verification.json` 与本地 `plain_eval_verification.log`，修复提交为 `9751a6a`。018a@8k 的 500 图终评已另行启动，最终表待补。
+- 普通主干终评曾在合成阶段错误调用 LoRA 专用 `disable_lora()`，已修复并完成“2 真实图 + 2 合成对 + 1:1 图”的端到端回归；记录为 `plain_eval_verification.json` 与本地 `plain_eval_verification.log`，修复提交为 `9751a6a`。018a@8k 的 500 图终评已完成，最终统一表和 `results/018_photometric_pt/real_synthetic_pareto.png` 已包含该检查点；绘图脚本为 `tools/plot_final_pareto.py`。
 
 ### 10.1 多模态审查
 
@@ -194,4 +195,59 @@ Gamma 首点真实 FADE 相对控制组恶化约 15.4%，三个合成子集同�
 - `visual_audit_manifest.json` 记录 48 张源图路径、SHA256 和裁切坐标；`tools/build_final_visual_audit.py` 直接复用已保存原尺寸 PNG，不重新推理或改变评估结果。
 - 六主图未见彩色沙砾或橙色对抗斑，017o 的船体、桥梁与港机边缘更突出，但存在亮度下压。`430` 的树冠明显压暗，`137` 蓝紫色温增强且 `sHF=1.545×`，这两个样本不作为自然度主证据。017n 变化较温和，是更保守的双域候选；017o 是强真实适配档，不是所有场景无条件最优。
 
-完整 OWH 官方 2,711 对合成终评正在按 `015e → 017o → 017n` 串行执行，配置位于 `options/test/MaritimeLoRA/`；输出与日志在 `results/*_official/`，最终双域结论以实际完成结果为准。
+完整 OWH 官方 2,711 对合成终评正在 GPU 1 按 `015e → 017o → 017n` 串行执行；GPU 0 另跑 018a@8k 控制。LoRA 配置位于 `options/test/MaritimeLoRA/`，控制配置为 `options/test/MaritimeSFNet/test_MaritimeSFNet_018a_control_owh_official.yml`；输出与日志在 `results/*_official/`，最终四模型对照以实际完成结果为准。
+
+---
+
+## 11. 复现入口与交付索引
+
+所有命令均在仓库根目录、`basicsr` 环境执行。`d533` 的任何训练/评估均须使用 `taskset -c 0-7,12-31`；以下命令示例使用 GPU 0，可在显存允许时改为 GPU 1。
+
+### 11.1 真实 500 图与原像素审计
+
+以 017o 为例（017n 替换配置、权重和实验名即可）：
+
+```bash
+CUDA_VISIBLE_DEVICES=0 taskset -c 0-7,12-31 \
+  /home/xieyuhang/miniconda3/envs/basicsr/bin/python \
+  research/017_maritime_lora/tools/eval_017_realtest.py \
+  --train-cfg options/train/MaritimeLoRA/train_MaritimeLoRA_017o_paired_coop3_veil_cos.yml \
+  --ckpt experiments/017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1/models/net_g_latest.pth \
+  --param-key params_ema \
+  --exp-name 017o_MaritimeLoRA_PairedCoOp3_VeilCos_015e_2400_B4G1 \
+  --base-vis-dir results/015e_MaritimeSFNetV2_100k_base_realtest/visualization/OWH-real-test
+```
+
+普通主干（例如 018a@8k）必须加 `--plain-backbone`，并提供已有 015e 的 `--base-vis-dir`，避免把普通网络误走成 LoRA 加载。real-test 只做最终同协议评估，禁止用于反复选模或调参。
+
+### 11.2 官方合成全量与汇总
+
+```bash
+# 依次测试；017n/o 的新测试 YAML 在 options/test/MaritimeLoRA/
+CUDA_VISIBLE_DEVICES=1 taskset -c 0-7,12-31 \
+  /home/xieyuhang/miniconda3/envs/basicsr/bin/python basicsr/test.py \
+  -opt options/test/MaritimeLoRA/test_MaritimeLoRA_017o_owh_official.yml \
+  --force_yml val:pbar=false
+
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python \
+  research/018_photometric_pt/tools/summarize_official_tests.py
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python \
+  research/018_photometric_pt/tools/compare_eval_summaries.py
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python \
+  research/018_photometric_pt/tools/paired_realtest_stats.py
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python \
+  research/018_photometric_pt/tools/build_final_visual_audit.py
+```
+
+### 11.3 权重与校验
+
+`weights_manifest.json` 记录共享主干、两档推荐 LoRA、Zero-Shot 参考和 018 对照的完整路径、权重 SHA256、参数量、配置、真实评估与 SwanLab。LoRA 文件为 775,058 字节、42 个张量、93,409 个存储参数，**不能脱离 015e 单独加载**；使用 `MaritimeLoRANet`、`param_key_g: params_ema`、`strict_load_g: false`。
+
+最终完整性检查（要求全部终评已完成）：
+
+```bash
+/home/xieyuhang/miniconda3/envs/basicsr/bin/python \
+  research/018_photometric_pt/tools/verify_delivery.py
+```
+
+检查覆盖 6 个权重的哈希/张量数/有限值、017n/o 训练与测试网络一致性、7 组真实评估的完整性、配对统计、48 张视觉源图与两张审计图的哈希、官方 2,711 对结果及 018a/e SwanLab 上传完成记录；输出为 `delivery_verification.json`。

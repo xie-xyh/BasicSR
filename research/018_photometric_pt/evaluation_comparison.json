@@ -128,6 +128,38 @@
     "syn_dense_delta_psnr": -0.3752
   },
   {
+    "label": "018a control @8k",
+    "source": "results/018a_015e_control_8k_realtest/eval_summary.json",
+    "exp_name": "018a_015e_control_8k",
+    "ckpt": "experiments/probes/probe_018a_015e_control_8k_B16G1/models/net_g_latest.pth",
+    "n_real": 500,
+    "FADE": 2.5437,
+    "NIQE": 5.2821,
+    "BRISQUE": 41.1598,
+    "NIQE_640w": 5.5501,
+    "BRISQUE_640w": 26.6637,
+    "MUSIQ": 54.3796,
+    "MANIQA": 0.3705,
+    "CLIP_IQA": 0.4328,
+    "smooth_hf": 1.4878,
+    "smooth_hf_ratio_vs_base": 0.992,
+    "P_hazy": 0.9052,
+    "P_clean": 0.0104,
+    "P_art": 0.0844,
+    "delta_l1_vs_base": 0.0035,
+    "dark_clip_pct": 0.36,
+    "sat_mean": 0.1118,
+    "rgb_shift": [
+      0.0017,
+      0.0012,
+      0.0008
+    ],
+    "syn_dense_v2_n": 94,
+    "syn_dense_psnr": 27.0199,
+    "syn_dense_ssim": 0.914,
+    "syn_dense_delta_psnr": 0.0
+  },
+  {
     "label": "018a control @6k",
     "source": "results/018a_015e_control_6k_realtest/eval_summary.json",
     "exp_name": "018a_015e_control_6k",

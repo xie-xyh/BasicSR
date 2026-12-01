@@ -189,6 +189,67 @@
       "all_fade_niqe_brisque_improved_fraction": 0.256
     },
     {
+      "label": "018a control @8k",
+      "source": "results/018a_015e_control_8k_realtest/eval_summary.json",
+      "metrics": {
+        "FADE": {
+          "mean_signed_improvement": -0.027095920309034228,
+          "ci95": [
+            -0.031506394784948266,
+            -0.02302658602331118
+          ],
+          "n_improved": 122,
+          "improved_fraction": 0.244
+        },
+        "NIQE": {
+          "mean_signed_improvement": -0.019678211570924684,
+          "ci95": [
+            -0.02578371973134345,
+            -0.013723638593614595
+          ],
+          "n_improved": 151,
+          "improved_fraction": 0.302
+        },
+        "BRISQUE": {
+          "mean_signed_improvement": -0.0896396484375,
+          "ci95": [
+            -0.11088662109375,
+            -0.06872749023437504
+          ],
+          "n_improved": 156,
+          "improved_fraction": 0.312
+        },
+        "MUSIQ": {
+          "mean_signed_improvement": -0.02568534851074219,
+          "ci95": [
+            -0.04461530370712281,
+            -0.007776472568511981
+          ],
+          "n_improved": 221,
+          "improved_fraction": 0.442
+        },
+        "MANIQA": {
+          "mean_signed_improvement": 0.00045204609632492064,
+          "ci95": [
+            0.0003359529070556164,
+            0.0005679988771677017
+          ],
+          "n_improved": 315,
+          "improved_fraction": 0.63
+        },
+        "CLIP-IQA": {
+          "mean_signed_improvement": -2.7278393507003785e-05,
+          "ci95": [
+            -0.0004506366163492203,
+            0.0004019712693989276
+          ],
+          "n_improved": 246,
+          "improved_fraction": 0.492
+        }
+      },
+      "all_fade_niqe_brisque_improved_fraction": 0.042
+    },
+    {
       "label": "018a control @6k",
       "source": "results/018a_015e_control_6k_realtest/eval_summary.json",
       "metrics": {
