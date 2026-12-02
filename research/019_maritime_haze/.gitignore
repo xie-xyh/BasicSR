@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.log
+run_*/
+!figures/*.png
+!visual_audits/*.jpg

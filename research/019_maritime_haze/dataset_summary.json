@@ -1,0 +1,114 @@
+{
+  "dataset_name": "MaritimeHaze",
+  "synthesis_method": "M4_maritime_phys_v2",
+  "depth_backend": "Depth-Anything-V2-Large (FP16 16-bit lossless cache)",
+  "excluded_sources_policy": [
+    "marine_obj_insseg",
+    "marishipinsseg",
+    "mcships_lite",
+    "multiaqua_sample",
+    "ots_sea_clean",
+    "ots_sea_real",
+    "owh_accv2020_clean",
+    "owh_accv2020_natural_test",
+    "small_shipinsseg"
+  ],
+  "accv2020_owi_included": false,
+  "total_paired": 16000,
+  "split_counts": {
+    "train": 12800,
+    "val": 1600,
+    "test": 1600
+  },
+  "val_fast320_count": 320,
+  "real_test_count": 2000,
+  "tier_counts": {
+    "tierB_mild_daylight": 5228,
+    "tierA_overcast_neutral": 9103,
+    "tierC_medship_32_38": 1669
+  },
+  "regime_counts": {
+    "moderate_seafog": 7689,
+    "dense_seafog": 3617,
+    "light_mist": 4210,
+    "near_clear_guard": 484
+  },
+  "per_split_source_counts": {
+    "train": {
+      "lars_v1": 1213,
+      "modd2_keyframes": 95,
+      "mvtd_keyframes": 1226,
+      "owh_mixed_clear": 5755,
+      "seaships7000": 1225,
+      "shore_livecams": 241,
+      "waterscenes_mini": 786,
+      "wsodd": 1475,
+      "wutdet_partA": 784
+    },
+    "val": {
+      "lars_v1": 152,
+      "modd2_keyframes": 11,
+      "mvtd_keyframes": 162,
+      "owh_mixed_clear": 638,
+      "seaships7000": 175,
+      "shore_livecams": 28,
+      "waterscenes_mini": 125,
+      "wsodd": 209,
+      "wutdet_partA": 100
+    },
+    "test": {
+      "lars_v1": 152,
+      "modd2_keyframes": 34,
+      "mvtd_keyframes": 169,
+      "owh_mixed_clear": 617,
+      "seaships7000": 174,
+      "shore_livecams": 29,
+      "waterscenes_mini": 125,
+      "wsodd": 200,
+      "wutdet_partA": 100
+    }
+  },
+  "real_test_source_counts": {
+    "foggy_shipinsseg_realfog": 205,
+    "lars_v1": 196,
+    "modd2_keyframes": 15,
+    "mvtd_keyframes": 45,
+    "owh_mixed_clear": 218,
+    "seaships7000": 1,
+    "shore_livecams": 19,
+    "waterscenes_mini": 299,
+    "wsodd": 476,
+    "wutdet_partA": 526
+  },
+  "qa_stats": {
+    "t_mean_p50": 0.475,
+    "A_b_minus_r_mean": 0.0337,
+    "pair_psnr_p50": 15.838,
+    "clip_sat_lo_p99": 0.0,
+    "clip_sat_hi_p99": 0.00017,
+    "min_side_min": 448
+  },
+  "per_regime_stats": {
+    "near_clear_guard": {
+      "count": 484,
+      "t_mean_p50": 0.8818,
+      "pair_psnr_p50": 29.102
+    },
+    "light_mist": {
+      "count": 4210,
+      "t_mean_p50": 0.661,
+      "pair_psnr_p50": 19.264
+    },
+    "moderate_seafog": {
+      "count": 7689,
+      "t_mean_p50": 0.4615,
+      "pair_psnr_p50": 15.274
+    },
+    "dense_seafog": {
+      "count": 3617,
+      "t_mean_p50": 0.2881,
+      "pair_psnr_p50": 12.904
+    }
+  },
+  "build_elapsed_sec": 1395.3
+}
