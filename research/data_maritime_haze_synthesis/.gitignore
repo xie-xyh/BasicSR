@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+*.npz
+domain_stats_raw.csv
+!figures/*.png
+!visual_audits/*.jpg

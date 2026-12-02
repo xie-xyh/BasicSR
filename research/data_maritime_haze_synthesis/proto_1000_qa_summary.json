@@ -1,0 +1,169 @@
+{
+  "dataset_dir": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSynthProto_v1",
+  "method": "M4_maritime_phys_v2",
+  "n_pairs": 1000,
+  "n_corrupt": 0,
+  "fade_p10": 1.4911,
+  "fade_p25": 2.0682,
+  "fade_p50": 2.9943,
+  "fade_p75": 4.1969,
+  "fade_p90": 5.2956,
+  "A_b_minus_r_mean": 0.0139,
+  "ch_dispersion_mean": 0.0449,
+  "dc_mean_p50": 0.5716,
+  "luma_std_p50": 0.1351,
+  "dc_mid_minus_bot_mean": 0.1908,
+  "dc_spatial_std_p50": 0.1414,
+  "fft_high_ratio_p50": 0.0437,
+  "smooth_hf_p50": 1.3804,
+  "p_hazy_zs_p50": 0.5064,
+  "p_real_vs_synth_p50": 0.4871,
+  "pair_psnr_p50": 15.5915,
+  "t_mean_p50": 0.4763,
+  "clip_sat_hi_p99": 0.00127,
+  "clip_sat_lo_p99": 0.0005,
+  "optical_w1_to_Real_Holdout": 0.4902,
+  "optical_w1_to_OWH_RealTest": 0.596,
+  "optical_w1_per_metric_Holdout": {
+    "fade_384": 0.58274,
+    "A_b_minus_r": 0.00742,
+    "ch_dispersion": 0.01291,
+    "dc_mean": 0.04104,
+    "luma_std": 0.0153,
+    "dc_mid_minus_bot": 0.03885,
+    "dc_spatial_std": 0.01764,
+    "fft_high_ratio": 0.01605,
+    "smooth_hf": 0.67083
+  },
+  "optical_w1_per_metric_RealTest": {
+    "fade_384": 0.29791,
+    "A_b_minus_r": 0.02681,
+    "ch_dispersion": 0.02325,
+    "dc_mean": 0.0516,
+    "luma_std": 0.00746,
+    "dc_mid_minus_bot": 0.05794,
+    "dc_spatial_std": 0.02254,
+    "fft_high_ratio": 0.01345,
+    "smooth_hf": 0.38217
+  },
+  "rn101_fid_Holdout": 0.11155,
+  "rn101_mmd_Holdout": 0.03878,
+  "rn101_fid_OWH_RealTest": 0.12874,
+  "vitb32_fid_Holdout": 0.15704,
+  "vitb32_mmd_Holdout": 0.03156,
+  "vitb32_fid_OWH_RealTest": 0.17388,
+  "rn101_probe_auc_Holdout": 0.9828,
+  "vitb32_probe_auc_Holdout": 0.973,
+  "per_regime": {
+    "dense_seafog": {
+      "count": 208,
+      "fade_p50": 4.852,
+      "t_mean_p50": 0.289,
+      "pair_psnr_p50": 12.81,
+      "luma_std_p50": 0.11
+    },
+    "light_mist": {
+      "count": 274,
+      "fade_p50": 2.155,
+      "t_mean_p50": 0.657,
+      "pair_psnr_p50": 19.12,
+      "luma_std_p50": 0.149
+    },
+    "moderate_seafog": {
+      "count": 489,
+      "fade_p50": 3.23,
+      "t_mean_p50": 0.457,
+      "pair_psnr_p50": 14.85,
+      "luma_std_p50": 0.133
+    },
+    "near_clear_guard": {
+      "count": 29,
+      "fade_p50": 1.234,
+      "t_mean_p50": 0.877,
+      "pair_psnr_p50": 28.32,
+      "luma_std_p50": 0.185
+    }
+  },
+  "per_source": {
+    "lars_v1": {
+      "count": 110,
+      "fade_p50": 2.802,
+      "A_b_minus_r_mean": 0.0145,
+      "ch_dispersion_mean": 0.058,
+      "dc_mean_p50": 0.571,
+      "smooth_hf_p50": 1.394
+    },
+    "modd2_keyframes": {
+      "count": 45,
+      "fade_p50": 4.115,
+      "A_b_minus_r_mean": 0.0172,
+      "ch_dispersion_mean": 0.0578,
+      "dc_mean_p50": 0.635,
+      "smooth_hf_p50": 1.199
+    },
+    "mvtd_keyframes": {
+      "count": 110,
+      "fade_p50": 2.934,
+      "A_b_minus_r_mean": 0.0059,
+      "ch_dispersion_mean": 0.0504,
+      "dc_mean_p50": 0.579,
+      "smooth_hf_p50": 1.032
+    },
+    "owh_accv2020_clean": {
+      "count": 105,
+      "fade_p50": 3.439,
+      "A_b_minus_r_mean": 0.017,
+      "ch_dispersion_mean": 0.0433,
+      "dc_mean_p50": 0.594,
+      "smooth_hf_p50": 1.312
+    },
+    "owh_mixed_clear": {
+      "count": 130,
+      "fade_p50": 2.736,
+      "A_b_minus_r_mean": 0.0205,
+      "ch_dispersion_mean": 0.0542,
+      "dc_mean_p50": 0.56,
+      "smooth_hf_p50": 1.425
+    },
+    "seaships7000": {
+      "count": 110,
+      "fade_p50": 2.131,
+      "A_b_minus_r_mean": 0.0116,
+      "ch_dispersion_mean": 0.0425,
+      "dc_mean_p50": 0.533,
+      "smooth_hf_p50": 1.713
+    },
+    "shore_livecams": {
+      "count": 85,
+      "fade_p50": 3.045,
+      "A_b_minus_r_mean": 0.014,
+      "ch_dispersion_mean": 0.038,
+      "dc_mean_p50": 0.557,
+      "smooth_hf_p50": 1.183
+    },
+    "waterscenes_mini": {
+      "count": 110,
+      "fade_p50": 3.237,
+      "A_b_minus_r_mean": 0.0161,
+      "ch_dispersion_mean": 0.0323,
+      "dc_mean_p50": 0.651,
+      "smooth_hf_p50": 1.71
+    },
+    "wsodd": {
+      "count": 100,
+      "fade_p50": 2.721,
+      "A_b_minus_r_mean": 0.0083,
+      "ch_dispersion_mean": 0.0332,
+      "dc_mean_p50": 0.545,
+      "smooth_hf_p50": 1.925
+    },
+    "wutdet_partA": {
+      "count": 95,
+      "fade_p50": 3.807,
+      "A_b_minus_r_mean": 0.0148,
+      "ch_dispersion_mean": 0.0424,
+      "dc_mean_p50": 0.554,
+      "smooth_hf_p50": 0.905
+    }
+  }
+}

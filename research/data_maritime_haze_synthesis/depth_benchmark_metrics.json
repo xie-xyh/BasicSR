@@ -1,0 +1,74 @@
+{
+  "n_lars_evaluated": 80,
+  "lars_class_ids": {
+    "sky": 2,
+    "water": 1,
+    "obstacle": 0,
+    "mean_y": {
+      "0": 0.43297417246019654,
+      "1": 0.7424661481840624,
+      "2": 0.17744084612122768
+    }
+  },
+  "latency_ms": {
+    "DAv2_Large_Relative": 181.41,
+    "DAv2_Metric_Outdoor_Large": 180.99
+  },
+  "methods": {
+    "rel_linear": {
+      "sky_median": 0.9999,
+      "sky_p10": 0.9992,
+      "sky_std": 0.0035,
+      "water_median": 0.4799,
+      "sky_minus_water_med": 0.52,
+      "sky_above_water_p90_frac": 0.9998,
+      "water_vertical_spearman": 0.9898,
+      "obstacle_edge_grad": 0.0502,
+      "obs_bg_minus_fg": 0.0173
+    },
+    "rel_inverse": {
+      "sky_median": 0.9992,
+      "sky_p10": 0.9922,
+      "sky_std": 0.0251,
+      "water_median": 0.0721,
+      "sky_minus_water_med": 0.9271,
+      "sky_above_water_p90_frac": 0.9998,
+      "water_vertical_spearman": 0.9898,
+      "obstacle_edge_grad": 0.2077,
+      "obs_bg_minus_fg": 0.1022
+    },
+    "metric_raw80": {
+      "sky_median": 0.0442,
+      "sky_p10": 0.015,
+      "sky_std": 0.0347,
+      "water_median": 0.0,
+      "sky_minus_water_med": 0.0442,
+      "sky_above_water_p90_frac": 0.9709,
+      "water_vertical_spearman": 0.4435,
+      "obstacle_edge_grad": 0.0187,
+      "obs_bg_minus_fg": 0.0018
+    },
+    "metric_exp28": {
+      "sky_median": 0.0786,
+      "sky_p10": 0.028,
+      "sky_std": 0.0576,
+      "water_median": 0.0,
+      "sky_minus_water_med": 0.0786,
+      "sky_above_water_p90_frac": 0.9709,
+      "water_vertical_spearman": 0.4432,
+      "obstacle_edge_grad": 0.0268,
+      "obs_bg_minus_fg": 0.0008
+    },
+    "hybrid_met_rel": {
+      "sky_median": 0.0788,
+      "sky_p10": 0.0281,
+      "sky_std": 0.0577,
+      "water_median": 0.0,
+      "sky_minus_water_med": 0.0788,
+      "sky_above_water_p90_frac": 0.9008,
+      "water_vertical_spearman": 0.2715,
+      "obstacle_edge_grad": 0.0349,
+      "obs_bg_minus_fg": 0.0041
+    }
+  }
+}
