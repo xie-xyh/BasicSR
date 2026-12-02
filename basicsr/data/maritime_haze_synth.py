@@ -148,7 +148,10 @@ class MaritimeHazeSynthesizer:
     """Dual-mode (offline batch & online dataloader) maritime haze synthesizer.
 
     Supported methods for controlled ablation & production synthesis:
-      - 'M0_naive_asm': Classic uniform neutral-gray ASM baseline (like old OWH)
+      - 'M0_naive_asm': Classic uniform neutral-gray ASM baseline (continuous beta)
+      - 'M0b_owh_paper_asm': Faithful Overwater-Haze (MDPI RS 2025) paper protocol on DAv2-Large depth:
+          evenly stratified 1/3 Mist (beta in [0.02,0.04]), 1/3 Moderate ([0.05,0.07]),
+          1/3 Dense ([0.08,0.10]), discrete neutral-gray A in {0.6,0.7,0.8,0.9,1.0}, pure ASM
       - 'M1_ridcp_std': Standard RIDCP (CVPR 2023) phenomenological pipeline
       - 'M2_maritime_phys': Stage-2 v1 prototype (kept for reproducible ablation)
       - 'M3_maritime_phys_ridcp': Stage-2 v1 + tone coupling (kept for ablation)
@@ -544,6 +547,35 @@ class MaritimeHazeSynthesizer:
             hazy_u8 = np.clip(np.round(hazy_f * 255.0), 0, 255).astype(np.uint8)
             return hazy_u8, {
                 'method': method, 'regime': 'uniform', 'beta': round(beta, 4),
+                'A_rgb': [round(a_val, 4)] * 3, 't_mean': round(float(t.mean()), 4),
+            }
+
+        if method == 'M0b_owh_paper_asm':
+            # Faithful Overwater-Haze (MDPI Remote Sensing 2025) synthesis protocol on DAv2-Large depth:
+            # Even 1:1:1 stratification across Mist [0.02,0.04], Moderate [0.05,0.07], Dense [0.08,0.10],
+            # discrete neutral-gray A in {0.6, 0.7, 0.8, 0.9, 1.0}, pure ASM I = J*t + A*(1-t).
+            # d_scale=36.0 aligns normalized DAv2-Large linear depth (1 - disp) to the empirical
+            # median optical depth (-ln t / beta ~= 18) and Mist/Mod/Dense FADE of official datasets/OWH.
+            d_scale = 36.0
+            d_m = np.clip(1.0 - disp_clean, 0.0, 1.0) * d_scale
+            if regime is None:
+                tier = str(rng.choice(['mist', 'moderate', 'dense']))
+            else:
+                tier = str(regime).lower()
+            if tier == 'mist':
+                beta = float(rng.uniform(0.02, 0.04))
+            elif tier == 'moderate':
+                beta = float(rng.uniform(0.05, 0.07))
+            elif tier == 'dense':
+                beta = float(rng.uniform(0.08, 0.10))
+            else:
+                raise ValueError(f'Unknown OWH tier: {tier}')
+            a_val = float(rng.choice([0.6, 0.7, 0.8, 0.9, 1.0]))
+            t = np.exp(-beta * d_m)[:, :, None]
+            hazy_f = np.clip(img_f * t + a_val * (1.0 - t), 0.0, 1.0)
+            hazy_u8 = np.clip(np.round(hazy_f * 255.0), 0, 255).astype(np.uint8)
+            return hazy_u8, {
+                'method': method, 'regime': tier, 'beta': round(beta, 5), 'd_scale': d_scale,
                 'A_rgb': [round(a_val, 4)] * 3, 't_mean': round(float(t.mean()), 4),
             }
 

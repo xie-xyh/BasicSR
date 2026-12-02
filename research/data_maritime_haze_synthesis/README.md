@@ -140,6 +140,25 @@
 - **1:1 原像素细节审计**（[`visual_audits/06_proto_native_1to1_audit.jpg`](visual_audits/06_proto_native_1to1_audit.jpg)）：无下采样原尺寸裁切确认水纹柔和衰减、细电线杆/楼宇边缘无光晕、顶部 CCTV 时间戳 OSD 深度毛刺在合成输出中被完全抹平、平滑天空无颗粒噪点；
 - **极端尾部压力审计**（[`visual_audits/07_proto_extreme_tails_audit.jpg`](visual_audits/07_proto_extreme_tails_audit.jpg)）：全量 1,000 张中 Top-5 最浓（`F=7.9–8.9`）、Top-5 最轻（`F=0.3–0.7`）、Top-5 最冷蓝（`A_B-R=+0.11–0.13`）及 Top-5 最高平滑高频样本均物理合理，无一张崩坏、色溢或假噪点离群样本。
 
+### 4.3 同底图同深度严格对照：Overwater-Haze 原论文分层 ASM（`M0b_owh_paper_asm`）vs 本管线（`M4_maritime_phys_v2`）
+
+为彻底剥离“清晰底图升级”和“深度模型升级（DAv2-Large）”带来的混杂效应，单独验证本管线物理建模的纯粹增益，我们在完全相同的 **1,000 张 Tier-A 清晰底图** 和完全相同的 **`DAv2-Large` 深度缓存** 上，严格按 Overwater-Haze 原论文协议实现 `M0b_owh_paper_asm`（脚本：`tools/compare_owh_paper_baseline.py`，完整结果见 [`owh_paper_vs_m4_metrics.json`](owh_paper_vs_m4_metrics.json)）：
+- 1:1:1 均分 `Mist`（$\beta \in [0.02, 0.04]$）、`Moderate`（$\beta \in [0.05, 0.07]$）、`Dense`（$\beta \in [0.08, 0.10]$），经官方 `datasets/OWH` 配对反推光深标定 `d_scale = 36.0`（复现出的三档 FADE 中位数 `2.68 / 4.35 / 5.76` 与官方 `Old_OWH` `2.71 / 4.47 / 5.92`、暗通道 `0.568 / 0.670 / 0.701` 与官方 `0.566 / 0.669 / 0.702` 高度吻合）；
+- 离散中性灰大气光 $A \in \{0.6, 0.7, 0.8, 0.9, 1.0\}$ 均匀随机采样，纯大气散射公式 $I = J t + A(1-t)$。
+
+| 方案（完全相同 1,000 场景 + DAv2-Large 深度） | FADE p50 | $A_B - A_R$ | ChDis | DC p50 | LStd | FFT-H | SmHF | **9维光学 W1→Hold↓** | **9维光学 W1→RTest↓** | RN101 FID→Hold↓ | ViT-B/32 FID→Hold↓ | ViT-B/32 MMD→Hold↓ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| *Real_Fit (真对真下界)* | *2.77* | *+0.0114* | *0.0464* | *0.473* | *0.158* | *0.0309* | *1.35* | *0.4538* | *0.5374* | *0.1039* | *0.1613* | *0.0365* |
+| *OWH_RealTest (只读参考)* | *3.11* | *+0.0405* | *0.0674* | *0.515* | *0.130* | *0.0309* | *1.01* | *0.4496* | *0.0000* | *0.1175* | *0.1841* | *0.0403* |
+| `Old_OWH_Mixed` (旧底图+旧深度, N=1200) | 4.27 | +0.0006 | 0.0333 | 0.646 | 0.094 | 0.0448 | 0.42 | 0.6698 | 0.8337 | 0.2046 | 0.2856 | 0.0884 |
+| `M0b_owh_paper_asm` (Tier-A+DAv2+原论文ASM, N=1000) | 4.12 | -0.0003 | 0.0228 | 0.644 | 0.109 | 0.0490 | 0.66 | 0.6971 | 0.9553 | 0.1214 | 0.1644 | 0.0363 |
+| **`M4_maritime_phys_v2` (Tier-A+DAv2+本管线, N=1000)** | **2.99** | **+0.0139** | **0.0449** | **0.572** | **0.135** | **0.0437** | **1.38** | **0.4902** | **0.5960** | **0.1116** | **0.1570** | **0.0316** |
+
+**同底图同深度严格消融结论**（9 宫格分布对比见 [`figures/04_owh_paper_asm_vs_m4_comparison.png`](figures/04_owh_paper_asm_vs_m4_comparison.png)，8 场景三档横评见 [`visual_audits/08_owh_paper_asm_vs_m4_phys_v2.jpg`](visual_audits/08_owh_paper_asm_vs_m4_phys_v2.jpg)）：
+1. **仅换优质底图 + `DAv2-Large` 深度无法解决物理域鸿沟**：`M0b_owh_paper_asm` 虽靠构图升级将 CLIP-RN101 FID 从 `0.2046` 降至 `0.1214`，但 5 大光学/光谱/频域失真全部原封不动存在（9 维光学 W1 到 `Real_Holdout / OWH_RealTest` 仍高达 `0.6971 / 0.9553`，`A_B-A_R = -0.0003` 死锁中性灰，`ChDis = 0.0228` 被腰斩，高频 `FFT-H = 0.0490` 几乎无衰减，`Dense` 档 `SmHF` 崩塌至 `0.193`）；
+2. **视觉弊病一目了然**：离散 $A \in \{0.6, \dots, 1.0\}$ 在抽到 $A=0.6$ 时产生浑浊暗灰泥雾，抽到 $A=1.0$ 时则将天空与远岸大面积惨白过曝截断（`SmHF=0.00`）；
+3. **本管线物理建模带来纯粹且决定性的真实感跃升**：在完全相同的 1,000 张底图与深度上，`M4_maritime_phys_v2` 将面向 `Real_Holdout / OWH_RealTest` 的 9 维光学 W1 分别进一步压降 **−29.7% / −37.6%**（闭合到真对真下界剩余域差的 **85.0% / 86.0%**），同时在双骨干 CLIP 语义空间再降 RN101 FID **−8.1%**（`0.1214 → 0.1116`）、ViT-B/32 FID **−4.5%**（`0.1644 → 0.1570`）与 ViT-B/32 MMD **−12.9%**（`0.0363 → 0.0316`）。
+
 ---
 
 ## 5. BasicSR 集成验证与全量 9,996 张扩容命令
@@ -173,13 +192,14 @@ CUDA_VISIBLE_DEVICES=0 taskset -c 0-7,12-31 $PY research/data_maritime_haze_synt
 
 | 文件 / 目录 | 说明 |
 | --- | --- |
-| `basicsr/data/maritime_haze_synth.py` | 离线/在线双模式物理海雾合成引擎（`M0`–`M5`，默认 `M4_maritime_phys_v2`） |
+| `basicsr/data/maritime_haze_synth.py` | 离线/在线双模式物理海雾合成引擎（`M0` / `M0b_owh_paper_asm` / `M1`–`M5`，默认 `M4_maritime_phys_v2`） |
 | `tools/benchmark_depth_maritime.py` | LaRS 语义掩码深度模型定量评测与拼图脚本 |
 | `tools/analyze_real_haze_priors.py` | 零泄漏真实海雾划分、多模态统计与 `real_haze_priors.json` 拟合脚本 |
 | `tools/ablate_synthesis_methods.py` | `M0`–`M5` 6 组受控消融与双骨干 CLIP 对齐评测脚本 |
 | `tools/extract_tierA_depth_cache.py` | 支持双卡分片与断点续跑的无损 16-bit DAv2-Large 视差缓存提取脚本 |
 | `tools/generate_offline_prototype_batch.py` | 分层离线成对雾图生成 + 落盘全量多模态 QA + 5 组审计拼图脚本 |
+| `tools/compare_owh_paper_baseline.py` | 1,000 场景同底图同深度 Overwater-Haze 原论文分层 ASM vs `M4` 正面对照脚本 |
 | `real_haze_priors.json` | 仅在 `Real_Fit` 上拟合的 1,089 条实测海雾大气光色度流形与统计先验 |
-| `depth_benchmark_metrics.json` / `domain_stats_summary.json` / `ablation_alignment_metrics.json` / `proto_1000_qa_summary.json` | 各阶段可复现结构化定量结果 |
-| `figures/01–03_*.png` | 真实 vs 旧 OWH 分布对比、M0–M5 9 维消融对齐图、1,000 对离线原型全量 QA 汇总图 |
-| `visual_audits/01–07_*.jpg` | 深度模型对比、M0–M5 逐图横评、真假海雾图灵拼图、浓度谱、10 源画廊、1:1 原像素审计与极端尾部压力测试 |
+| `depth_benchmark_metrics.json` / `domain_stats_summary.json` / `ablation_alignment_metrics.json` / `proto_1000_qa_summary.json` / `owh_paper_vs_m4_metrics.json` | 各阶段可复现结构化定量结果 |
+| `figures/01–04_*.png` | 真实 vs 旧 OWH 分布对比、M0–M5 9 维消融对齐图、1,000 对离线原型全量 QA 汇总图、同源 OWH 原论文 ASM vs M4 分布对比图 |
+| `visual_audits/01–08_*.jpg` | 深度模型对比、M0–M5 逐图横评、真假海雾图灵拼图、浓度谱、10 源画廊、1:1 原像素审计、极端尾部压力测试及 OWH 原论文三档 vs M4 正面对比图 |
