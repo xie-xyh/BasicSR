@@ -4,3 +4,4 @@ __pycache__/
 run_*/
 !figures/*.png
 !visual_audits/*.jpg
+*.pid
