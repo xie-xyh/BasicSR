@@ -109,4 +109,19 @@
 ### 4.3 视觉核验与真实海雾无参考迁移评测
 - **配对测试对比拼图**：[`visual_audits/01_test_paired_visual_audit.jpg`](visual_audits/01_test_paired_visual_audit.jpg)（8 源三联图，轻/中海雾场景如 `wsodd 32.50 dB / 0.9848`、`owh_mixed_clear 28.42 dB`、`shore_livecams 25.31 dB / 0.9752` 复原逼近清晰真值，浓雾下无色溢、无光晕）；
 - **真实海雾零样本对比拼图**：[`visual_audits/02_real_test_zeroshot_audit.jpg`](visual_audits/02_real_test_zeroshot_audit.jpg)（`MaritimeHaze/real_test` 8 源未见实拍图，无任何 LoRA 微调下零偏色、无颗粒噪声、远景海岸线与船体对比度自然提升）；
-- **`OWH/real-test`（500）与 `MaritimeHaze/real_test`（2,000）全套 6 项 NR-IQA 正在 `d533` 双卡并行补跑**（已完成 `OWH/real-test` 前 300 张：`CLIP-IQA=0.4756` 较 `015e 0.4328` 显著跃升、`MANIQA=0.3737` 优于 `015e 0.3701`；全量 2,500 张跑完后将自动合入 `eval_019a_results.json` 并更新本节）。
+- **`OWH/real-test`（500 张）6 项无参考零样本实测结果（已完成，`eval_019a_owh_real.json`）**：`FADE = 3.1702`（vs `015e 2.5166`）、`NIQE = 5.5343`（vs `5.2624`）、`BRISQUE = 43.1414`（vs `41.0701`）、`MUSIQ = 53.6720`（vs `54.4053`）、**`MANIQA = 0.3757`**（优于 `015e 0.3701`）、**`CLIP-IQA = 0.4738`**（大幅优于 `015e 0.4328`，`+9.5%`）。
+
+### 4.4 `019a` 深度诊断与根因锁定（同集交叉评测 + 尺度因果试验）
+针对 `019a` 真实海雾去雾偏保守的现象，在 `d533` 上完成 4 组受控诊断实验：
+1. **同集互测（`MaritimeHaze/test` 100 图）**：`019a` **`24.73 dB / 0.9413`** 显著领先 `015e` **`21.97 dB / 0.9125`**（**`+2.76 dB`**），证实 `MaritimeHaze`（含非均匀平流雾+色散大气光+双尺度 MTF 模糊+ISP 噪声）物理逆问题本身远难于旧 OWH；
+2. **训练视场塌缩（第一决定性主因）**：`MaritimeHaze/train` 中位分辨率为 **`1278×958`**，`019a` 采用 `gt_size=256` 使单个训练块仅覆盖整图 **`5.4%`** 面积（而 `015e` 在旧 OWH 中位 `800×533` 上用 `gt_size=512` 覆盖 **`61.5%`** 面积，相差 **11.4 倍**）。`MaritimeSFNet-V2` 的 `AxialGlobalProfile`、`BASR scene_gate` 与 `LFM(0.025×H)` 在 `5.4%` 小块中无法同时观测“天空→水天线→海面”全局剖面，导致 100k 时 `BASR` 平均增益仅学到 **`1.176`（p95 `1.304`）**（对比 `015e` 为 **`1.442` / p95 `1.748`**）；
+3. **零重训尺度因果验证（`OWH/real-test` 60 图）**：不修改任何权重，仅将测试图等比缩半后再送入 `019a`，去雾变化幅度 `dL1` 立即从 `0.0524` 暴涨 **`+56%`** 至 **`0.0818`**（追平 `015e` 的 `0.0813`），`FADE512` 从 `2.696` 骤降至 **`2.372`**，确证 `gt_size=256` 视场塌缩为第一瓶颈。
+
+---
+
+## 5. `019b` 视场修复与全量 100k 正式实验占号（`hust` GPU 1 RTX 4090 48GB）
+
+- **实验编号与名称**：`019b_MaritimeSFNetV2_gt512_r512_768_MaritimeHaze16k_100k_B16G1`
+- **缩放策略最佳实践**：在 `basicsr/data/paired_image_dataset.py` 新增可选、默认关闭的 `resize_short_side_range: [512, 768]`，在 `paired_random_crop(512)` 之前对 `gt/lq` 同步执行**等比短边随机缩放**（缩小用 `INTER_AREA`，放大用 `INTER_CUBIC`），**严禁非等比直接拉伸**（避免破坏 `MaritimeSFNet-V2` 水平/垂直条形大核与海事纵横比几何先验）。每个 `512×512` 训练块稳定覆盖整图 **35%–75%** 视场，同时涵盖天空、水天线与海面，并 100% 保留全部 `12,800` 张 `min_side>=448` 训练图。
+- **训练配置**：`options/train/MaritimeSFNet/train_MaritimeSFNet_019b_maritimehaze16k_100k_4090.yml`（从零全量 100k，`gt_size=512`，单卡 `batch_size_per_gpu=16`，`activation_checkpointing: l1_l2`，有效批量/架构/损失/优化器/调度与 `015e` 100% 对齐，部署于 `hust` GPU 1 RTX 4090 48GB；单卡实测峰值显存 `29.00 GiB alloc / 33.55 GiB resv`，单步 `1.635 s/it`，100k 预计总耗时约 **`45.4 h`**）。
+- **测试配置**：`options/test/MaritimeSFNet/test_MaritimeSFNet_019b_maritimehaze_test.yml`（`MaritimeHaze/test` 1,600 对全量 PSNR/SSIM，完训后由 `tools/launch_019b_hust.sh` 自动触发）。

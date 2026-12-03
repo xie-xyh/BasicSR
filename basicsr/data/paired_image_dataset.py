@@ -1,5 +1,7 @@
 from os import path as osp
+import random
 
+import cv2
 from torch.utils import data as data
 from torchvision.transforms.functional import normalize
 
@@ -68,11 +70,21 @@ class PairedImageDataset(data.Dataset):
         # scripts/data_preparation/filter_min_size.py); only meaningful for the
         # training phase where paired_random_crop requires gt_size
         size = opt.get('gt_size')
+        self.resize_short_side_range = opt.get('resize_short_side_range')
+        if self.resize_short_side_range is not None:
+            if isinstance(self.resize_short_side_range, int):
+                self.resize_short_side_range = (int(self.resize_short_side_range), int(self.resize_short_side_range))
+            else:
+                self.resize_short_side_range = (int(self.resize_short_side_range[0]), int(self.resize_short_side_range[1]))
+            if self.resize_short_side_range[0] <= 0 or self.resize_short_side_range[0] > self.resize_short_side_range[1]:
+                raise ValueError(f'Invalid resize_short_side_range: {self.resize_short_side_range}')
         if opt.get('phase') == 'train' and isinstance(size, (tuple, list)) and size[0] != size[1] \
                 and opt.get('use_rot', False):
             raise ValueError('Set use_rot=false for rectangular training crops.')
         if opt.get('filter_min_size', False) and size is not None:
-            self.paths = self._filter_by_min_size(self.paths, opt['gt_size'])
+            min_gt = size if isinstance(size, int) else max(size)
+            if self.resize_short_side_range is None or self.resize_short_side_range[0] < min_gt:
+                self.paths = self._filter_by_min_size(self.paths, opt['gt_size'])
 
     @staticmethod
     def _filter_by_min_size(paths, min_size):
@@ -116,6 +128,23 @@ class PairedImageDataset(data.Dataset):
         # augmentation for training
         if self.opt['phase'] == 'train':
             gt_size = self.opt['gt_size']
+            if self.resize_short_side_range is not None:
+                s_lo, s_hi = self.resize_short_side_range
+                target_short = random.randint(s_lo, s_hi)
+                h_gt, w_gt = img_gt.shape[:2]
+                short_gt = min(h_gt, w_gt)
+                if short_gt != target_short:
+                    ratio = float(target_short) / float(short_gt)
+                    patch_h, patch_w = (gt_size, gt_size) if isinstance(gt_size, int) else gt_size
+                    new_h = max(patch_h, int(round(h_gt * ratio)))
+                    new_w = max(patch_w, int(round(w_gt * ratio)))
+                    interp = cv2.INTER_AREA if ratio < 1.0 else cv2.INTER_CUBIC
+                    img_gt = cv2.resize(img_gt, (new_w, new_h), interpolation=interp)
+                    if scale == 1:
+                        img_lq = cv2.resize(img_lq, (new_w, new_h), interpolation=interp)
+                    else:
+                        img_lq = cv2.resize(
+                            img_lq, (max(1, new_w // scale), max(1, new_h // scale)), interpolation=interp)
             # random crop
             img_gt, img_lq = paired_random_crop(img_gt, img_lq, gt_size, scale, gt_path)
             # flip, rotation

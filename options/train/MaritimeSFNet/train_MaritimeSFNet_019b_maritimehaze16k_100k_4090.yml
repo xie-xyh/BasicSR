@@ -1,0 +1,135 @@
+# MaritimeSFNet-V2 (019b) 在 MaritimeHaze（16,000 对 8:1:1）上的全量 100k 正式训练配置（hust 单卡 RTX 4090 48GB）
+# 针对 019a（gt_size=256 导致视场仅占整图 5.4%、全局模块 BASR 增益偏保守）的核心修复：
+#   1) 严格采用等比缩放短边至 [512, 768]（严禁非等比拉伸破坏海事各向异性大核几何先验）后再随机裁切 512x512；
+#   2) 训练块视场稳定覆盖整图 35%-75%（同时涵盖天空、水天线与海面），且 100% 保留 min_side>=448 全量 12,800 训练图；
+#   3) 从零训练 100k，单卡 bs=16（与 015e 有效批量 16、架构、损失、优化器与余弦调度完全一致），实现与 015e 绝对公平对标。
+#
+# 启动（hust GPU 1 RTX 4090 48GB）：
+#   bash research/019_maritime_haze/tools/launch_019b_hust.sh 1 \
+#     options/train/MaritimeSFNet/train_MaritimeSFNet_019b_maritimehaze16k_100k_4090.yml \
+#     research/019_maritime_haze/run_019b_100k_4090
+
+name: 019b_MaritimeSFNetV2_gt512_r512_768_MaritimeHaze16k_100k_B16G1
+model_type: MaritimeSFModel
+scale: 1
+num_gpu: 1
+manual_seed: 0
+
+datasets:
+  train:
+    name: MaritimeHaze-train
+    type: PairedImageDataset
+    dataroot_gt: datasets/MaritimeHaze/train/gt
+    dataroot_lq: datasets/MaritimeHaze/train/lq
+    meta_info_file: datasets/MaritimeHaze/meta_info_train.txt
+    filename_tmpl: '{}'
+    io_backend:
+      type: disk
+    resize_short_side_range: [512, 768]
+    gt_size: 512
+    filter_min_size: true
+    use_hflip: true
+    use_rot: false
+    num_worker_per_gpu: 8
+    batch_size_per_gpu: 16
+    dataset_enlarge_ratio: 1
+    prefetch_mode: null
+  val:
+    name: MaritimeHaze-val-fast320
+    type: PairedImageDataset
+    dataroot_gt: datasets/MaritimeHaze/val/gt
+    dataroot_lq: datasets/MaritimeHaze/val/lq
+    meta_info_file: datasets/MaritimeHaze/meta_info_val_fast320.txt
+    io_backend:
+      type: disk
+
+network_g:
+  type: MaritimeSFNet
+  widths: [36, 72, 144]
+  depths: [3, 3, 8]
+  use_reparam: true
+  use_cd: true
+  channel_spatial_attn: true
+  use_aniso_lk: true
+  lfm_cutoff_img: 0.025
+  lfm_edge_img: 0.01
+  lfm_mod_grids: [8, 16]
+  lk_strip: 31
+  lk_square: 15
+  use_axial_global: true
+  axial_kernel: 7
+  fcsf_scene_context: true
+  fcsf_alpha_bias: -1.2
+  basr_symmetric: true
+  basr_scene_gate: true
+  basr_g_max: 6.0
+  basr_refine: true
+  use_l2_aniso_lk: true
+  l2_lk_strip: 15
+  l2_lk_square: 7
+  use_mimo_input: true
+  use_deep_supervision: false
+  activation_checkpointing: l1_l2
+
+path:
+  pretrain_network_g: null
+  param_key_g: params
+  strict_load_g: true
+  resume_state: null
+
+train:
+  ema_decay: 0.999
+  optim_g:
+    type: Adam
+    lr: !!float 2e-4
+    weight_decay: 0
+    betas: [0.9, 0.99]
+  scheduler:
+    type: CosineAnnealingRestartLR
+    periods: [100000]
+    restart_weights: [1]
+    eta_min: !!float 1e-6
+  total_iter: 100000
+  warmup_iter: 500
+  pixel_opt:
+    type: L1Loss
+    loss_weight: 1.0
+    reduction: mean
+  fft_opt:
+    type: BandBalancedFFTLoss
+    loss_weight: 1.0
+    low_weight: 0.00607
+    cutoff: 0.02
+  gradient_opt:
+    type: GradientLoss
+    loss_weight: 0.2
+    reduction: mean
+
+val:
+  val_freq: 10000
+  save_img: false
+  metrics:
+    psnr:
+      type: calculate_psnr
+      crop_border: 0
+      test_y_channel: false
+      better: higher
+    ssim:
+      type: calculate_ssim
+      crop_border: 0
+      test_y_channel: false
+      better: higher
+
+logger:
+  print_freq: 100
+  save_checkpoint_freq: 5000
+  use_tb_logger: true
+  use_swanlab: true
+  swanlab:
+    project: dehaze
+    mode: online
+    resume_id: null
+
+dist_params:
+  backend: nccl
+  port: 29569
