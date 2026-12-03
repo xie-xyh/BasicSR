@@ -1,0 +1,105 @@
+{
+  "exp_name": "019a_MaritimeSFNetV2_gt256_MaritimeHaze16k_100k_B8G2",
+  "checkpoint": "experiments/019a_MaritimeSFNetV2_gt256_MaritimeHaze16k_100k_B8G2/models/net_g_latest.pth",
+  "param_key": "params_ema",
+  "n_test_paired": 1600,
+  "official_basicsr_test_log": {
+    "MaritimeHaze-test-1600": {
+      "psnr": 24.8306,
+      "ssim": 0.9427
+    }
+  },
+  "overall_paired_test": {
+    "psnr": 24.8293,
+    "ssim": 0.9428,
+    "psnr_p50": 24.788,
+    "ssim_p50": 0.9548
+  },
+  "per_regime": {
+    "dense_seafog": {
+      "count": 362,
+      "psnr": 21.171,
+      "ssim": 0.8977
+    },
+    "light_mist": {
+      "count": 415,
+      "psnr": 27.8682,
+      "ssim": 0.9707
+    },
+    "moderate_seafog": {
+      "count": 777,
+      "psnr": 24.2993,
+      "ssim": 0.9461
+    },
+    "near_clear_guard": {
+      "count": 46,
+      "psnr": 35.1545,
+      "ssim": 0.9889
+    }
+  },
+  "per_tier": {
+    "tierA_overcast_neutral": {
+      "count": 835,
+      "psnr": 24.4399,
+      "ssim": 0.9402
+    },
+    "tierB_mild_daylight": {
+      "count": 613,
+      "psnr": 24.8414,
+      "ssim": 0.9465
+    },
+    "tierC_medship_32_38": {
+      "count": 152,
+      "psnr": 26.9194,
+      "ssim": 0.9415
+    }
+  },
+  "per_source": {
+    "lars_v1": {
+      "count": 152,
+      "psnr": 24.9948,
+      "ssim": 0.9442
+    },
+    "modd2_keyframes": {
+      "count": 34,
+      "psnr": 23.7806,
+      "ssim": 0.9351
+    },
+    "mvtd_keyframes": {
+      "count": 169,
+      "psnr": 24.9143,
+      "ssim": 0.954
+    },
+    "owh_mixed_clear": {
+      "count": 617,
+      "psnr": 26.6782,
+      "ssim": 0.9426
+    },
+    "seaships7000": {
+      "count": 174,
+      "psnr": 22.665,
+      "ssim": 0.9341
+    },
+    "shore_livecams": {
+      "count": 29,
+      "psnr": 22.679,
+      "ssim": 0.9427
+    },
+    "waterscenes_mini": {
+      "count": 125,
+      "psnr": 20.9119,
+      "ssim": 0.9288
+    },
+    "wsodd": {
+      "count": 200,
+      "psnr": 24.5791,
+      "ssim": 0.946
+    },
+    "wutdet_partA": {
+      "count": 100,
+      "psnr": 23.1698,
+      "ssim": 0.9511
+    }
+  },
+  "paired_eval_elapsed_sec": 831.0
+}

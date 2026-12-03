@@ -64,8 +64,49 @@
 - **精确规模与零泄漏**：配对 **`16,000`** 对（`train 12,800 / val 1,600 / test 1,600`，8:1:1 按序列分组零重叠）+ 真实海雾测试 **`2,000`** 张（`accv2020_owi_included: false`），BasicSR 四套 Dataset 全量加载校验通过；
 - **全量光学 QA**：平均透射率中位数 `t_mean_p50 = 0.4750`、大气光蓝红偏 `A_b_minus_r_mean = +0.0337`、成对 PSNR 中位数 `15.838 dB`（分档严格单调：`near_clear_guard 29.10 dB` [484] → `light_mist 19.26 dB` [4,210] → `moderate_seafog 15.27 dB` [7,689] → `dense_seafog 12.90 dB` [3,617]）、像素截断率 p99（`0 / 255`）仅 `0.00% / 0.017%`、最小短边 `448 px`（`gt_size=256` 100% 零丢图）。
 
-### 3.2 `019a` 训练进度与完训终评结果（待自动回填）
-> 待 `019a` 100k DDP 完训及自动终评完成后，本节将回填：
-> 1. `019a` 训练过程验证曲线（10k–100k `val-fast320` PSNR / SSIM）与实际完训耗时；
-> 2. `MaritimeHaze/test`（1,600 对）官方全量 **PSNR / SSIM**（总表 + 分雾度档位 + 分来源明细）；
-> 3. `MaritimeHaze/real_test`（2,000 张）与 `OWH/real-test`（500 张）6 项无参考零样本迁移指标及对比视觉拼图。
+### 3.2 `019a` 100k 训练曲线与完训实测（已完成，`9h50m08s`）
+- **运行记录**：`2026-12-03 01:26:55` 启动 → `11:17:04` 完训（`End of training. Time consumed: 9:50:08`，稳控 10 小时预算内），最终权重 `experiments/019a_MaritimeSFNetV2_gt256_MaritimeHaze16k_100k_B8G2/models/net_g_latest.pth`（含 `params` / `params_ema`）；
+- **SwanLab 云端看板**：[`twsotsl7`](https://swanlab.cn/@xieyh/dehaze/runs/twsotsl7)（`76,725` 条记录完整上传）。
+
+| Iter | `10k` | `20k` | `30k` | `40k` | `50k` | `60k` | **`70k` (Best)** | `80k` | `90k` | `100k` (Final) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `val-fast320` PSNR (dB) | 23.3401 | 24.4286 | 24.6997 | 24.9054 | 24.9970 | 24.9817 | **25.1646** | 25.1431 | 25.0088 | 25.0411 |
+| `val-fast320` SSIM | 0.9332 | 0.9417 | 0.9439 | 0.9452 | 0.9460 | 0.9457 | **0.9463** | 0.9459 | 0.9448 | 0.9451 |
+
+---
+
+## 4. `MaritimeHaze/test`（1,600 对）全量测试结果（PSNR / SSIM，`params_ema`）
+
+详细逐项指标已固化于 [`eval_019a_results.json`](eval_019a_results.json)，BasicSR 官方测试日志位于 `results/019a_MaritimeSFNetV2_gt256_MaritimeHaze16k_100k_B8G2_test/`。
+
+### 4.1 总体指标与分雾度档位明细
+
+| 评测范围 | 样本数 | 输入有雾中位 PSNR | `019a` 均值 PSNR (dB) ↑ | `019a` 均值 SSIM ↑ | 说明 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| **官方 BasicSR `MaritimeHaze-test-1600`** | **1,600** | 15.84 | **24.8306** | **0.9427** | 中位 `24.7880 dB / 0.9548`，平均净增 **`+8.99 dB`** |
+| `near_clear_guard`（近清保护） | 46 | 29.10 | **35.1545** | **0.9889** | 极高保真，杜绝清晰图过增强 |
+| `light_mist`（轻海雾） | 415 | 19.26 | **27.8682** | **0.9707** | 细节与色彩精准复原 |
+| `moderate_seafog`（中海雾） | 777 | 15.27 | **24.2993** | **0.9461** | 主力占比 48.6%，强结构保真 |
+| `dense_seafog`（浓海雾） | 362 | 12.90 | **21.1710** | **0.8977** | 含空间非均匀平流、色散大气光、双尺度 MTF 与 ISP 噪声 |
+
+### 4.2 分底图层级与分来源明细（9 清洁海事源零序列重叠外测）
+
+| 来源 / 层级 | 样本数 | PSNR (dB) ↑ | SSIM ↑ |
+| --- | ---: | ---: | ---: |
+| *层级：`tierA_overcast_neutral`* | 835 | 24.4399 | 0.9402 |
+| *层级：`tierB_mild_daylight`* | 613 | 24.8414 | 0.9465 |
+| *层级：`tierC_medship_32_38`* | 152 | 26.9194 | 0.9415 |
+| `owh_mixed_clear` | 617 | **26.6782** | 0.9426 |
+| `lars_v1` | 152 | 24.9948 | 0.9442 |
+| `mvtd_keyframes` | 169 | 24.9143 | **0.9540** |
+| `wsodd` | 200 | 24.5791 | 0.9460 |
+| `modd2_keyframes` | 34 | 23.7806 | 0.9351 |
+| `wutdet_partA` | 100 | 23.1698 | 0.9511 |
+| `shore_livecams` | 29 | 22.6790 | 0.9427 |
+| `seaships7000` | 174 | 22.6650 | 0.9341 |
+| `waterscenes_mini` | 125 | 20.9119 | 0.9288 |
+
+### 4.3 视觉核验与真实海雾无参考迁移评测
+- **配对测试对比拼图**：[`visual_audits/01_test_paired_visual_audit.jpg`](visual_audits/01_test_paired_visual_audit.jpg)（8 源三联图，轻/中海雾场景如 `wsodd 32.50 dB / 0.9848`、`owh_mixed_clear 28.42 dB`、`shore_livecams 25.31 dB / 0.9752` 复原逼近清晰真值，浓雾下无色溢、无光晕）；
+- **真实海雾零样本对比拼图**：[`visual_audits/02_real_test_zeroshot_audit.jpg`](visual_audits/02_real_test_zeroshot_audit.jpg)（`MaritimeHaze/real_test` 8 源未见实拍图，无任何 LoRA 微调下零偏色、无颗粒噪声、远景海岸线与船体对比度自然提升）；
+- **`OWH/real-test`（500）与 `MaritimeHaze/real_test`（2,000）全套 6 项 NR-IQA 正在 `d533` 双卡并行补跑**（已完成 `OWH/real-test` 前 300 张：`CLIP-IQA=0.4756` 较 `015e 0.4328` 显著跃升、`MANIQA=0.3737` 优于 `015e 0.3701`；全量 2,500 张跑完后将自动合入 `eval_019a_results.json` 并更新本节）。
