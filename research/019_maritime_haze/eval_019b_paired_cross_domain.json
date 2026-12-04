@@ -1,0 +1,322 @@
+{
+  "maritimehaze_test_1600": {
+    "019b": {
+      "exp_name": "019b_MaritimeSFNetV2_gt512_r512_768_MaritimeHaze16k_100k_B16G1",
+      "checkpoint": "experiments/019b_MaritimeSFNetV2_gt512_r512_768_MaritimeHaze16k_100k_B16G1/models/net_g_latest.pth",
+      "param_key": "params_ema",
+      "n_test_paired": 1600,
+      "overall_paired_test": {
+        "psnr": 28.0768,
+        "ssim": 0.9545,
+        "psnr_p50": 28.3414,
+        "ssim_p50": 0.9659,
+        "psnr_p10": 22.5492,
+        "psnr_p90": 33.3885
+      },
+      "per_regime": {
+        "dense_seafog": {
+          "count": 362,
+          "psnr": 24.3977,
+          "ssim": 0.9175
+        },
+        "light_mist": {
+          "count": 415,
+          "psnr": 30.925,
+          "ssim": 0.9773
+        },
+        "moderate_seafog": {
+          "count": 777,
+          "psnr": 27.8157,
+          "ssim": 0.9576
+        },
+        "near_clear_guard": {
+          "count": 46,
+          "psnr": 35.7432,
+          "ssim": 0.9884
+        }
+      },
+      "per_tier": {
+        "tierA_overcast_neutral": {
+          "count": 835,
+          "psnr": 27.9642,
+          "ssim": 0.9533
+        },
+        "tierB_mild_daylight": {
+          "count": 613,
+          "psnr": 28.1494,
+          "ssim": 0.9577
+        },
+        "tierC_medship_32_38": {
+          "count": 152,
+          "psnr": 28.4023,
+          "ssim": 0.9485
+        }
+      },
+      "per_source": {
+        "lars_v1": {
+          "count": 152,
+          "psnr": 27.7115,
+          "ssim": 0.9575
+        },
+        "modd2_keyframes": {
+          "count": 34,
+          "psnr": 23.9981,
+          "ssim": 0.9346
+        },
+        "mvtd_keyframes": {
+          "count": 169,
+          "psnr": 29.3231,
+          "ssim": 0.9685
+        },
+        "owh_mixed_clear": {
+          "count": 617,
+          "psnr": 28.6063,
+          "ssim": 0.9488
+        },
+        "seaships7000": {
+          "count": 174,
+          "psnr": 29.5263,
+          "ssim": 0.96
+        },
+        "shore_livecams": {
+          "count": 29,
+          "psnr": 19.1553,
+          "ssim": 0.9312
+        },
+        "waterscenes_mini": {
+          "count": 125,
+          "psnr": 28.158,
+          "ssim": 0.9582
+        },
+        "wsodd": {
+          "count": 200,
+          "psnr": 27.271,
+          "ssim": 0.9554
+        },
+        "wutdet_partA": {
+          "count": 100,
+          "psnr": 26.2203,
+          "ssim": 0.9592
+        }
+      },
+      "internal_diagnostics_mean": {
+        "diag_basr_bias": 0.1083,
+        "diag_basr_gain": 1.0444,
+        "diag_basr_gain_p95": 1.1249,
+        "diag_basr_refine": 0.0497,
+        "diag_basr_scene": 0.8378,
+        "diag_fcsf1_beta": 0.3867,
+        "diag_fcsf2_alpha": 0.5498,
+        "diag_fcsf3_alpha": 0.3501
+      },
+      "elapsed_sec": 849.0,
+      "official_basicsr_test_log": {
+        "MaritimeHaze-test-1600": {
+          "psnr": 28.0742,
+          "ssim": 0.9545
+        }
+      }
+    },
+    "015e": {
+      "exp_name": "015e_MaritimeSFNetV2_OWHscreened_100k_B16G2",
+      "checkpoint": "experiments/015e_MaritimeSFNetV2_OWHscreened_100k_B16G2/models/net_g_latest.pth",
+      "param_key": "params_ema",
+      "n_test_paired": 1600,
+      "overall_paired_test": {
+        "psnr": 21.8076,
+        "ssim": 0.9155,
+        "psnr_p50": 21.8445,
+        "ssim_p50": 0.9343,
+        "psnr_p10": 15.2745,
+        "psnr_p90": 28.2706
+      },
+      "per_regime": {
+        "dense_seafog": {
+          "count": 362,
+          "psnr": 17.0963,
+          "ssim": 0.8379
+        },
+        "light_mist": {
+          "count": 415,
+          "psnr": 26.2123,
+          "ssim": 0.9666
+        },
+        "moderate_seafog": {
+          "count": 777,
+          "psnr": 21.3264,
+          "ssim": 0.9209
+        },
+        "near_clear_guard": {
+          "count": 46,
+          "psnr": 27.2751,
+          "ssim": 0.9756
+        }
+      },
+      "per_tier": {
+        "tierA_overcast_neutral": {
+          "count": 835,
+          "psnr": 21.6906,
+          "ssim": 0.9132
+        },
+        "tierB_mild_daylight": {
+          "count": 613,
+          "psnr": 21.5897,
+          "ssim": 0.9189
+        },
+        "tierC_medship_32_38": {
+          "count": 152,
+          "psnr": 23.3297,
+          "ssim": 0.9146
+        }
+      },
+      "per_source": {
+        "lars_v1": {
+          "count": 152,
+          "psnr": 22.0317,
+          "ssim": 0.918
+        },
+        "modd2_keyframes": {
+          "count": 34,
+          "psnr": 19.3654,
+          "ssim": 0.9016
+        },
+        "mvtd_keyframes": {
+          "count": 169,
+          "psnr": 22.078,
+          "ssim": 0.9235
+        },
+        "owh_mixed_clear": {
+          "count": 617,
+          "psnr": 23.2302,
+          "ssim": 0.9157
+        },
+        "seaships7000": {
+          "count": 174,
+          "psnr": 21.8391,
+          "ssim": 0.9183
+        },
+        "shore_livecams": {
+          "count": 29,
+          "psnr": 15.71,
+          "ssim": 0.875
+        },
+        "waterscenes_mini": {
+          "count": 125,
+          "psnr": 19.1117,
+          "ssim": 0.9129
+        },
+        "wsodd": {
+          "count": 200,
+          "psnr": 21.1302,
+          "ssim": 0.9144
+        },
+        "wutdet_partA": {
+          "count": 100,
+          "psnr": 19.5012,
+          "ssim": 0.9142
+        }
+      },
+      "internal_diagnostics_mean": {
+        "diag_basr_bias": 0.1455,
+        "diag_basr_gain": 1.2159,
+        "diag_basr_gain_p95": 1.3698,
+        "diag_basr_refine": 0.1151,
+        "diag_basr_scene": 0.9732,
+        "diag_fcsf1_beta": 0.3531,
+        "diag_fcsf2_alpha": 0.5884,
+        "diag_fcsf3_alpha": 0.4814
+      },
+      "elapsed_sec": 822.0
+    }
+  },
+  "owh_common_fair_280": {
+    "015e": {
+      "per_subset": {
+        "Dense": {
+          "n": 97,
+          "psnr": 26.5236,
+          "ssim": 0.9141
+        },
+        "Moderate": {
+          "n": 110,
+          "psnr": 29.8183,
+          "ssim": 0.9479
+        },
+        "Mist": {
+          "n": 73,
+          "psnr": 32.9097,
+          "ssim": 0.9782
+        }
+      },
+      "macro_avg": {
+        "psnr": 29.7505,
+        "ssim": 0.9467
+      },
+      "micro_avg": {
+        "n": 280,
+        "psnr": 29.4829,
+        "ssim": 0.9441
+      },
+      "elapsed_sec": 40.2
+    },
+    "019a": {
+      "per_subset": {
+        "Dense": {
+          "n": 97,
+          "psnr": 17.9508,
+          "ssim": 0.8551
+        },
+        "Moderate": {
+          "n": 110,
+          "psnr": 20.1088,
+          "ssim": 0.9012
+        },
+        "Mist": {
+          "n": 73,
+          "psnr": 24.445,
+          "ssim": 0.9563
+        }
+      },
+      "macro_avg": {
+        "psnr": 20.8349,
+        "ssim": 0.9042
+      },
+      "micro_avg": {
+        "n": 280,
+        "psnr": 20.4917,
+        "ssim": 0.8996
+      },
+      "elapsed_sec": 37.5
+    },
+    "019b": {
+      "per_subset": {
+        "Dense": {
+          "n": 97,
+          "psnr": 18.4921,
+          "ssim": 0.8596
+        },
+        "Moderate": {
+          "n": 110,
+          "psnr": 20.7305,
+          "ssim": 0.9065
+        },
+        "Mist": {
+          "n": 73,
+          "psnr": 25.1673,
+          "ssim": 0.9571
+        }
+      },
+      "macro_avg": {
+        "psnr": 21.4633,
+        "ssim": 0.9077
+      },
+      "micro_avg": {
+        "n": 280,
+        "psnr": 21.1118,
+        "ssim": 0.9034
+      },
+      "elapsed_sec": 36.6
+    }
+  },
+  "total_elapsed_sec": 1785.5
+}

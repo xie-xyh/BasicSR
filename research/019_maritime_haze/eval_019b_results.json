@@ -1,0 +1,117 @@
+{
+  "exp_name": "019b_MaritimeSFNetV2_gt512_r512_768_MaritimeHaze16k_100k_B16G1",
+  "checkpoint": "experiments/019b_MaritimeSFNetV2_gt512_r512_768_MaritimeHaze16k_100k_B16G1/models/net_g_latest.pth",
+  "param_key": "params_ema",
+  "n_test_paired": 1600,
+  "overall_paired_test": {
+    "psnr": 28.0768,
+    "ssim": 0.9545,
+    "psnr_p50": 28.3414,
+    "ssim_p50": 0.9659,
+    "psnr_p10": 22.5492,
+    "psnr_p90": 33.3885
+  },
+  "per_regime": {
+    "dense_seafog": {
+      "count": 362,
+      "psnr": 24.3977,
+      "ssim": 0.9175
+    },
+    "light_mist": {
+      "count": 415,
+      "psnr": 30.925,
+      "ssim": 0.9773
+    },
+    "moderate_seafog": {
+      "count": 777,
+      "psnr": 27.8157,
+      "ssim": 0.9576
+    },
+    "near_clear_guard": {
+      "count": 46,
+      "psnr": 35.7432,
+      "ssim": 0.9884
+    }
+  },
+  "per_tier": {
+    "tierA_overcast_neutral": {
+      "count": 835,
+      "psnr": 27.9642,
+      "ssim": 0.9533
+    },
+    "tierB_mild_daylight": {
+      "count": 613,
+      "psnr": 28.1494,
+      "ssim": 0.9577
+    },
+    "tierC_medship_32_38": {
+      "count": 152,
+      "psnr": 28.4023,
+      "ssim": 0.9485
+    }
+  },
+  "per_source": {
+    "lars_v1": {
+      "count": 152,
+      "psnr": 27.7115,
+      "ssim": 0.9575
+    },
+    "modd2_keyframes": {
+      "count": 34,
+      "psnr": 23.9981,
+      "ssim": 0.9346
+    },
+    "mvtd_keyframes": {
+      "count": 169,
+      "psnr": 29.3231,
+      "ssim": 0.9685
+    },
+    "owh_mixed_clear": {
+      "count": 617,
+      "psnr": 28.6063,
+      "ssim": 0.9488
+    },
+    "seaships7000": {
+      "count": 174,
+      "psnr": 29.5263,
+      "ssim": 0.96
+    },
+    "shore_livecams": {
+      "count": 29,
+      "psnr": 19.1553,
+      "ssim": 0.9312
+    },
+    "waterscenes_mini": {
+      "count": 125,
+      "psnr": 28.158,
+      "ssim": 0.9582
+    },
+    "wsodd": {
+      "count": 200,
+      "psnr": 27.271,
+      "ssim": 0.9554
+    },
+    "wutdet_partA": {
+      "count": 100,
+      "psnr": 26.2203,
+      "ssim": 0.9592
+    }
+  },
+  "internal_diagnostics_mean": {
+    "diag_basr_bias": 0.1083,
+    "diag_basr_gain": 1.0444,
+    "diag_basr_gain_p95": 1.1249,
+    "diag_basr_refine": 0.0497,
+    "diag_basr_scene": 0.8378,
+    "diag_fcsf1_beta": 0.3867,
+    "diag_fcsf2_alpha": 0.5498,
+    "diag_fcsf3_alpha": 0.3501
+  },
+  "elapsed_sec": 849.0,
+  "official_basicsr_test_log": {
+    "MaritimeHaze-test-1600": {
+      "psnr": 28.0742,
+      "ssim": 0.9545
+    }
+  }
+}
