@@ -1,9 +1,21 @@
-# 014 — MaritimeSFNet：面向海雾复原与下游 LoRA 域适配的空频物理对齐主干
+# 014 — 空频双域去雾网络（`MaritimeSFNet` / `ASF-Net`）架构设计
 
-> 设计文档（2026-11-27）。
+> 设计文档（2026-11-27，2026-12-03 同步更新直观模块命名）。
 > 前置依据：`research/013_owhregion/DIAGNOSIS_013_VS_011P.md`（013a/b/c 相对 011p 的五大代码级硬伤复盘）、`research/004_lowfreq/README.md`（LFM 机理与 DEConv 核响应）、`research/005_sim2real/README.md`（真实海雾偏蓝大气光与 3.8× 通道离散度差异）、`research/011_wavelet_unet/README.md`（物理散射推导框架）、`research/sota_benchmark/SOTA_2025_2026.md`（2025–2026 顶刊顶会架构共识）。
 >
-> **一句话定位**：跳过 013 止损消融，直接构建完全自主的 **3 尺度空频物理对齐主干（`MaritimeSFNet`）**——以可严格推导的物理与信号处理机制在合成 OWH 上追求超越 `011p`（DEANetV3-LFM）的高 PSNR / SSIM，同时在结构层原生解耦**领域不变纹理主干**与**物理域敏感调制接口**，为后续真实海雾无监督/弱监督 LoRA 适配提供最强预训练基座。
+> **一句话定位**：跳过 013 止损消融，直接构建完全自主的 **3 尺度无归一化空频双域去雾主干（`MaritimeSFNet`，对外统称 `ASF-Net`）**——以可严格推导的信号处理与散射恢复机制在合成 OWH 上超越 `011p`（DEANetV3-LFM），同时将“领域不变纹理主干”与“域敏感低频接口”原生解耦，为后续真实海雾微调（`PV-LoRA`）提供高保真预训练基座。
+
+### 模块直观名称与代码实现对照表
+
+| 直观模块名称 | 直观作用说明 | 对应代码类 / 配置项 |
+|---|---|---|
+| **浅层特征提取 + 多尺度原图注入** | 3×3 卷积提取浅层特征，并将 1/2、1/4 缩放原图直接注入编码层减少下采样信息损失 | `stem` + `use_mimo_input` |
+| **多方向重参数卷积**（5 分支可合并） | 训练期并行 `3×3 标准 / 1×1 逐点 / 1×3 水平差分 / 3×1 垂直差分 / 3×3 中心差分` 强化轮廓，推理期无损合并为单层 `3×3` 卷积（零额外耗时） | `AnisoRepConv3x3` (`use_cd=True`) |
+| **混合注意力残差块**（无归一化） | 串联 **通道注意力（全局池化）+ 空间注意力（7×7 卷积）+ 像素注意力（分组 7×7 深度卷积）**，门控范围 `(0, 2)`；全程不做归一化以保留画面雾浓度 | `MaritimeBlock` + `DualChannelSpatialAttention` (`channel_spatial=True`) |
+| **空频多尺度瓶颈模块** | 在 1/4 尺度串联 **傅里叶低频滤波模块**（分离平滑雾层 + `8×8/16×16` 多尺度调权）与 **十字条形大核卷积**（`1×31` 水平、`31×1` 垂直、`15×15` 团雾、`3×3` 细边） | `AnisoSpatialFreqBlock` (`PhysicsAlignedLFM` + `AnisotropicLargeKernelBlock`) |
+| **中尺度条形大核卷积** | 在 1/2 解码尺度通过 `1×15` / `15×1` 条形深度卷积扩展方向感受野 | `use_l2_aniso_lk` |
+| **高低频分离跳连模块** | 拆分编码特征为低频背景与高频细节，通过局部深度卷积 + 全局场景门控互补融合：浓雾区减少浅层低频传入，1× 全分辨率仅传高频细节 | `FrequencyConvexSkipFusion` (`scene_context=True`, `high_pass_only`) |
+| **平滑增益重建与浓雾精修头** | 预测逐像素增益与偏移：`输出 = 增益 G × 原图 I + 偏移 B`，结合全局明暗对比度区分轻/浓雾，轻雾区平滑线性起步杜绝过曝偏色 | `BoundedAffineSoftReconHead` (`symmetric_gain=True`, `scene_gate=True`) |
 
 ---
 
@@ -27,7 +39,7 @@
 
 本架构的每一项设计均建立在以下 **6 条可验证命题** 之上，并注明成立条件与数值边界。
 
-### P1. 广义海雾散射模型的有界仿射软重建定理（替代纯加性残差 `I + Δ`）
+### P1. 平滑增益重建头设计原理（替代纯加性残差 `I + Δ`）
 
 考虑带波长依赖非中性大气光 $A_c(x)$ 与空间非均匀透射率 $t_c(x) \in (t_{\min}, 1]$ 的海上大气散射模型：
 
@@ -43,7 +55,7 @@ $$\Delta_c(x) = \frac{1 - t_c(x)}{t_c(x)}\big(I_c(x) - A_c(x)\big) \tag{2}$$
 
 1. **纯加性残差的劣势**：式 (2) 将空间缓变场 $t_c(x)$ 与图像高频纹理 $I_c(x)$ **乘性耦合**；在浓雾区（$t_c \to 0.1\sim 0.3$），$I_c$ 的对比度已被压缩 $3\text{--}10\times$，纯加性残差只能靠深层非线性卷积硬拟合被压缩的对比度增量，这直接导致 013b 的 `undershoot_mse` 较 011p 偏高 48%–107%。
 2. **硬物理反演的误差爆炸**：本项目 `011`（`NEXT_RESEARCH.md` 局部散射诊断）已实测：若直接估计 $\hat{t}$ 并做除法 $\hat{J} = (I - A)/\hat{t} + A$，雾域估计误差 $\epsilon$ 会被放大为 $\epsilon/\hat{t}$（Dense 368/768 块 $\hat{t}<0.1$，直接反演 PSNR 跌至 10.43 dB）。
-3. **严格正有界仿射软重建头（Bounded Affine Soft-Reconstruction, BASR）**：结合 **AOD-Net (ICCV 2017)** 与 **DehazeFormer / gUNet (IEEE TIP 2023)** 的 Soft Reconstruction 思想，由解码器末端预测 6 通道 $(\tilde{K}_c, B_c)$，将乘性增益参数化为严格正且光滑有界的函数：
+3. **平滑增益重建头（`BoundedAffineSoftReconHead`, BASR）**：结合 **AOD-Net (ICCV 2017)** 与 **DehazeFormer / gUNet (IEEE TIP 2023)** 的 Soft Reconstruction 思想，由解码器末端预测 6 通道 $(\tilde{K}_c, B_c)$，将乘性增益参数化为严格正且光滑有界的函数：
 
 $$\hat{J}_c(x) = G_c(x)\, I_c(x) + B_c(x), \qquad G_c(x) = g_{\min} + (g_{\max} - g_{\min})\,\sigma\!\big(\tilde{K}_c(x) + b_0\big) \tag{3}$$
 
@@ -58,7 +70,7 @@ $$g_{\min} + (g_{\max} - g_{\min})\,\sigma(b_0) = 1 \iff \sigma(b_0) = \frac{1 -
 
 ---
 
-### P2. 多尺度下采样的尺度-频带对齐定理（为何必须回归 3 尺度 1/4 瓶颈）
+### P2. 3 尺度 1/4 瓶颈与低频滤波截止对齐原则（为何采用 3 尺度 1/4 瓶颈）
 
 设输入图像分辨率为 $H \times W$，原图 Nyquist 频率为 $N_1 = \min(H, W)/2$。经过 $L$ 次 stride-2 下采样（总倍率 $s = 2^L$）后，瓶颈特征尺寸为 $H_s \times W_s = (H/s) \times (W/s)$，其特征域 Nyquist 频率为 $N_s = N_1 / s$。
 
@@ -80,7 +92,7 @@ $$c_{\text{img}} = \frac{c_f}{s}, \qquad \Omega_{\text{2D}} = \pi\, c_{\text{img
 
 ---
 
-### P3. 海事场景各向异性大核先验与空频双域瓶颈（替代 `RegionContext`）
+### P3. 空频多尺度瓶颈：十字条形大核卷积 + 傅里叶低频滤波（替代 `RegionContext`）
 
 在海上水平视场（相机俯仰角接近 $0^\circ$）中，平坦海面与海雾层的景深场 $d(x, y)$ 具有显著的空间各向异性：
 
@@ -88,17 +100,17 @@ $$\left|\frac{\partial d}{\partial y}\right| \gg \left|\frac{\partial d}{\partia
 
 即沿水平海天线/等距水面条带景深近似分段常数，而沿垂直方向（天空 → 海天线 → 近景海面）呈强烈连续梯度。本项目 `color_headroom_internal60.csv` 已从数据侧证实：仅在 013a 输出上叠加沿高度 $y$ 线性变化的仿射校正，即可在 Dense / Mist / Moderate 上额外提升 **+2.73 / +3.09 / +2.46 dB**。
 
-因此，在 1/4 瓶颈（128×128）上彻底删除无位置偏置的点积注意力 `RegionContext`（其在 004b 与 013 中两次被证伪会导致天空/白墙跨区暗斑），改用 **空频双域各向异性瓶颈（Anisotropic Spatial-Frequency Bottleneck, ASFB）**，包含两条严格互补且均零初始化的受控通路：
+因此，在 1/4 瓶颈（128×128）上彻底删除无位置偏置的点积注意力 `RegionContext`（其在 004b 与 013 中两次被证伪会导致天空/白墙跨区暗斑），改用 **空频多尺度瓶颈模块（`AnisoSpatialFreqBlock`, ASFB）**，包含两条严格互补且均零初始化的受控通路：
 
-1. **空域多向大核通路（Anisotropic Omni-Kernel, 借鉴 OKNet AAAI 2024 & ConvIR TPAMI 2024）**：
+1. **十字条形大核卷积通路（`AnisotropicLargeKernelBlock`, 借鉴 OKNet AAAI 2024 & ConvIR TPAMI 2024）**：
    将瓶颈特征经 $1\times 1$ 投影后均分为 4 组通道，并行施加四种深度可分离大核卷积：
    - **水平条形大核 $1 \times 31$**：沿水平海天线与水岸线聚合等深度统计（1/4 尺度上物理跨度 $31 \times 4 = 124\text{ px}$），稳健区分“局部白帆/白船”与“整条海雾带”；
    - **垂直条形大核 $31 \times 1$**：沿天空→海天线→近海面直接建模纵向雾度与大气光梯度；
    - **中等方形大核 $15 \times 15$**：建模团块状非均匀海雾（物理跨度 $60\text{ px}$）；
-   - **局部核 $3 \times 3$**：保住前景船体、桅杆与建筑边界的局部连续性。
+   - **局部卷积 $3 \times 3$**：保住前景船体、桅杆与建筑边界的局部连续性。
    四路拼接后经零初始化 $1 \times 1$ 投影与残差相加。卷积天然具备**平移等变性与距离局部平滑先验**，从数学构造上杜绝无位置编码自注意力的跨图色调污染。
-2. **频域多尺度低频调制通路（Multi-Scale LFM, MS-LFM，升级自 004a LFM，呼应 AdaIR ICLR 2025 / SFMN TIP 2025）**：
-   在 1/4 瓶颈（$s=4$）按物理频率 $c_{\text{img}} = 0.025$（即 $c_f = 0.10$，略宽于 0.08 以覆盖海雾低-中低频边缘）提取软低通分量 $X_{\text{low}}$，同时从 **`8×8`（全局色调网格）与 `16×16`（区域雾团网格）** 双尺度自适应平均池化拼接预测平滑 FiLM 调制场 $(\gamma, \beta)$：
+2. **傅里叶低频滤波模块（`PhysicsAlignedLFM`, MS-LFM，升级自 004a LFM，呼应 AdaIR ICLR 2025 / SFMN TIP 2025）**：
+   在 1/4 瓶颈（$s=4$）按物理频率 $c_{\text{img}} = 0.025$（即 $c_f = 0.10$，略宽于 0.08 以覆盖海雾低-中低频边缘）提取软低通分量 $X_{\text{low}}$，同时从 **`8×8`（全局色调网格）与 `16×16`（区域雾团网格）** 双尺度自适应平均池化拼接预测平滑调制场 $(\gamma, \beta)$：
 
    $$X_{\text{out}} = X + \gamma(X_{\text{pool},8}, X_{\text{pool},16}) \odot X_{\text{low}} + \beta(X_{\text{pool},8}, X_{\text{pool},16}) \tag{7}$$
 
@@ -106,11 +118,11 @@ $$\left|\frac{\partial d}{\partial y}\right| \gg \left|\frac{\partial d}{\partia
 
 ---
 
-### P4. 低频深层主导的频分凸跳连（FCSF，替代非凸 `HazeConditionedFusion`）
+### P4. 高低频分离跳连模块（`FrequencyConvexSkipFusion`, FCSF，替代非凸 `HazeConditionedFusion`）
 
 对同尺度编码特征 $F_{\text{enc}}$ 与解码特征 $F_{\text{dec}}$，通过可逆分解算子 $\mathcal{L}(\cdot)$（例如 stride-2 平均池化再双线性上采样，比 013 的 5×5 box filter 更平滑且低频截断更干净）拆分为低频基底与细节分量 $F = F^L + F^H$，其中 $F^L = \mathcal{L}(F),\; F^H = F - F^L$。
 
-为阻断浅层未去雾特征 $F_{\text{enc}}^L$ 对深层已去雾特征 $F_{\text{dec}}^L$ 的直流污染，同时避免 012b 中无界门控的发散风险，定义 **频分凸跳连融合（Frequency-Decoupled Convex Skip Fusion, FCSF）**：
+为阻断浅层未去雾特征 $F_{\text{enc}}^L$ 对深层已去雾特征 $F_{\text{dec}}^L$ 的直流污染，同时避免 012b 中无界门控的发散风险，定义 **高低频分离跳连模块（`FrequencyConvexSkipFusion`, FCSF）**：
 
 $$F_{\text{fuse}} = \text{Conv}_{1\times 1}\!\Big(\underbrace{(1 - \alpha)\odot F_{\text{dec}}^L + \alpha \odot F_{\text{enc}}^L}_{\text{低频严格凸组合},\;\alpha\in(0,1)} + F_{\text{dec}}^H + \beta \odot F_{\text{enc}}^H\Big) \tag{8}$$
 
@@ -127,13 +139,13 @@ $$F_{\text{fuse}} = \text{Conv}_{1\times 1}\!\Big(F_{\text{dec}} + \alpha \odot 
 
 ---
 
-### P5. 结构重参数化局部块 + 块内轻量双域通道注意力（兼顾 8k 快速起飞与推理轻量）
+### P5. 多方向重参数卷积 + 混合注意力残差块（兼顾 8k 快速起飞与推理轻量）
 
 综合 `004_lowfreq §8`（DEConv 五分支健康且随深度增强）、**RepVGG (CVPR 2021)**、**NAFNet (ECCV 2022)** 与 **OKNet (AAAI 2024)**：
 
-- **4 分支各向异性重参数化卷积（AnisoRepConv3×3）**：在每个基础残差块的首层，并行布置 `Plain 3×3` + `Horizontal Diff 1×3` + `Vertical Diff 3×1` + `Pointwise 1×1`（相比 DEConv 去掉了 2 个全 3×3 差分分支，训练参数比 DEConv 少 **52%**，同时显式保留了 004 §8 观测到的海事水平/垂直方向梯度先验）；前向合并为**单个标准密集 3×3 卷积**（Tensor Core 算术强度满载），推理与下游 LoRA 部署时**可严格无损折叠为单层 `nn.Conv2d(C, C, 3, padding=1)`**。
-- **去除全网 `scale=0.1` 死缩放**：基础局部残差块恢复标准恒等残差连接（`x + conv2(gelu(rep_conv1(x)))`），避免 8k 早期梯度被压缩 10 倍；仅对瓶颈新增的全局分支（MS-LFM、Aniso-LK）保留严格零初始化。
-- **瓶颈块内轻量双域注意力（ECA/GAP + 7×7 空间门控）**：在 1/4 瓶颈的 8 个基础块中均配备极轻量的 GAP 通道注意力 + 7×7 空间注意力（不破坏特征均值：采用残差门控或乘性标定 $1 + \tanh(\cdot)$ 形式，保留全局 DC 统计），每层皆具备全图通道色平衡能力。
+- **多方向重参数卷积（`AnisoRepConv3x3`）**：在每个基础残差块的首层，并行布置 `3×3 标准卷积` + `1×3 水平差分卷积` + `3×1 垂直差分卷积` + `1×1 逐点卷积`（`014d` 起补回 `3×3 中心差分卷积`，构成 5 分支可合并结构）；前向合并为**单个标准密集 3×3 卷积**（Tensor Core 算术强度满载），推理与下游 LoRA 部署时**可严格无损折叠为单层 `nn.Conv2d(C, C, 3, padding=1)`**。
+- **去除全网 `scale=0.1` 死缩放**：基础局部残差块恢复标准恒等残差连接（`x + conv2(gelu(rep_conv1(x)))`），避免 8k 早期梯度被压缩 10 倍；仅对瓶颈新增的全局分支（傅里叶低频滤波、十字条形大核）保留严格零初始化。
+- **混合注意力残差块（通道注意力 + 空间注意力 + 像素注意力）**：在 1/4 瓶颈的 8 个基础块中均配备极轻量的通道注意力（全局平均池化）+ 空间注意力（7×7 卷积）+ 像素注意力（分组 7×7 深度卷积），采用乘性门控 $2\sigma(\cdot)\in(0,2)$ 形式且全程不做归一化，完整保留全局雾度统计与通道色平衡能力。
 
 ---
 
@@ -232,11 +244,11 @@ $$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{full}}(\hat{J}, J) + \lambda_{
 
 | 参数组 | 对应模块 | 合成预训练后操作 | 物理职责（真实海雾 LoRA 阶段） |
 |---|---|---|---|
-| **纹理结构主干** | `stem`, `enc1/2`, `dec1/2`, `bot_blocks` 局部 3×3 卷积 | **重参数化折叠后完全冻结** | 保护合成域学到的船体/海浪/边缘先验，防止真实弱监督下放大噪声与合成域遗忘 |
-| **挂载位 ①：频域大气光调制** | `ASFB.ms_lfm.mod`（双尺度 8×8/16×16 调制器） | 注入低秩 LoRA ($r=8\text{--}16$) | 在 1/4 特征空间逐通道、空间平滑地校准真实海雾偏蓝大气光 $A_c(x)$ 与全局色偏 |
-| **挂载位 ②：各向异性雾度梯度** | `ASFB.aniso_lk.{in_proj, out_proj}` | 注入低秩 LoRA ($r=8$) | 适配真实海面与合成深度管线在非均匀雾团/纵向雾度梯度分布上的差异 |
-| **挂载位 ③：跳连通道放行门** | `fcsf{1,2,3}.gate` & `out_proj` | 注入低秩 LoRA ($r=4\text{--}8$) | 调节真实雾图高保留度通道（3.8× 离散度）进入解码器的低/高频权重比例 |
-| **挂载位 ④：物理仿射重建头** | `basr_head`（预测 $\tilde{K}_c, B_c$） | 注入低秩 LoRA ($r=4\text{--}8$) | 直接在像素级逐通道校准真实雾的乘性对比度增益 $1/t_c$ 与残留色偏，配合 `ChromaPreserveLoss`（005d）防止色相旋转 |
+| **纹理结构主干** | `stem`, `enc1/2`, `dec1/2`, 瓶颈局部 3×3 卷积 | **重参数化合并后完全冻结** | 保护合成域学到的船体/海浪/边缘先验，防止真实弱监督下放大噪声与合成域遗忘 |
+| **挂载位 ①：傅里叶低频滤波模块** | `ASFB.ms_lfm.mod`（双尺度 8×8/16×16 调制器） | 注入低秩 LoRA ($r=8\text{--}16$) | 在 1/4 特征空间逐通道、空间平滑地校准真实海雾偏蓝大气光 $A_c(x)$ 与全局色偏 |
+| **挂载位 ②：十字条形大核卷积** | `ASFB.aniso_lk.{in_proj, out_proj}` | 注入低秩 LoRA ($r=8$) | 适配真实海面与合成深度管线在非均匀雾团/纵向雾度梯度分布上的差异 |
+| **挂载位 ③：高低频分离跳连模块** | `fcsf{1,2,3}.gate` & `out_proj` | 注入低秩 LoRA ($r=4\text{--}8$) | 调节真实雾图高保留度通道（3.8× 离散度）进入解码器的低/高频权重比例（注：在 `PV-LoRA` 中进一步冻结 `fcsf1` 仅适配 `fcsf2/3`） |
+| **挂载位 ④：平滑增益重建头** | `basr_head`（预测 $\tilde{K}_c, B_c$） | 注入低秩 LoRA ($r=4\text{--}8$)（注：`PV-LoRA` 中冻结以防全秩退化） | 逐通道校准真实雾的对比度增益与残留色偏 |
 
 > 工程约定：`MaritimeSFNet` 需提供 `fold_reparam()`（无损合并 `AnisoRepConv3×3`）与 `iter_lora_target_modules()` 接口，后续 `015` 真实海雾 LoRA 阶段可直接按模块组注入 ConvLoRA，并做“四接口定位 LoRA vs 全网均匀 LoRA vs 图像空间 FreqDA”的顶会级消融对照（直接对标 BiLaLoRA CVPR 2026）。
 
@@ -360,7 +372,7 @@ bash research/014_maritime_sfnet/tools/launch_probe.sh 0 research/014_maritime_s
 
 针对上述两条定量瓶颈，`014d` 在严格保持 `014a/b/c` 权重向后兼容与 `fold_reparam()` + 4 组 LoRA 解耦的前提下，实施五项精准升级：
 
-### 8.1 Proposition P1-v2：$C^2$ 零曲率非对称双曲正切 BASR + 场景对比度门控
+### 8.1 平滑增益重建头改进：对称平滑双曲正切增益 + 全局对比度门控（Proposition P1-v2）
 
 将式 (3) 中的凸 sigmoid 增益替换为以恒等点 $k=0$ 为拐点的分段非对称 $\tanh$ 映射（取 $g_{\min}=0.5,\; g_{\max}=4.0 \implies a_+ = g_{\max}-1 = 3.0,\; a_- = 1-g_{\min} = 0.5$）：
 
@@ -378,11 +390,11 @@ $$G_{\text{sym}}(k) = \begin{cases} 1 + a_+\,\tanh\!\left(\dfrac{k}{a_+}\right),
 
 | 升级项 | 对应参数开关 | 靶向解决的瓶颈 | 额外折叠参数 / 推理开销 |
 |---|---|---|---|
-| **① 5 分支含中心差分重参数化 (`Rep5-CD`)** | `use_cd: true` | `mid_mse`（+0 DC 增益、各向同性中频带通） | **+0.00M / +0.00G**（推理完全折叠！） |
-| **② 瓶颈分组 7×7 逐通道空间注意 (`DCA-PA`)** | `channel_spatial_attn: true` | `mid_mse` & 船体/水岸边缘分离（残差式 `p1 + pa(x, p1)` 无死锁） | +0.114M / +1.87G |
-| **③ $C^2$ 零曲率 BASR + 场景对比度门控** | `basr_symmetric: true`, `basr_scene_gate: true`, `basr_g_max: 4.0` | 三子集 `overshoot_mse`（−21%~31% 目标）& Mist `light_haze` | +0.001M / +0.00G |
-| **④ 全局场景感知 FCSF + 中性偏置** | `fcsf_scene_context: true`, `fcsf_alpha_bias: -1.2` | Mist 轻雾色调保真（全局雾度自适应放行 `α`） | +0.025M / +0.00G |
-| **⑤ 1/2 尺度中频 `AnisoLK(15,7)` + 纯 `MIMO` 输入** | `use_l2_aniso_lk: true`, `use_mimo_input: true`, `use_deep_supervision: false` | 0.02–0.15 Nyquist（14–30 px 物理跨度）& Mist `low_mse`（去除深监督干扰） | +0.018M / +1.18G |
+| **① 多方向重参数卷积（5 分支含中心差分）** | `use_cd: true` | `mid_mse`（+0 DC 增益、中频轮廓带通） | **+0.00M / +0.00G**（推理完全合并！） |
+| **② 混合注意力残差块（补充像素注意力：分组 7×7 深度卷积）** | `channel_spatial_attn: true` | `mid_mse` & 船体/水岸边缘分离（残差式 `p1 + pa(x, p1)` 无死锁） | +0.114M / +1.87G |
+| **③ 平滑增益重建头 + 全局对比度门控** | `basr_symmetric: true`, `basr_scene_gate: true`, `basr_g_max: 4.0` | 三子集 `overshoot_mse`（−21%~31% 目标）& Mist 轻雾保真 | +0.001M / +0.00G |
+| **④ 高低频分离跳连模块（加全局场景感知与中性偏置）** | `fcsf_scene_context: true`, `fcsf_alpha_bias: -1.2` | Mist 轻雾色调保真（全局雾度自适应放行 `α`） | +0.025M / +0.00G |
+| **⑤ 中尺度条形大核卷积 (`15×1/1×15`) + 多尺度原图注入** | `use_l2_aniso_lk: true`, `use_mimo_input: true`, `use_deep_supervision: false` | 0.02–0.15 Nyquist（14–30 px 物理跨度）& Mist `low_mse`（去除深监督干扰） | +0.018M / +1.18G |
 
 为严格分离“纯架构靶向修复”与“对齐 DEA `(4,4,8)` 深度”的各自因果贡献，设计两组并行 8k 探针（均保持有效总 batch=16、`save_checkpoint_freq: 2000`）：
 

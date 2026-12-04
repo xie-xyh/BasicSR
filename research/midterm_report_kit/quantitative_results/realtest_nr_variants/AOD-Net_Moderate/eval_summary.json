@@ -1,0 +1,13 @@
+{
+  "method": "AOD-Net_Moderate",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/AOD-Net/Moderate/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "43c2126767b4b8792362b5839001a22c5293ef7474ce17f453abefe020316b45",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 1.7419614760225373,
+  "NIQE": 5.898064125001023,
+  "BRISQUE": 44.75865380859375,
+  "MUSIQ": 55.40963053894043,
+  "MANIQA": 0.3804078061878681,
+  "CLIP_IQA": 0.4947153771519661
+}

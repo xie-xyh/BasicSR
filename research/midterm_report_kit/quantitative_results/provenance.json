@@ -1,0 +1,8 @@
+{
+  "synthetic": "visual_comparisons/metrics/{Dense,Moderate,Mist}_common_fair.csv and common_lora/*/eval_summary.json",
+  "real_baselines": "quantitative_results/realtest_nr*/**/eval_summary.json; six metrics re-evaluated on native RGB images",
+  "real_multi_density": "AOD-Net, GridDehazeNet, FFA-Net and Dehamer = macro mean of Dense/Moderate/Mist model results",
+  "real_own": "quantitative_results/own_real/*.json",
+  "real_hazy": "research/017_maritime_lora/README.md, Real-Test 500-image baseline table",
+  "aggregation": "synthetic = separate per-subset arithmetic means plus macro-mean reference; real = arithmetic mean over 500 images"
+}

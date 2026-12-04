@@ -1,0 +1,13 @@
+{
+  "method": "Dehamer_Moderate",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/Dehamer/Moderate/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "43c2126767b4b8792362b5839001a22c5293ef7474ce17f453abefe020316b45",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 1.4037379025528463,
+  "NIQE": 4.956230073988055,
+  "BRISQUE": 41.86087841796875,
+  "MUSIQ": 52.27141431427002,
+  "MANIQA": 0.327879356533289,
+  "CLIP_IQA": 0.42513130924105647
+}

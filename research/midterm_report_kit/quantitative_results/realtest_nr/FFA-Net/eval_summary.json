@@ -1,0 +1,13 @@
+{
+  "method": "FFA-Net",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/FFA-Net/Dense/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "661c31a36b4cca4817184ebb6fbc572e05dfd56527058fabcec3f67b3358fb85",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 2.104938064625074,
+  "NIQE": 5.25398203197202,
+  "BRISQUE": 41.31635888671875,
+  "MUSIQ": 51.22781702041626,
+  "MANIQA": 0.325085871681571,
+  "CLIP_IQA": 0.4246792331635952
+}

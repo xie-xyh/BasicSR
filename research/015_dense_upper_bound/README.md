@@ -14,18 +14,18 @@
 | 探针臂 | 运行设备 | 架构变量 | 数据 / 损失变量 | 核心科学问题 |
 |---|---|---|---|---|
 | 参照基线 `014d@8k` | `d533`（已完成） | `MaritimeSFNet` (`3,3,8`, `basr_g_max=4.0`) | `v2` 标准清单 + `use_rot=true` + `L1+FFT+Grad` | Dense **21.9290 / 0.8894**、Mist **26.7390 / 0.9594**、Moderate **24.9567 / 0.9294** |
-| **`015a` (`probe_015a_axial_basr`)** | `d533` **GPU 0** | `014d` + **`AxialGlobalProfile`**（100% 全图宽/高 1D 轴向全局调制）+ **`basr_g_max=6.0`** + **`basr_refine=true`**（增益门控浓雾精修头） | **与 `014d` 100% 严格一致** | 严格同 `v2` 协议下，100% 轴向全局上下文 + 放宽 $C^2$ 浓雾增益 + 高增益雾噪精修能否净推高浓雾架构上限？ |
-| **`015b` (`probe_015b_maritime_recipe`)** | `d533` **GPU 1** | **与 `014d` 100% 严格一致** | **`use_rot=false`**（保海事天空→海天线→海面垂直梯度先验）+ **`BandBalancedFFTLoss`**（`011q` 实证全三子集增益）+ **`train_manifest_dense322.txt`**（Dense:Mod:Mist = 3:2:2 难样本聚焦） | 固定 `014d` 架构不变，修复旋转破坏海事各向异性 + 低频均衡频域监督 + 浓雾聚焦采样能带来多大浓雾提分且不伤轻雾？ |
+| **`015a`** (`probe_015a_axial_basr`) | `d533` **GPU 0** | `014d` + **全图行列感知模块（`AxialGlobalProfile`）** + **平滑增益上限放宽（`basr_g_max=6.0`）与浓雾残差精修头（`basr_refine=true`）** | **与 `014d` 100% 严格一致** | 严格同 `v2` 协议下，100% 全图行列视野 + 放宽平滑增益上限 + 高增益雾噪精修能否净推高浓雾架构上限？ |
+| **`015b`** (`probe_015b_maritime_recipe`) | `d533` **GPU 1** | **与 `014d` 100% 严格一致** | **`use_rot=false`**（保海事天空→海天线→海面垂直梯度先验）+ **`BandBalancedFFTLoss`**（`011q` 实证全三子集增益）+ **`train_manifest_dense322.txt`**（Dense:Mod:Mist = 3:2:2 难样本聚焦） | 固定 `014d` 架构不变，修复旋转破坏海事各向异性 + 低频均衡频域监督 + 浓雾聚焦采样能带来多大浓雾提分且不伤轻雾？ |
 
-### `015a` 两项架构升级的数学与兼容性约束
+### `015a` 两项架构升级的直观原理与兼容性约束
 
-1. **`AxialGlobalProfile`（`use_axial_global: true`, `axial_kernel: 7`）**：
-   - 将 P3 的有限条形大核（`31×4 = 124 px`）推广至 **100% 全图宽 & 全图高**，同时避开 `RegionContext` / `MDTA` 的无序空间混合暗斑；
-   - 行分支聚合每行全宽 `mean + amax` 经 1D 深度卷积沿高度 $y$ 建模“天空→海天线→海面”全局雾度剖面；列分支聚合每列全高 `mean + amax` 沿宽度 $x$ 建模横向雾团与船体分布；
-   - 无归一化（保 DC）、乘性增益严格有界于 $2\sigma(\cdot) \in (0, 2)$、末层严格零初始化（初始恒等误差 `0.00e+00`），并自动注册至 `iter_lora_target_modules()['axial_global']` 供后续真实海雾 LoRA 挂载。
-2. **放宽 $C^2$ BASR 浓雾上限（`basr_g_max: 6.0`）+ 增益门控浓雾精修（`basr_refine: true`）**：
-   - $C^2$ 零曲率对称 `tanh` 在原点满足 $G'(0)=1, G''(0)=0$（与 $g_{\max}$ 无关），将 `basr_g_max` 从 `4.0` 放宽至 `6.0` 可覆盖更深浓雾（$t \ge 0.167$）而不引入轻雾 Jensen 过冲；
-   - 在仿射初恢复 $J_{\text{affine}} = G \odot I + B$ 后引入受浓雾增益门控 $w_{\text{dense}} = \sigma(2(\bar{G} - 1.5))$ 调节的轻量 2 层零初始化残差精修，定向抑制高增益浓雾区的 8-bit 量化台阶与雾-噪耦合伪影（呼应 HNDiff ECCV 2026）；
+1. **全图行列感知模块（`AxialGlobalProfile`，`use_axial_global: true`, `axial_kernel: 7`）**：
+   - 将条形大核卷积的有限局部跨度（`31×4 = 124 px`）推广至 **100% 全图宽 & 全图高视野**，同时避开无位置编码自注意力的暗斑问题；
+   - 按行全局聚合每行全宽 `mean + amax` 经一维深度卷积沿高度 $y$ 建模“天空→海天线→海面”纵向雾度梯度；按列全局聚合每列全高 `mean + amax` 沿宽度 $x$ 建模横向雾团与船体分布；
+   - 无归一化（保雾度均值）、乘性门控严格有界于 $2\sigma(\cdot) \in (0, 2)$、末层严格零初始化（初始恒等误差 `0.00e+00`），并自动注册至 `iter_lora_target_modules()['axial_global']` 供后续真实海雾微调挂载。
+2. **平滑增益重建上限放宽（`basr_g_max: 6.0`）+ 浓雾残差精修头（`basr_refine: true`）**：
+   - 对称平滑 `tanh` 曲线在轻雾恒等原点保持零曲率平滑线性起步（$G'(0)=1, G''(0)=0$），将 `basr_g_max` 从 `4.0` 放宽至 `6.0` 可覆盖更深浓雾（$t \ge 0.167$）而不引入轻雾过曝偏色；
+   - 在初重建 $J_{\text{affine}} = G \odot I + B$ 后引入受增益门控 $w_{\text{dense}} = \sigma(2(\bar{G} - 1.5))$ 调节的轻量 2 层零初始化残差精修，高增益浓雾区自动开启，定向抑制 8-bit 量化台阶与雾噪耦合伪影（呼应 HNDiff ECCV 2026）；
    - 新增标量诊断 `diag_basr_gain_p95`（95 分位增益）与 `diag_basr_refine` 同步进入 TensorBoard / SwanLab；
    - **向后兼容硬要求**：全部新开关默认 `False`，`014a–014e` 及正在 `hust` 上训练的 `014d` 100k 权重与前向输出逐比特不变。
 
@@ -95,8 +95,8 @@
 
 ## 4. 正式 100k 终版主干晋级占号：`015e`（方案 1，面向 *Ocean Engineering* 公平主表完全体）
 
-- **定位**：围绕 **`015e_MaritimeSFNetV2_OWHscreened_100k_B16G2`** 作为本篇海事去雾论文（目标 *Ocean Engineering*）的最终主干架构与公平训练范式：
-  - **架构**：完整 `MaritimeSFNet-V2`（`014d` + `AxialGlobalProfile` + $C^2$ `BASR(g_max=6.0, refine=true)`，7.931M 训练 / 4.648M 折叠）；
+- **定位**：围绕 **`015e_MaritimeSFNetV2_OWHscreened_100k_B16G2`** 作为空频双域去雾网络（`ASF-Net` / `MaritimeSFNet-V2`）的最终主干架构与公平训练范式：
+  - **架构**：完整 `ASF-Net`（`014d` + **全图行列感知模块** `AxialGlobalProfile` + **平滑增益重建与浓雾精修头** `basr_g_max=6.0, basr_refine=true`，7.931M 训练 / 4.648M 合并）；
   - **公平训练范式（方案 1）**：严格采用原始 **1:1:1 冻结 `v2` 训练清单（移除 `dense322` 重采样，杜绝主表采样分布争议）** + 海事方向一致性（`use_rot: false, use_hflip: true`）+ `BandBalancedFFTLoss(low_weight=0.00607, cutoff=0.02)`；
   - **配置与评测**：训练配置 `options/train/MaritimeSFNet/train_MaritimeSFNet_015e_owh_100k_ddp.yml`，官方 2,711 图终评配置 `options/test/MaritimeSFNet/test_MaritimeSFNet_015e_owh_official.yml`；
   - **硬件预检与运行规范（`d533` 双 RTX 3090 DDP，`bs=8/GPU`，有效 batch 16）**：

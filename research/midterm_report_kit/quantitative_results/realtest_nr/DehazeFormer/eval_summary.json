@@ -1,0 +1,13 @@
+{
+  "method": "DehazeFormer",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/DehazeFormer/Real-Test/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "43c2126767b4b8792362b5839001a22c5293ef7474ce17f453abefe020316b45",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 1.8566424334028566,
+  "NIQE": 4.571718256535829,
+  "BRISQUE": 32.63176904296875,
+  "MUSIQ": 51.867873233795166,
+  "MANIQA": 0.33361111910641195,
+  "CLIP_IQA": 0.3738458221256733
+}

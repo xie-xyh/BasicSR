@@ -1,0 +1,30 @@
+{
+  "exp_name": "017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1",
+  "ckpt": "experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth",
+  "n_real": 500,
+  "FADE": 2.4014,
+  "NIQE": 5.2315,
+  "BRISQUE": 40.8147,
+  "NIQE_640w": 5.4993,
+  "BRISQUE_640w": 26.18,
+  "MUSIQ": 54.567,
+  "MANIQA": 0.3703,
+  "CLIP_IQA": 0.4343,
+  "smooth_hf": 1.5451,
+  "smooth_hf_ratio_vs_base": 1.0274,
+  "P_hazy": 0.8866,
+  "P_clean": 0.0115,
+  "P_art": 0.1019,
+  "delta_l1_vs_base": 0.005,
+  "dark_clip_pct": 0.429,
+  "sat_mean": 0.1149,
+  "rgb_shift": [
+    -0.0052,
+    -0.0042,
+    -0.0037
+  ],
+  "syn_dense_v2_n": 94,
+  "syn_dense_psnr": 26.8491,
+  "syn_dense_ssim": 0.9129,
+  "syn_dense_delta_psnr": -0.1047
+}

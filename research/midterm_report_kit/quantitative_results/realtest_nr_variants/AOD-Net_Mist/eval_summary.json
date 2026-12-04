@@ -1,0 +1,13 @@
+{
+  "method": "AOD-Net_Mist",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/AOD-Net/Mist/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "43c2126767b4b8792362b5839001a22c5293ef7474ce17f453abefe020316b45",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 2.3619540550215117,
+  "NIQE": 5.8298700747221375,
+  "BRISQUE": 46.69889306640625,
+  "MUSIQ": 52.82925262069702,
+  "MANIQA": 0.3732239552438259,
+  "CLIP_IQA": 0.46676899048686027
+}

@@ -1,0 +1,13 @@
+{
+  "method": "Dehamer",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/Dehamer/Dense/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "43c2126767b4b8792362b5839001a22c5293ef7474ce17f453abefe020316b45",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 1.0253146817212122,
+  "NIQE": 4.857082353398304,
+  "BRISQUE": 40.85140771484375,
+  "MUSIQ": 51.80845743560791,
+  "MANIQA": 0.3163209958672524,
+  "CLIP_IQA": 0.42399570102989675
+}

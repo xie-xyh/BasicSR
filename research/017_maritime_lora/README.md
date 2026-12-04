@@ -1,6 +1,6 @@
-# 017 — MaritimeSFNet-LoRA：面向真实海雾无参考指标突破的多方案自动探索
+# 017 — 低频残雾微调框架（`PV-LoRA` / `MaritimeLoRA`）：面向真实海雾的跨域适配与多方案探索
 
-> **研究目标**：以合成 OWH 上 100k 预训练的高精度 `MaritimeSFNet`（当前先用 `014d`，后续无缝迁移至 `015e`）为冻结基座，借助非配对真实海雾/清晰数据（`OWI` 零泄漏真实雾池 + `OWH/Unpaired/train/clean` 真实清海池）与多种 LoRA/损失范式（`016a/haze_prompt.pth` + BiLaLoRA H2C + 非配对真实 NSS/VGG 统计对齐 + CoA/BiProLoRA 双域回放 + 物理接口定位），在 **`OWH/real-test`（500 张真实海雾）** 上全面突破 **FADE↓ / NIQE↓ / BRISQUE↓**，同时维持 **MUSIQ / MANIQA / CLIP-IQA** 与无偏色自然观感，并守住合成域防遗忘底线。
+> **研究目标**：以合成 OWH 上 100k 预训练的空频双域去雾主干 `ASF-Net`（先用 `014d`，终版迁移至 `015e`）为冻结基座，借助非配对真实海雾/清晰数据与低频微调机制（最终定型为**严格冻结高频路径 + 卷积低秩微调层 + 低频残雾校准头**的 `PV-LoRA` 框架），在 **`OWH/real-test`（500 张真实海雾）** 上全面突破 **FADE↓ / NIQE↓ / BRISQUE↓**，同时维持 **MUSIQ / MANIQA / CLIP-IQA** 与零颗粒、无偏色自然观感，并守住合成域防遗忘底线。
 
 ---
 
@@ -17,12 +17,20 @@
 
 ---
 
-## 2. 架构与工程实现
+## 2. 架构与工程实现（含直观名称对照）
+
+| 直观模块 / 约束名称 | 直观作用说明 | 代码实现 / 配置键 |
+|---|---|---|
+| **卷积低秩微调层** | 仅挂载在**傅里叶低频滤波**、**十字条形大核**与**中深层跳连**上，支持一键开关、推理期无损合并 | `ConvLoRA2d` (`disable_lora()`, `merge_lora()`) |
+| **低频残雾校准头** | `8×8 + 16×16` 双尺度粗网格预测平滑校准强度，实现暗部保护、无偏色的残余白雾消除，物理隔绝高频颗粒 | `ResidualVeilCalibrator` (`lowfreq_physics_veil`) |
+| **语义去雾引导** | 同场景配对 + 雾/清/伪影三类识别，杜绝蓝天偏色捷径与沙砾噪点 | `016d-CoOp3` + `CLIPHazePromptLoss(binary_hc_ce=True)` |
+| **多尺度结构保持约束** | CLIP-RN101 5 尺度特征通道余弦对齐，放行去雾对比度增强同时锁住船体与岸线几何 | `CLIPRN101PerceptualLoss(loss_type='cosine')` |
+| **平滑区防颗粒与防偏色约束** | 仅抑制天空海面平滑区高频噪点、放行船体细节，并约束 RGB 中性偏色 | `AntiGrainGuardLoss(smooth_only_hf=True, neutral_shift_weight=8.0)` |
 
 - **网络**：`basicsr/archs/maritime_lora_arch.py`（`MaritimeLoRANet`）
-  - 加载 `014d`（或 `015e`）`params_ema` → 执行 `fold_reparam()` 无损折叠全部 5 分支 `AnisoRepConv3×3` → 完全冻结 4.555M 主干；
-  - 注入零初始化 `ConvLoRA2d`（step 0 严格恒等 `0.00e+00`，支持 `disable_lora()` 零显存开销计算冻结参考 $z_0=F_0(x)$，支持 `merge_lora()` 推理期零额外耗时合并）；
-  - 原生支持 5 种挂载模式对照：`physics_4groups`（Ours 物理四接口）、`physics_gated`（BiLaLoRA 式可学习模块门控）、`dual_lora`（PiSA-SR 式色调/细节双 LoRA）、`full_plus_physics`（物理接口 + 解码器轻量适配）、`uniform_all`（全网均匀 LoRA 消融对照）。
+  - 加载 `014d`（或 `015e`）`params_ema` → 执行 `fold_reparam()` 无损合并全部 5 分支**多方向重参数卷积**（`AnisoRepConv3x3`）→ 完全冻结主干（`015e` 折叠后 4.65M）；
+  - 注入零初始化**卷积低秩微调层**（`ConvLoRA2d`，step 0 严格恒等 `0.00e+00`，支持 `disable_lora()` 零显存开销计算冻结参考 $z_0=F_0(x)$，支持 `merge_lora()` 推理期零额外耗时合并）；
+  - 原生支持多种挂载模式对照：`physics_4groups`（四低频接口）、`physics_gated`（可学习模块门控）、`dual_lora`（色调/细节双 LoRA）、`full_plus_physics`（含浅层解码器）、`uniform_all`（全网均匀对照），以及 Wave-3/4 新增的严格冻结高频模式 `lowfreq_physics_veil`（`PV-LoRA`）。
 - **数据集**：`basicsr/data/unpaired_real_dehaze_dataset.py`（`UnpairedRealDehazeDataset`）
   - 主流读取零泄漏真实雾池 `datasets/OWI/train`（1,858 张，已剔除 `OverwaterHaze-ACCV2020/train/hazy` 与 `real-test` 的 17 对 ORB≥20 近重复泄漏图）；
   - 可选并行采样 `datasets/OWH/Unpaired/train/clean`（2,441 张真实清海图）与合成 OWH 配对回放流；
@@ -173,14 +181,14 @@
 
 ---
 
-## 5. Wave-3 重构方案：Zero-Shot vs 去偏/抗伪影提示词 + 低频物理 LoRA + CLIP-RN101 感知锁
+## 5. Wave-3 重构方案：Zero-Shot vs 去偏/抗伪影提示词 + 低频残雾微调（`PV-LoRA`）+ 多尺度结构保持约束
 
 针对上述诊断，本轮 Auto-Research 在 `d533`（双 RTX 3090，全流程严守 `taskset -c 0-7,12-31`）围绕两个核心科学问题推进：
-1. **科学问题 A（提示词机制探索，落入 `016`）**：海上场景下究竟是 **Zero-Shot 气候正交化海事提示词组**（保持晴/阴/晚霞/海港气候词一致、数学抵消“蓝天捷径”，并引入 **3 类抗伪影自然度维度 `[hazy, natural_clean, artifact_noisy]`**）更优，还是**修复去偏 + 抗伪影负样本训练后的 `016b` 提示词**（`use_rot=false`、尺度对齐、`RN101`/`ViT-B/32` 对照、上下文 token 锚定）更优？先用定量压力测试（雾/清分离度、蓝天欺骗抗性、颗粒噪声惩罚性、局部裁切不变性、对抗橙斑拒识率）直接打分验证；
-2. **科学问题 B（无颗粒 CLIP-LoRA 架构与损失重构，落入 `017`）**：
+1. **科学问题 A（语义去雾引导探索，落入 `016`）**：海上场景下究竟是 **Zero-Shot 气候正交化海事提示词组**（保持晴/阴/晚霞/海港气候词一致、数学抵消“蓝天捷径”，并引入 **3 类抗伪影自然度维度 `[hazy, natural_clean, artifact_noisy]`**）更优，还是**修复去偏 + 抗伪影负样本训练后的提示词**（`use_rot=false`、尺度对齐、`RN101`/`ViT-B/32` 对照、上下文 token 锚定）更优？先用定量压力测试（雾/清分离度、蓝天欺骗抗性、颗粒噪声惩罚性、局部裁切不变性、对抗橙斑拒识率）直接打分验证；
+2. **科学问题 B（零颗粒架构与损失重构，落入 `017`）**：
    - 修复全部管道 Bug（`diagnostics` 覆盖、`480×480` 尺度对齐、`eval_017_realtest.py` 增加 1:1 原像素裁切门与 `smoothHF/gainHF` 指标）；
-   - 彻底移除 `MSCN_NSS` 与浅层 `VGG_style`，引入 **CoA/CLIP-LIT 同款 `CLIPRN101PerceptualLoss`（`L_clip_MSE` 5 阶段非归一化特征锁）**、**CLIP Surgery 密集 patch token 语义引导**、**`RN101` 卷积 CLIP 语义引导** 与 **平滑增益/残差抗颗粒护栏**；
-   - 新增严格防颗粒的 **`lowfreq_physics`（冻结 `fcsf1/dec1/dec2/basr_head/basr_refine`，仅适配瓶颈低频与全局路径）** 与 **`lowfreq_affine`（叠加 16×16 空间低通限频仿射校准）** LoRA 模式，配合 `1e-5 ~ 3e-5` 温和学习率。
+   - 彻底移除易造噪的统计风格损失（`MSCN_NSS` 与浅层 `VGG_style`），引入 **多尺度结构保持约束（`CLIPRN101PerceptualLoss` 5 阶段非归一化特征锁）**、**CLIP Surgery 密集 patch token 语义引导**、**`RN101` 卷积 CLIP 语义引导** 与 **平滑区防颗粒与防偏色约束**；
+   - 新增严格冻结高频的 **`lowfreq_physics`（冻结高频跳连 `fcsf1`、浅层解码 `dec1/dec2`、平滑增益重建头与浓雾精修头，仅适配低频滤波、十字大核、全图行列感知与深层跳连）** 与 **`lowfreq_affine` / `lowfreq_physics_veil`（叠加粗网格平滑校准头）** 微调模式，配合 `1e-5 ~ 3e-5` 温和学习率。
 
 ---
 
@@ -193,15 +201,15 @@
 1. **Wave-3A（`017i` Zero-Shot CS-ViT-B/32 vs `017j` 跨池无配对 `016b` RN101，`lowfreq_physics_affine`）——彻底根治颗粒感，暴露两大残余瓶颈**：
    - 架构改为 `lowfreq_physics_affine`（冻结全分辨率高频路径、0 全秩层）并移除 `MSCN_NSS` / `VGG_style` 后，`smooth_hf_ratio` 从 Wave-1/2 的 `2.0–4.6×` 降至 **`0.98×`**，1:1 像素**彻底消除沙砾颗粒与橙色对抗斑**；
    - 但 1:1 差值图与梯度拆解暴露新瓶颈：① 未归一化 `CLIPRN101PerceptualLoss`（`stem+layer1`）与 CLIP 去雾驱动梯度呈强反向冲突（`cos = -0.4655`），把变化幅度锁死在 `dL1 = 0.003–0.007`；② `016b` 跨池训练（`OWI/train` 阴天监控 vs `OWH/Unpaired/clean` 晴天港湾）引入轻度青蓝偏移 `(-0.0057, +0.0033, +0.0089)`，且其伪影类误含 `contrast_crush` 反而把真实物理去雾当成伪影打压（`dPhys35 = +0.0005, dArt = +0.156`）。
-2. **Wave-4 物理架构创新：`ResidualVeilCalibrator`（`lora_mode: lowfreq_physics_veil`，93.4k 可训练参数 = `1.97%`，0 全秩层）**：
-   - 将原 3 通道仿射校准升级为**暗部保护、消色差、严格低通（`8×8 + 16×16` 双线性场）的物理残余雾幕消除头**：
+2. **Wave-4 核心结构创新——低频残雾校准头（`ResidualVeilCalibrator` / `lora_mode: lowfreq_physics_veil`，9.34 万可训练参数 = `1.97%`，0 全秩层）**：
+   - 将原 3 通道仿射校准升级为**暗部保护、消色差、双尺度粗网格（`8×8 + 16×16`）平滑插值的低频残雾校准头**：
      $$y(x) = z(x) + \alpha(x) \cdot \frac{z(x)}{z(x) + 0.08} \cdot \bigl(z(x) - A(x)\bigr)$$
-     其中 $A(x)$ 为输入雾图 8×8 平滑亮通道上包络（50% 消色差混合），单标量场 $\alpha(x) \in [-0.08, 0.75]$ 经 $C^\infty$ 零点光滑非对称映射零初始化（step-0 精确恒等误差 `0.00e+00`，且 $\alpha'(0) = 0.415 > 0$）。从结构上同时保证：**零沙砾颗粒 + 亮天空 $z \approx A$ 自动零扰动 + 单标量消色差杜绝蓝天/青偏捷径**；
-   - 配套新增 `AntiGrainGuardLoss(smooth_only_hf=True, neutral_shift_weight=8.0)`（仅锁平滑天海高频、放行船体/岸线真实边缘锐化，同时惩罚不平衡 RGB 均值偏色、允许消色差去雾 $\Delta R \approx \Delta G \approx \Delta B < 0$）与 HazeCLIP 式多视角裁切（全图 + 2 路中下海平面局部 224 裁切）。
-3. **Wave-4 提示词机制突破（`016d` 同场景配对 + 纯伪影 CoOp3 + `binary_hc_ce`）**：
-   - 详见 [`research/016_haze_prompt/README.md`](../016_haze_prompt/README.md) §8：用 `OWH/Mixed/train` 同场景配对消除相机/蓝天混杂、剔除 `contrast_crush` 保留纯伪影（颗粒/橙蓝斑/青偏）、并在下游采用 2 类 H/C 剥离交叉熵（`binary_hc_ce=True`），使 8 场景反向去雾梯度在 **7/7 真实有雾图上 100% 强正向去雾**，在唯一已清晰场景 `#315` 自动回撤。
-4. **Wave-4B 损失锁修复：`CLIPRN101PerceptualLoss(loss_type='cosine')`**：
-   - `017m / 017n` 验证 `inst_norm` MSE 在平滑雾天近零方差通道上会产生 `0.18–0.22` 数值尖峰压制去雾幅度；将其替换为**逐空间位置通道余弦距离 `1 - cos(f_y, f_z, dim=1)`**（有界 `[0, 2]`、绝不爆炸、对对比度与去雾尺度不变、严格锁住语义几何），彻底释放 `017o` 全部真实去雾潜力。
+     其中 $A(x)$ 为输入雾图 8×8 平滑亮通道上包络（50% 消色差混合），单标量场 $\alpha(x) \in [-0.08, 0.75]$ 经零点光滑非对称映射零初始化（step-0 精确恒等误差 `0.00e+00`，且 $\alpha'(0) = 0.415 > 0$）。从结构上同时保证：**粗网格平滑零沙砾颗粒 + 亮天空 $z \approx A$ 自动零扰动不压黑 + 单标量消色差杜绝蓝天/青偏捷径**；
+   - 配套新增 **平滑区防颗粒与防偏色约束**（`AntiGrainGuardLoss(smooth_only_hf=True, neutral_shift_weight=8.0)`，仅抑制平滑天海高频噪点、放行船体/岸线真实边缘锐化，同时惩罚不平衡 RGB 均值偏色、允许消色差去雾 $\Delta R \approx \Delta G \approx \Delta B < 0$）与多视角裁切（全图 + 2 路中下海平面局部 224 裁切）。
+3. **Wave-4 语义去雾引导突破（`016d` 同场景配对 + 雾/清/伪影三类识别）**：
+   - 详见 [`research/016_haze_prompt/README.md`](../016_haze_prompt/README.md) §8：用 `OWH/Mixed/train` 同场景配对消除相机/蓝天混杂、剔除 `contrast_crush` 保留纯伪影（颗粒/橙蓝斑/青偏）、并在下游采用二分类雾/清剥离交叉熵（`binary_hc_ce=True`），使 8 场景反向去雾梯度在 **7/7 真实有雾图上 100% 强正向去雾**，在唯一已清晰场景 `#315` 自动回撤。
+4. **Wave-4B 多尺度结构保持约束修复：`CLIPRN101PerceptualLoss(loss_type='cosine')`**：
+   - `017m / 017n` 验证 `inst_norm`（均值方差归一化）在平滑雾天近零方差通道上会产生 `0.18–0.22` 数值尖峰压制去雾幅度；将其替换为**逐空间位置通道余弦距离 `1 - cos(f_y, f_z, dim=1)`**（有界 `[0, 2]`、绝不爆炸、对对比度与去雾尺度不变、严格锁住船体岸线几何），彻底释放 `017o` 全部真实去雾潜力。
 
 ### 6.2 `015e` 基线与 Wave-3 / Wave-4 官方 500 图 `OWH/real-test` 全量对比表
 

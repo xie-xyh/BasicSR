@@ -1,0 +1,13 @@
+{
+  "method": "Dehamer_Mist",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/Dehamer/Mist/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "661c31a36b4cca4817184ebb6fbc572e05dfd56527058fabcec3f67b3358fb85",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 2.3334988115507094,
+  "NIQE": 5.327182110229144,
+  "BRISQUE": 42.25129736328125,
+  "MUSIQ": 52.674871826171874,
+  "MANIQA": 0.3518285697698593,
+  "CLIP_IQA": 0.44467544433474543
+}

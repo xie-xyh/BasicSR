@@ -1,0 +1,26 @@
+{
+  "method": "PV-LoRA-Balanced",
+  "protocol": "RGB native resolution; crop_border=0; macro mean over Dense/Moderate/Mist",
+  "config": "options/train/MaritimeLoRA/train_MaritimeLoRA_017n_paired_coop3_veil.yml",
+  "ckpt": "experiments/017n_MaritimeLoRA_PairedCoOp3_Veil_015e_2400_B4G1/models/net_g_latest.pth",
+  "param_key": "params_ema",
+  "subsets": {
+    "Dense": {
+      "n": 97,
+      "psnr": 26.46560303005688,
+      "ssim": 0.9132803069133134
+    },
+    "Moderate": {
+      "n": 110,
+      "psnr": 29.593651754376577,
+      "ssim": 0.9464107514690966
+    },
+    "Mist": {
+      "n": 73,
+      "psnr": 32.373526411022254,
+      "ssim": 0.976570685862342
+    }
+  },
+  "macro_psnr": 29.47759373181857,
+  "macro_ssim": 0.9454205814149174
+}

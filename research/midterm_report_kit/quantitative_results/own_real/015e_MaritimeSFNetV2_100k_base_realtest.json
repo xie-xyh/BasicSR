@@ -1,0 +1,30 @@
+{
+  "exp_name": "015e_MaritimeSFNetV2_100k_base",
+  "ckpt": "base_only",
+  "n_real": 500,
+  "FADE": 2.5166,
+  "NIQE": 5.2624,
+  "BRISQUE": 41.0701,
+  "NIQE_640w": 5.5203,
+  "BRISQUE_640w": 26.5651,
+  "MUSIQ": 54.4053,
+  "MANIQA": 0.3701,
+  "CLIP_IQA": 0.4328,
+  "smooth_hf": 1.4968,
+  "smooth_hf_ratio_vs_base": 1.0,
+  "P_hazy": 0.9015,
+  "P_clean": 0.01,
+  "P_art": 0.0884,
+  "delta_l1_vs_base": 0.0,
+  "dark_clip_pct": 0.363,
+  "sat_mean": 0.1129,
+  "rgb_shift": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "syn_dense_v2_n": 94,
+  "syn_dense_psnr": 26.9537,
+  "syn_dense_ssim": 0.9138,
+  "syn_dense_delta_psnr": 0.0
+}

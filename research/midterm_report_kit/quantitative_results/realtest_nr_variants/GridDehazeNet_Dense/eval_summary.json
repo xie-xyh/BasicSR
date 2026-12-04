@@ -1,0 +1,13 @@
+{
+  "method": "GridDehazeNet",
+  "source_dir": "/home/xieyuhang/Learn/BasicSR/results/_baidu_resluts/extracted/Resluts/GridDehazeNet/Dense/Real-Test",
+  "n_real": 500,
+  "file_list_sha256": "b2026f8bb2d144dde4ee253004beba9f733be43d241c502415998fb63cf7ad9b",
+  "protocol": "RGB native resolution; no resizing; pyiqa; per-image arithmetic mean",
+  "FADE": 2.5617131134940454,
+  "NIQE": 4.898169515572711,
+  "BRISQUE": 29.41812158203125,
+  "MUSIQ": 50.76705031967163,
+  "MANIQA": 0.3340269593596458,
+  "CLIP_IQA": 0.2792854691892862
+}

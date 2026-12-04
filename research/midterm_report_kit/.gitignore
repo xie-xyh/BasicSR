@@ -1,0 +1,12 @@
+.~*
+*.pptx
+*.png
+*.jpg
+*.jpeg
+assets/
+lora_assets/
+arch_previews/
+svg_components/_png_cache/
+visual_comparisons/raw_cache/
+visual_comparisons/candidates_10/
+visual_comparisons/academic_plates/
