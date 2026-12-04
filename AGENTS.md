@@ -184,3 +184,16 @@ SwanLab 通过 `logger.use_swanlab: true` 与 `logger.use_tb_logger: true` 同�
 - 常规权重使用 `path.param_key_g: params`。启用 EMA 后，权重文件还包含滑动平均参数 `params_ema`，评估时按目标选择，并从加载日志确认实际使用的参数键。
 - 结构一致时使用严格加载。部分加载使用 `strict_load_g: false`，并检查日志中的缺失键、额外键和形状差异，确认它们符合设计。
 - 最终评估固定数据清单、权重键和指标口径，记录配置、代码版本与结果路径。测试集结果用于报告，模型选择继续使用内部验证集。
+
+## 11. 本机工具说明
+
+### 百度网盘 CLI
+
+- `baidupcs` 已安装在 `~/.local/bin/baidupcs`，该目录已加入 `PATH`；可直接运行 `baidupcs --help`。
+- 源码位于 `~/src/BaiduPCS-Go`，Go 工具链位于 `~/.local/opt/go1.27.4`，`go` 和 `gofmt` 也可直接从 `PATH` 调用。
+- 默认下载目录为 `~/Downloads/BaiduPCS`。
+- 操作网盘前先运行 `baidupcs who` 检查登录状态；常用命令包括 `baidupcs ls /`、`baidupcs download <网盘路径>` 和 `baidupcs transfer <分享链接> <提取码>`。
+- 未登录时，让用户在终端交互完成 `baidupcs login`；不要在文件、命令参数或回复中记录、回显密码、Cookie、BDUSS 或 STOKEN。
+- 2026-12-02 已验证账号 `xie_xyh` 登录、配额查询和分享转存功能。登录会话由 BaiduPCS-Go 用户配置保存，其他 agent 直接调用 CLI 即可，不要读取或输出配置中的认证信息；会话失效时请用户重新登录。
+- 转存功能测试文件位于网盘 `/BaiduPCS-Go/weight.rar`，除非用户明确要求，不要重复转存或删除该文件。
+- 已按项目 SVIP 建议设置 `max_parallel=10`、`max_download_load=2`、`cache_size=256KB`，下载不限速；普通 `baidupcs download` 会自动使用这些配置。2026-12-02 同一测试文件的下载耗时由约 28 秒降至约 3.6 秒。
