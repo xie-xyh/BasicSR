@@ -1,0 +1,13 @@
+# Heavy local caches & binary artifacts from SOTA depth evaluation (do not commit)
+weights/
+repos/
+pylibs/
+depth_maps/
+synth_maps/
+logs/
+*.npz
+*.pt
+*.pth
+*.safetensors
+*.jpg
+*.png

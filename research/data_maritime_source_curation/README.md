@@ -80,7 +80,7 @@
 ### 4.1 `d533` 上的数据落档结构
 ```text
 /home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/
-├── raw_sources/                       # 【只读原始源】20 个子目录（OWH/OWH-ACCV2020 为软链，零复制）
+├── raw_sources/                       # 【只读原始源】20 个审计源 + 2 个辅助标注目录
 │   ├── lars_v1/ + lars_v1_annotations/
 │   ├── mvtd_keyframes/
 │   ├── wutdet_partA/
@@ -89,7 +89,7 @@
 │   ├── seaships7000/
 │   ├── shore_livecams/
 │   ├── owh_mixed_clear -> .../OWH/Mixed/train/clear
-│   └── ... (共 20 源)
+│   └── ...                            # 逐源含义与原始数量见 §2
 ├── curated_clear/                     # 【筛选后的清晰底图，全相对软链，按源分目录】
 │   ├── tierA_overcast_neutral/<source>/    # 10,615 张（主力推荐）
 │   ├── tierB_bright_sunny/<source>/        #  7,958 张（晴朗备选）
@@ -106,14 +106,94 @@
 │   ├── night_or_dark/<source>/
 │   ├── rain_or_glare/<source>/
 │   └── non_rgb_sensor_stream/<source>/
+├── depth_cache_dav2_large/            # 【派生视差缓存】16,105 张无损 16-bit PNG
+│   ├── <source>/<stem>.png            # 10 个来源目录，逐源数量见 §4.1.4
+│   └── depth_qa_shard{0,1}.jsonl      # 早期 1,000 图原型 QA，共 1,000 条记录
 └── manifests/                         # 【全量特征库、去重索引与清单】
-    ├── scores/*.csv + *_rn101.npy     # 40 个分片原始打分与 512d CLIP 嵌入（可永久复用）
+    ├── scores/*.csv + *_rn101.npy     # 40 个 CSV 分片 + 40 个 512d CLIP 嵌入分片
     ├── ref_cache/                     # 5,469 张参考排除集嵌入缓存
     ├── merged_with_dedup.csv          # 92,501 行全量特征 + 泄漏/去重标记
     ├── all_images_audit.csv           # 92,501 行含最终归属桶与原因的完整总账
     ├── curation_summary.json          # 本次阈值与逐源分桶统计汇总
-    └── curated_*.txt                  # 5 个核心输出桶的相对路径清单
+    ├── curated_*.txt                  # 5 个核心输出桶的相对路径清单
+    └── real_hazy_{eval_holdout,prior_fit}.txt  # 真实海雾外测与先验拟合划分
 ```
+
+#### 4.1.1 六个根目录的含义与当前数据量
+
+> 以下为 **2026-12-04 对当前磁盘的递归实数**。图像软链接按一个样本计数；CSV 数量均指数据行，不含表头。`curated_clear/`、`curated_real_hazy/` 与 `rejected_audit/` 是指向原始图像的互斥分类视图，三者合计 **92,501** 张，不能与 `raw_sources/` 重复累加为独立图像。
+
+| 根目录 | 含义 | 当前数据量 |
+| --- | --- | ---: |
+| `raw_sources/` | 各公开数据源的只读原始文件，保留来源目录、原始标注和软链接关系 | 20 个审计源共 **92,501** 张候选图；另有 **6,931** 张辅助掩码和 **5,068** 张未纳入审计的合成雾图 |
+| `curated_clear/` | 通过去重、防泄漏、构图、画质与无雾筛选的清晰底图及隔离评测集 | **18,673** 张软链接：Tier A 10,615 + Tier B 7,958 + holdout 100 |
+| `curated_real_hazy/` | 从各源分流出的真实海雾，按高置信与轻雾待复核分层 | **8,333** 张软链接：高置信 3,178 + 轻雾 5,155 |
+| `rejected_audit/` | 未进入上述输出池的样本，按首要拒绝原因留档，便于审计和召回 | **65,495** 张软链接，分属 8 个原因目录 |
+| `depth_cache_dav2_large/` | 由 `Depth-Anything-V2-Large` 从清晰底图预测的相对视差，不是新采集图像，也不是实测深度真值 | **16,105** 张 16-bit PNG；另有 **1,000** 条早期原型 QA 记录 |
+| `manifests/` | 每图特征、CLIP 嵌入、去重/泄漏标记、最终分桶总账与下游划分清单 | 两份主 CSV 各 **92,501** 行；40 个评分明细分片及对应嵌入；7 份 TXT 清单 |
+
+#### 4.1.2 清晰、真实海雾与拒绝视图的子目录
+
+| 子目录 | 具体含义 | 图像数 |
+| --- | --- | ---: |
+| `curated_clear/tierA_overcast_neutral/` | 阴天、多云或柔和中性光的主力清晰底图 | **10,615** |
+| `curated_clear/tierB_bright_sunny/` | 同样清晰无雾，但偏晴朗、高饱和蓝天的备选底图 | **7,958** |
+| `curated_clear/holdout_downstream_eval/` | LaRS 官方验证划分隔离集，供分割/检测等下游评测，不混入训练底图 | **100** |
+| `curated_real_hazy/high_conf_real_hazy/` | 高置信、零泄漏的真实海雾/江雾实拍图 | **3,178** |
+| `curated_real_hazy/mild_hazy_review/` | 轻雾、薄雾及清晰/有雾边界样本，需人工复核后使用 | **5,155** |
+| `rejected_audit/low_resolution/` | 分辨率、最短边或横竖画幅不满足清晰底图要求 | **21,109** |
+| `rejected_audit/duplicate_or_test_leakage/` | 精确/近重复样本，以及与指定训练、验证或测试参考集重叠的样本 | **20,988** |
+| `rejected_audit/ship_dominated_closeup/` | 单船或多船面积占比过高的大船主导特写 | **15,382** |
+| `rejected_audit/non_maritime_or_indoor/` | 非海事、室内或陆地目标占比过高的场景 | **4,583** |
+| `rejected_audit/low_quality_or_blur/` | MUSIQ、锐度、自然画质或边框检查未通过 | **1,996** |
+| `rejected_audit/night_or_dark/` | 夜间、极暗或低亮度样本 | **708** |
+| `rejected_audit/rain_or_glare/` | 雨天、镜头水滴、严重过曝或强眩光样本 | **674** |
+| `rejected_audit/non_rgb_sensor_stream/` | 灰度鱼眼、偏振等非标准 RGB 传感流 | **55** |
+| **合计** | 三个根目录构成 92,501 张审计图像的完整互斥划分 | **92,501** |
+
+#### 4.1.3 `raw_sources/` 中审计源与辅助目录的区别
+
+20 个纳入审计的来源目录，其来源含义、原始图数和逐桶分布已逐一列在 **§2**。此外还需注意以下目录，避免误把它们计入第 21 个审计源或清晰底图：
+
+- `lars_v1_annotations/`：LaRS 配套像素级标注，含 **5,606** 张 PNG 掩码及元数据；与 `lars_v1/` 的 4,006 张 RGB 图像分开存放。
+- `mastr1325_masks/`：MaSTr1325 配套 **1,325** 张 PNG 掩码；对应 RGB 图像在 `mastr1325/`。
+- `foggy_shipinsseg/`：完整原始包共 **5,739** 张 JPG，其中 **671** 张真实雾图由 `foggy_shipinsseg_realfog/` 通过目录软链接纳入审计，其余 **5,068** 张为明确排除的合成雾图；该完整包不作为额外审计源。
+- `owh_mixed_clear/`、`owh_accv2020_clean/`、`owh_accv2020_natural_test/`：指向既有 OWH/ACCV2020 数据的软链接，不复制原始图像。
+
+#### 4.1.4 `depth_cache_dav2_large/` 逐来源数量
+
+| 来源子目录 | 16-bit 视差 PNG 数 |
+| --- | ---: |
+| `lars_v1/` | 1,517 |
+| `modd2_keyframes/` | 140 |
+| `mvtd_keyframes/` | 1,557 |
+| `owh_accv2020_clean/` | 105 |
+| `owh_mixed_clear/` | 7,010 |
+| `seaships7000/` | 1,574 |
+| `shore_livecams/` | 298 |
+| `waterscenes_mini/` | 1,036 |
+| `wsodd/` | 1,884 |
+| `wutdet_partA/` | 984 |
+| **合计** | **16,105** |
+
+当前缓存可拆为 `019` 全量配对池的 **16,000** 张（9 个非 ACCV 来源，缺失为 0）和早期千图原型额外保留的 **105** 张 `owh_accv2020_clean`。因此它既包含 Tier A，也包含 `019` 追加的 Tier B 柔和日光与中景船舶样本，**不是当前 `curated_clear/` 的全量镜像**。`depth_qa_shard0.jsonl` 与 `depth_qa_shard1.jsonl` 各 500 行，只覆盖早期 1,000 图原型，不是 16,105 张缓存的全量 QA 清单。缓存生成与使用方式见 `research/data_maritime_haze_synthesis/` 和 `research/019_maritime_haze/`。
+
+#### 4.1.5 `manifests/` 中清单与缓存的数量口径
+
+| 文件 / 子目录 | 内容与数量 |
+| --- | --- |
+| `scores/` | 20 源各 2 个分片，共 **40 个 CSV + 40 个 NPY**；CSV 合计 92,501 行图像评分，NPY 保存对应的 512 维 CLIP-RN101 嵌入 |
+| `ref_cache/` | `ref_rn101.npy` 为 **5,469 × 512** 参考排除集嵌入，`ref_meta.json` 保存对应元数据 |
+| `merged_with_dedup.csv` | **92,501 行**全量特征与去重/泄漏标记 |
+| `all_images_audit.csv` | **92,501 行**最终归属桶与原因总账 |
+| `curated_clear_tierA_overcast_neutral.txt` | **10,615** 条相对路径 |
+| `curated_clear_tierB_bright_sunny.txt` | **7,958** 条相对路径 |
+| `curated_clear_holdout_downstream_eval.txt` | **100** 条相对路径 |
+| `curated_real_hazy_high_conf.txt` | **3,178** 条相对路径 |
+| `curated_real_hazy_mild_review.txt` | **5,155** 条相对路径 |
+| `real_hazy_eval_holdout.txt` | **716** 条真实海雾隔离外测路径 |
+| `real_hazy_prior_fit.txt` | **3,987** 条先验拟合路径，由 2,129 张新增清洁相机高置信真实海雾与 1,858 张 `OWI/train` 组成 |
+| `curation_summary.json` | 当前筛选阈值、13 个输出/拒绝桶总数与 20 源逐桶统计 |
 
 ### 4.2 视觉拼图核验入口（`d533`）
 已自动生成 **45 张带 YOLO 船舶红绿框与全量数值标注的高清核验拼图**，位于：
