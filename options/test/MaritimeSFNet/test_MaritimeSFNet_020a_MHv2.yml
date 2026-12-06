@@ -1,5 +1,5 @@
 # 020a 正式测试配置：MaritimeHazeV2 冻结合成测试集 (583 对)
-name: 020a_MaritimeSFNetV2_M6online_CR_MHv2_test
+name: 020a_MaritimeSFNetV2_M6online_CR_MHv2_100k_B8G2
 model_type: MaritimeSFModel
 scale: 1
 num_gpu: 1
@@ -43,7 +43,7 @@ network_g:
   activation_checkpointing: ~
 
 path:
-  pretrain_network_g: experiments/020a_MaritimeSFNetV2_M6online_CR_MHv2_200k_B8G2/models/net_g_latest.pth
+  pretrain_network_g: experiments/020a_MaritimeSFNetV2_M6online_CR_MHv2_100k_B8G2/models/net_g_latest.pth
   param_key_g: params_ema
   strict_load_g: true
 

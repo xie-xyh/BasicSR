@@ -6,7 +6,7 @@
 - **基线代码版本**：`BasicSR 1.4.2`（`master @ 1c07d3d`，PyTorch `2.1.1+cu118`）
 - **日期**：2026-12-06
 - **探针实验名**：`probe_020a_MaritimeSFNetV2_M6online_CR_MHv2_5k_B8G2`（`experiments/probes/`，`tb_logger/probes/`，SwanLab `project: dehaze-probes`, `mode: local`）
-- **正式配置名**：`020a_MaritimeSFNetV2_M6online_CR_MHv2_200k_B8G2`（`options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_200k_B8G2.yml`）
+- **正式配置名**：`020a_MaritimeSFNetV2_M6online_CR_MHv2_100k_B8G2`（`options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_100k_B8G2.yml`）
 
 ---
 
@@ -219,13 +219,13 @@
 ## 七、下一步路线图（正式 `020a` / `020b` / Stage-2 LoRA）
 
 1. **立即启动正式 Stage-1 `020a`（`100k` 或 `200k` iter）**：
-   - 已将正式配置 `options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_200k_B8G2.yml` 同步更新为 `use_input_norm: true, loss_weight: 0.05` 与 **`dataset_enlarge_ratio: 10`**（epoch 由 `290 → 2,900` iter，减少 90% 的 DataLoader worker 重建开销）。
+   - 已将正式配置 `options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_100k_B8G2.yml` 同步更新为 `use_input_norm: true, loss_weight: 0.05` 与 **`dataset_enlarge_ratio: 10`**（epoch 由 `290 → 2,900` iter，减少 90% 的 DataLoader worker 重建开销）。
    - `d533` 2× RTX 3090 实测 `1.33 s/it`：`100k` 约 **`~37 小时`**，`200k` 约 **`~74 小时`**（建议每 `10k/20k` 另存 checkpoint 并用 `eval_020a_probe.py --splits mhv2_real_all` 监控 `real_hazy/val (47)`，**同时看合成 PSNR 与真实 `FADE/MUSIQ/dL1` 选最优 Stage-1 底座**）。
    - 启动命令：
      ```bash
      PORT=29570 CUDA_VISIBLE_DEVICES=0,1 NCCL_P2P_DISABLE=1 NCCL_IB_DISABLE=1 \
        taskset -c 0-7,12-31 bash scripts/dist_train.sh 2 \
-       options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_200k_B8G2.yml
+       options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_100k_B8G2.yml
      ```
 2. **可选 `020b` 深度与暗通道精修**（参考并行基准 `research/020_maritime_haze_v2/depth_sota_eval/HANDOFF_TO_020.md`）：
    - `depthpro2_h`（Boundary F1 `+41.5%`, Sky IoU `0.9752`, 3.2× 更低光晕）或 `moge3_vitl`（MIT 商用友好，最佳水面单调/平滑度）已下载就绪，**严禁覆盖 `datasets/MaritimeHazeV2/depth/`**，可离线提取至 `depth_dp2h/` 或 `depth_moge3/` 并在 `M6` 中混入 `20–30%` 原生 `zlog` 深度。
@@ -238,7 +238,7 @@
 ## 八、文件索引
 
 - **核心代码**：`basicsr/data/maritime_haze_synth.py`、`basicsr/data/online_maritime_haze_dataset.py`、`basicsr/losses/contrastive_loss.py`
-- **正式配置**：`options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_200k_B8G2.yml`、`options/test/MaritimeSFNet/test_MaritimeSFNet_020a_MHv2.yml`
+- **正式配置**：`options/train/MaritimeSFNet/train_MaritimeSFNet_020a_M6online_CR_MHv2_100k_B8G2.yml`、`options/test/MaritimeSFNet/test_MaritimeSFNet_020a_MHv2.yml`
 - **探针配置与权重**：`research/020_maritime_haze_v2/configs/probe_020a_MaritimeSFNetV2_M6online_CR_MHv2_5k_B8G2.yml`、`experiments/probes/probe_020a_MaritimeSFNetV2_M6online_CR_MHv2_5k_B8G2/models/net_g_latest.pth`
 - **工具脚本**：`research/020_maritime_haze_v2/tools/{audit_real_hazy.py,build_mhv2_real_hazy.py,extract_mhv2_depth.py,run_depth_2gpu.sh,patch_m6_and_build_splits.py,eval_020a_probe.py,make_020a_plates.py}`
 - **评估产物**：`research/020_maritime_haze_v2/eval_probe/{metrics_json,metrics_csv,plates,summary_tables.md}`
