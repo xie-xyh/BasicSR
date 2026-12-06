@@ -520,6 +520,294 @@ class MaritimeHazeSynthesizer:
             'jpeg_q': jpeg_q,
         }
 
+
+    def _fast_gaussian_blur(self, img_f: np.ndarray, sigma: float) -> np.ndarray:
+        """Exact GaussianBlur for small sigma; 0.5x pyramid blur for large sigma (>=2.8) for ~4x speed."""
+        if sigma <= 0.1:
+            return img_f
+        h, w = img_f.shape[:2]
+        if sigma >= 2.8 and min(h, w) >= 128:
+            small = cv2.resize(img_f, (max(16, w // 2), max(16, h // 2)), interpolation=cv2.INTER_AREA)
+            s2 = sigma * 0.5
+            k2 = max(3, int(round(s2 * 4.0)) | 1)
+            small_b = cv2.GaussianBlur(small, (k2, k2), s2)
+            return cv2.resize(small_b, (w, h), interpolation=cv2.INTER_LINEAR)
+        k = max(3, int(round(sigma * 4.0)) | 1)
+        return cv2.GaussianBlur(img_f, (k, k), sigma)
+
+    def _synthesize_m6_wide(
+        self,
+        img_f: np.ndarray,
+        disp_clean: np.ndarray,
+        rng: np.random.Generator,
+        regime: Optional[str],
+        defer_jpeg: bool = False,
+        custom_cfg: Optional[Dict] = None,
+    ) -> Tuple[np.ndarray, Dict]:
+        """M6_maritime_wide_online: Wide-Envelope Realistic Maritime Haze Synthesis (020a).
+
+        Marries M4_maritime_phys_v2 authentic maritime optical priors (cool/silver empirical
+        airlight manifold, wavelength dispersion, marine advection) with wide OOD generalization
+        envelope (inspired by CORUN/RIDCP causal audit in DehazeBench research/01):
+          1. 5-tier continuum incl. 18% `heavy_whiteout` (beta0 up to 4.8, tau_max~5.2, t_min=0.008)
+             and 5% `near_clear_guard` (incl. true zero-haze identity).
+          2. Wide airlight envelope: 65% Real_Fit maritime manifold, 20% neutral overcast,
+             15% dark storm/harbor airlight (A down to 0.34).
+          3. Depth mapping randomization: 75% M4 hybrid perspective-power + 25% pure power-law.
+          4. Randomized MTF blur (45% 2-scale, 20% mild 1-scale, 35% ZERO blur) to eliminate
+             the same-camera MTF fingerprint shortcut discovered in 019b.
+          5. Strictly PRE-scattering mild Gamma `J^gamma * t + A*(1-t)` (p=0.35, airlight A pure!).
+          6. Wide camera ISP chain: 25% CCTV/low-light noise up to 0.022 + 30% low-Q JPEG [38, 77].
+        """
+        cfg = custom_cfg or {}
+        h, w = img_f.shape[:2]
+
+        probs = cfg.get('regime_probs', (0.05, 0.20, 0.32, 0.25, 0.18))
+        regimes = ('near_clear_guard', 'light_mist', 'moderate_seafog', 'dense_seafog', 'heavy_whiteout')
+        if regime is None:
+            u = float(rng.random())
+            acc = 0.0
+            regime = regimes[-1]
+            for rname, pr in zip(regimes, probs):
+                acc += float(pr)
+                if u < acc:
+                    regime = rname
+                    break
+
+        is_identity = False
+        if regime == 'near_clear_guard':
+            if rng.random() < float(cfg.get('identity_prob', 0.45)):
+                is_identity = True
+                beta0, tau_near = 0.0, 0.0
+            else:
+                beta0 = float(rng.uniform(0.05, 0.22))
+                tau_near = float(rng.uniform(0.0, 0.010))
+            eps = float(rng.uniform(0.28, 0.65))
+            gamma_pow = float(rng.uniform(1.30, 1.80))
+            persp_w = float(rng.uniform(0.45, 0.75))
+            nu_amp = float(rng.uniform(0.0, 0.08))
+            horiz_boost_amp = 0.0
+            psf1_rng, psf2_rng = (0.0, 0.0), (0.0, 0.0)
+            pre_g_rng = (1.0, 1.0)
+            fade_hint = (1.2, 2.2)
+        elif regime == 'light_mist':
+            beta0 = float(rng.uniform(0.38, 0.90))
+            eps = float(rng.uniform(0.26, 0.68))
+            gamma_pow = float(rng.uniform(1.20, 1.75))
+            persp_w = float(rng.uniform(0.42, 0.72))
+            tau_near = float(rng.uniform(0.008, 0.045))
+            nu_amp = float(rng.uniform(0.07, 0.18))
+            horiz_boost_amp = float(rng.uniform(0.03, 0.16))
+            psf1_rng, psf2_rng = (0.18, 0.38), (0.03, 0.11)
+            pre_g_rng = (1.03, 1.35)
+            fade_hint = (1.5, 2.8)
+        elif regime == 'moderate_seafog':
+            beta0 = float(rng.uniform(0.90, 1.75))
+            eps = float(rng.uniform(0.28, 0.72))
+            gamma_pow = float(rng.uniform(1.12, 1.65))
+            persp_w = float(rng.uniform(0.40, 0.70))
+            tau_near = float(rng.uniform(0.03, 0.10))
+            nu_amp = float(rng.uniform(0.09, 0.22))
+            horiz_boost_amp = float(rng.uniform(0.05, 0.22))
+            psf1_rng, psf2_rng = (0.28, 0.52), (0.07, 0.18)
+            pre_g_rng = (1.05, 1.55)
+            fade_hint = (2.3, 4.4)
+        elif regime == 'dense_seafog':
+            beta0 = float(rng.uniform(1.75, 2.95))
+            eps = float(rng.uniform(0.32, 0.78))
+            gamma_pow = float(rng.uniform(0.98, 1.48))
+            persp_w = float(rng.uniform(0.38, 0.68))
+            tau_near = float(rng.uniform(0.08, 0.22))
+            nu_amp = float(rng.uniform(0.10, 0.25))
+            horiz_boost_amp = float(rng.uniform(0.08, 0.26))
+            psf1_rng, psf2_rng = (0.38, 0.64), (0.12, 0.26)
+            pre_g_rng = (1.10, 1.72)
+            fade_hint = (3.5, 8.5)
+        else:  # heavy_whiteout (extreme real sea fog tail, tau_max ~ 5.2, t_min = 0.008)
+            beta0 = float(rng.uniform(2.95, 4.80))
+            eps = float(rng.uniform(0.36, 0.85))
+            gamma_pow = float(rng.uniform(0.85, 1.35))
+            persp_w = float(rng.uniform(0.35, 0.65))
+            tau_near = float(rng.uniform(0.16, 0.36))
+            nu_amp = float(rng.uniform(0.10, 0.26))
+            horiz_boost_amp = float(rng.uniform(0.08, 0.28))
+            psf1_rng, psf2_rng = (0.42, 0.68), (0.14, 0.30)
+            pre_g_rng = (1.12, 1.80)
+            fade_hint = (4.5, 12.0)
+
+        if is_identity:
+            hazy_u8, sigma, jpeg_q = self._apply_camera_chain(
+                img_f.copy(), rng,
+                noise_range=(0.0, 0.0012) if rng.random() < 0.30 else (0.0, 0.0),
+                isp_correlated_prob=0.55,
+                jpeg_prob=0.35, jpeg_q_range=(84, 98), defer_jpeg=defer_jpeg,
+            )
+            return hazy_u8, {
+                'method': 'M6_maritime_wide_online', 'regime': 'near_clear_guard',
+                'is_identity': 1, 'beta0': 0.0, 't_mean': 1.0, 't_p10': 1.0,
+                'airlight_mode': 'none', 'A_rgb': [0.0, 0.0, 0.0], 'mtf_mode': 'none',
+                'gamma_pre': 1.0, 'noise_sigma': round(sigma, 5), 'jpeg_q': jpeg_q,
+            }
+
+        # 1. Depth mapping randomization (75% M4 hybrid, 25% pure power-law)
+        if rng.random() < 0.75:
+            depth_mode = 'hybrid'
+            d_map = disparity_to_maritime_hybrid_depth(disp_clean, eps=eps, gamma_pow=gamma_pow, persp_weight=persp_w)
+        else:
+            depth_mode = 'power'
+            gd = float(rng.uniform(0.85, 2.0))
+            d_map = np.power(np.clip(1.0 - disp_clean, 0.0, 1.0), gd).astype(np.float32)
+            sky_w = np.clip((0.04 - disp_clean) / 0.04, 0.0, 1.0)
+            d_map = np.clip(d_map * (1.0 - sky_w) + sky_w, 0.0, 1.0)
+
+        # 2. Advection non-uniformity (75% marine horizontal stretch, 25% near-uniform)
+        if rng.random() < 0.75 and nu_amp > 0.01:
+            adv_mode = 'advection'
+            fog_field = generate_anisotropic_fog_field(h, w, rng, horiz_stretch=float(rng.uniform(1.8, 3.8)))
+            nu_mult = np.clip(1.0 + nu_amp * fog_field, 0.58, 1.48)
+            horiz_bell = np.exp(-0.5 * ((d_map - 0.66) / 0.24) ** 2).astype(np.float32)
+            beta_map = beta0 * nu_mult * (1.0 + horiz_boost_amp * horiz_bell)
+        else:
+            adv_mode = 'uniform'
+            nu_u = float(rng.uniform(0.0, 0.05))
+            if nu_u > 0.01:
+                fog_field = generate_anisotropic_fog_field(h, w, rng, horiz_stretch=2.0, octaves=((5, 0.7), (10, 0.3)))
+                beta_map = beta0 * np.clip(1.0 + nu_u * fog_field, 0.88, 1.12)
+            else:
+                beta_map = np.full((h, w), beta0, dtype=np.float32)
+
+        # 3. Wide airlight envelope (65% empirical maritime manifold, 20% neutral overcast, 15% dark harbor)
+        ua = float(rng.random())
+        p_dark = float(cfg.get('dark_airlight_prob', 0.15))
+        p_neut = float(cfg.get('neutral_airlight_prob', 0.20))
+        if ua < p_dark and regime != 'near_clear_guard':
+            airlight_mode = 'dark_harbor'
+            a_lum = float(rng.uniform(0.34, 0.62))
+            jitter = rng.uniform(-0.025, 0.025, size=3).astype(np.float32)
+            a_rgb = np.clip(a_lum + jitter, 0.32, 0.66).astype(np.float32)
+            a_clip_lo = 0.28
+            disp_scale = 0.5
+        elif ua < p_dark + p_neut:
+            airlight_mode = 'neutral'
+            a_lum = float(rng.uniform(0.56, 0.98))
+            jitter = rng.uniform(-0.022, 0.022, size=3).astype(np.float32)
+            a_rgb = np.clip(a_lum + jitter, 0.52, 0.99).astype(np.float32)
+            a_clip_lo = 0.48
+            disp_scale = 0.35
+        else:
+            airlight_mode = 'real_manifold'
+            scene_sky = estimate_scene_sky_color(img_f, disp_clean)
+            a_rgb, _ = self._sample_real_airlight(
+                rng, scene_sky, sky_blend_range=(0.12, 0.36), target_fade_range=fade_hint
+            )
+            # Slightly wider luminance excursion than M4
+            a_rgb = np.clip(a_rgb + float(rng.uniform(-0.08, 0.04)), 0.44, 0.99).astype(np.float32)
+            a_clip_lo = 0.40
+            disp_scale = 1.0
+
+        # Wavelength-dependent marine aerosol extinction
+        delta_lam = float(np.clip(rng.normal(0.030, 0.045), -0.06, 0.13)) * disp_scale
+        beta_ch = np.array([1.0 + delta_lam, 1.0, 1.0 - 0.85 * delta_lam], dtype=np.float32)
+        tau_base = tau_near * (0.60 + 0.40 * d_map) + beta_map * d_map
+        t_min = 0.008 if regime == 'heavy_whiteout' else 0.018
+        t_rgb = np.clip(np.exp(-tau_base[:, :, None] * beta_ch[None, None, :]), t_min, 1.0).astype(np.float32)
+
+        yy = np.linspace(-1.0, 1.0, h, dtype=np.float32)[:, None]
+        xx = np.linspace(-1.0, 1.0, w, dtype=np.float32)[None, :]
+        gx = float(rng.uniform(-0.045, 0.045))
+        gy = float(rng.uniform(-0.045, 0.018))
+        a_spatial = np.clip(a_rgb[None, None, :] * (1.0 + gx * xx[:, :, None] + gy * yy[:, :, None]), a_clip_lo, 0.995)
+
+        # 4. Strictly PRE-scattering Gamma (J^gamma * t + A*(1-t), leaving airlight A physically pure!)
+        j_work = img_f
+        gamma_pre = 1.0
+        p_gamma = float(cfg.get('pre_gamma_prob', 0.35))
+        if regime != 'near_clear_guard' and rng.random() < p_gamma:
+            gamma_pre = float(rng.uniform(pre_g_rng[0], pre_g_rng[1]))
+            j_work = np.power(np.clip(j_work, 1e-4, 1.0), gamma_pre).astype(np.float32)
+
+        # 5. Randomized MTF/PSF blur (breaks 019b same-camera Gaussian blur shortcut!)
+        #    45% 2-scale MTF | 20% mild 1-scale | 35% ZERO blur
+        psf1_alpha = psf2_alpha = psf1_sigma = psf2_sigma = 0.0
+        mtf_mode = 'none'
+        if regime != 'near_clear_guard':
+            um = float(rng.random())
+            res_scale = max(0.60, min(2.0, max(h, w) / 960.0))
+            one_minus_t = np.clip(1.0 - t_rgb.mean(axis=2, keepdims=True), 0.0, 1.0)
+            p_two = float(cfg.get('mtf_twoscale_prob', 0.45))
+            p_one = float(cfg.get('mtf_onescale_prob', 0.20))
+            if um < p_two:
+                mtf_mode = 'two_scale'
+                psf1_alpha = float(rng.uniform(*psf1_rng))
+                psf2_alpha = float(rng.uniform(*psf2_rng))
+                psf1_sigma = float(rng.uniform(0.80, 1.55)) * res_scale
+                j_b1 = self._fast_gaussian_blur(j_work, psf1_sigma)
+                w1 = np.clip(psf1_alpha * one_minus_t, 0.0, 0.62)
+                j_work = (1.0 - w1) * j_work + w1 * j_b1
+                if psf2_alpha > 0.01:
+                    psf2_sigma = float(rng.uniform(2.5, 4.8)) * res_scale
+                    j_b2 = self._fast_gaussian_blur(j_work, psf2_sigma)
+                    w2 = np.clip(psf2_alpha * (one_minus_t * one_minus_t), 0.0, 0.38)
+                    j_work = (1.0 - w2) * j_work + w2 * j_b2
+            elif um < p_two + p_one:
+                mtf_mode = 'one_scale_mild'
+                psf1_alpha = float(rng.uniform(*psf1_rng)) * 0.5
+                psf1_sigma = float(rng.uniform(0.65, 1.25)) * res_scale
+                j_b1 = self._fast_gaussian_blur(j_work, psf1_sigma)
+                w1 = np.clip(psf1_alpha * one_minus_t, 0.0, 0.40)
+                j_work = (1.0 - w1) * j_work + w1 * j_b1
+
+        # 6. Atmospheric scattering composition
+        hazy_f = np.clip(j_work * t_rgb + a_spatial * (1.0 - t_rgb), 0.0, 1.0)
+
+        # 7. Wide post-scattering camera ISP chain (sensor/CCTV noise + normal/low-bitrate JPEG)
+        if regime == 'near_clear_guard':
+            nr = (0.0002, 0.0020) if rng.random() < 0.30 else (0.0, 0.0)
+            jp, jq = 0.35, (82, 98)
+            corr_p = 0.55
+        else:
+            un = float(rng.random())
+            if un < 0.20:
+                nr, corr_p = (0.0, 0.0), 0.0
+            elif un < 0.75:
+                nr, corr_p = (0.0005, 0.0040), 0.60
+            else:
+                nr, corr_p = (0.0040, float(cfg.get('max_noise_sigma', 0.022))), 0.45
+            uj = float(rng.random())
+            if uj < 0.35:
+                jp, jq = 0.0, (100, 100)
+            elif uj < 0.70:
+                jp, jq = 1.0, (78, 96)
+            else:
+                jp, jq = 1.0, (int(cfg.get('min_jpeg_q', 38)), 77)
+
+        hazy_u8, sigma, jpeg_q = self._apply_camera_chain(
+            hazy_f, rng, noise_range=nr, isp_correlated_prob=corr_p,
+            jpeg_prob=jp, jpeg_q_range=jq, defer_jpeg=defer_jpeg,
+        )
+        return hazy_u8, {
+            'method': 'M6_maritime_wide_online',
+            'regime': regime,
+            'is_identity': 0,
+            'depth_mode': depth_mode,
+            'adv_mode': adv_mode,
+            'airlight_mode': airlight_mode,
+            'mtf_mode': mtf_mode,
+            'beta0': round(beta0, 4),
+            'tau_near': round(tau_near, 4),
+            'tau_p90': round(float(np.percentile(tau_base, 90)), 4),
+            'delta_lam': round(delta_lam, 4),
+            'A_rgb': [round(float(x), 4) for x in a_rgb],
+            'gamma_pre': round(gamma_pre, 4),
+            'psf1_alpha': round(psf1_alpha, 4),
+            'psf2_alpha': round(psf2_alpha, 4),
+            't_mean': round(float(t_rgb.mean()), 4),
+            't_p10': round(float(np.percentile(t_rgb, 10)), 4),
+            't_p90': round(float(np.percentile(t_rgb, 90)), 4),
+            'noise_sigma': round(sigma, 5),
+            'jpeg_q': jpeg_q,
+        }
+
     def synthesize(
         self,
         rgb_u8: np.ndarray,
@@ -528,6 +816,7 @@ class MaritimeHazeSynthesizer:
         seed: Optional[int] = None,
         regime: Optional[str] = None,
         defer_jpeg: bool = False,
+        custom_cfg: Optional[Dict] = None,
     ) -> Tuple[np.ndarray, Dict]:
         """Synthesize a hazy maritime RGB uint8 image and return (hazy_rgb_u8, params_dict)."""
         rng = np.random.default_rng(seed)
@@ -607,5 +896,8 @@ class MaritimeHazeSynthesizer:
 
         if method in ('M4_maritime_phys_v2', 'M5_maritime_phys_v2_ridcp'):
             return self._synthesize_v2(img_f, disp_clean, method, rng, regime, defer_jpeg=defer_jpeg)
+
+        if method == 'M6_maritime_wide_online':
+            return self._synthesize_m6_wide(img_f, disp_clean, rng, regime, defer_jpeg=defer_jpeg, custom_cfg=custom_cfg)
 
         raise ValueError(f'Unknown synthesis method: {method}')
