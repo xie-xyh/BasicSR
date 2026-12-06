@@ -1,0 +1,28 @@
+{
+  "total_candidates": 6421,
+  "ok_count": 6421,
+  "cropped_total": 910,
+  "cropped_by_bucket": {
+    "border_crop_needed": 460,
+    "manual_review_borderline": 445,
+    "clean_ready": 5
+  },
+  "hr_ocr_any": 95,
+  "hr_ocr_kw": 20,
+  "hr_ocr_tiled": 0,
+  "hr_ocr_cropped_any": 13,
+  "hr_ocr_cropped_kw": 3,
+  "hr_ocr_uncropped_any": 82,
+  "hr_ocr_uncropped_kw": 17,
+  "post_bar_gt_005": 2,
+  "post_min_side_lt_440": 0,
+  "exact_thumb_dup_groups": 0,
+  "post_dhash_le_4_pairs": 325,
+  "flip_dhash_le_3_pairs": 168,
+  "siglip_same_ge_0870": 1591,
+  "siglip_cross_ge_0800": 25,
+  "ho_max_sim_top": 0.8968,
+  "real_max_sim_top": 0.8983,
+  "ref5469_max_sim_top": 0.9563,
+  "elapsed_sec": 837.5
+}

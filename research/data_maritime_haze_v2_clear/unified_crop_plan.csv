@@ -1,0 +1,911 @@
+cand_idx,source,rel_path,bucket,orig_w,orig_h,ct,cb,cl,cr,x1,y1,x2,y2,reasons,ocr_wm_border_texts
+62,lars_v1,test/images/yt073_02_00030.jpg,border_crop_needed,1280,720,0.0,0.0632,0.0,0.0,0,0,1280,674,ocr_bot,ORGON | CLTY
+74,lars_v1,train/images/inhouse_seq_113_00346.jpg,manual_review_borderline,1920,1080,0.0355,0.0,0.0,0.0,0,38,1920,1080,ocr_top,28:21:48
+119,lars_v1,train/images/mastr_0255_00009.jpg,border_crop_needed,1278,958,0.0909,0.0,0.0,0.0,0,87,1278,958,top_bar,
+172,lars_v1,train/images/yt052_01_00030.jpg,border_crop_needed,1280,720,0.1327,0.0,0.0,0.0,0,96,1280,720,ocr_top,CMFR | NEWS
+247,lars_v1,test/images/yt073_03_00049.jpg,manual_review_borderline,1280,720,0.0,0.0656,0.0,0.0,0,0,1280,673,ocr_bot,GORGONGITY
+248,lars_v1,test/images/yt073_04_00049.jpg,manual_review_borderline,1280,720,0.0,0.0679,0.0,0.0,0,0,1280,671,ocr_bot,GORGONCITY
+254,lars_v1,train/images/inhouse_seq_108_00718.jpg,border_crop_needed,1920,1080,0.0517,0.0,0.0,0.0,0,56,1920,1080,ocr_top,2018-08-16 13:08:48
+353,lars_v1,train/images/yt038_03_00150.jpg,manual_review_borderline,1280,720,0.0,0.0586,0.0,0.0,0,0,1280,678,ocr_bot,ProArflnc
+362,marine_obj_insseg,Boat-Test/JPEGImages/00268.jpg,manual_review_borderline,1152,769,0.0,0.0782,0.0,0.0,0,0,1152,709,ocr_bot,图虫创意stock.tuchong.com
+363,marine_obj_insseg,Boat-Test/JPEGImages/00364.jpg,manual_review_borderline,931,900,0.0,0.0639,0.0,0.0,0,0,931,842,ocr_bot,图虫创意stock.tuchong.com
+366,marine_obj_insseg,Boat-Train/pic/00056.jpg,border_crop_needed,802,529,0.0,0.1047,0.0,0.0,0,0,802,474,ocr_bot,黄金水道网
+369,marine_obj_insseg,Boat-Train/pic/00120.jpg,border_crop_needed,1024,717,0.0,0.0639,0.0,0.0,0,0,1024,671,ocr_bot,昵图网nipic.com/bqriqny
+372,marine_obj_insseg,Boat-Train/pic/00259.jpg,manual_review_borderline,1024,768,0.0,0.0499,0.0,0.0,0,0,1024,730,ocr_bot,昵图网 | www.nipic.com | BY:5omnus册
+373,marine_obj_insseg,Boat-Train/pic/00269.jpg,manual_review_borderline,700,525,0.0,0.0995,0.0,0.0,0,0,700,473,ocr_bot,大众点评
+374,marine_obj_insseg,Boat-Train/pic/00273.jpg,manual_review_borderline,1024,768,0.0,0.0534,0.0,0.0,0,0,1024,727,ocr_bot,昵图网www.nipic.com | BY:791660563
+376,marine_obj_insseg,Boat-Train/pic/00422.jpg,border_crop_needed,1024,768,0.0,0.0586,0.0,0.0,0,0,1024,723,ocr_bot,昵图网nipic.com/lishilin5471
+378,marine_obj_insseg,Boat-Train/pic/00568.jpg,manual_review_borderline,900,598,0.0,0.0747,0.0,0.0,0,0,900,553,ocr_bot,编号：20140820173227552329上传者：t
+379,marine_obj_insseg,Boat-Train/pic/00624.jpg,manual_review_borderline,1024,683,0.0,0.0608,0.0,0.0,0,0,1024,641,ocr_bot,昵图网www.nipic.com | BY:sunjinlontongzhi | NO:201201031
+380,marine_obj_insseg,Boat-Train/pic/00653.jpg,border_crop_needed,1024,683,0.0,0.0647,0.0,0.0,0,0,1024,639,ocr_bot,昵图网www.nipic.com | 8721000
+384,marine_obj_insseg,Boat-Train/pic/00832.jpg,manual_review_borderline,700,497,0.0,0.0583,0.0,0.0,0,0,700,468,bot_bar+ocr_bot,编号：5996278红动中国（www.redocn.co | 黔山人
+385,marine_obj_insseg,Boat-Train/pic/00903.jpg,manual_review_borderline,800,566,0.0671,0.0542,0.0,0.0,0,38,800,535,bot_bar+ocr_bot+ocr_top,红动中国WWW.REDOCN.COM | 编号：1833574 | 红动中国（www.redocn.com）
+388,marine_obj_insseg,Boat-Train/pic/02113.jpg,manual_review_borderline,700,495,0.0,0.0645,0.0,0.0,0,0,700,463,bot_bar+ocr_bot,编号：3260495红动中国（www.redocn.co | SSY197827
+389,marine_obj_insseg,Boat-Train/pic/02117.jpg,manual_review_borderline,700,495,0.0,0.0666,0.0,0.0,0,0,700,462,bot_bar+ocr_bot,编号：2951397 | 红动中国（www.redocn.com)
+398,marine_obj_insseg,Boat-Train/pic/02555.jpg,manual_review_borderline,1000,740,0.0,0.0346,0.0,0.0,0,0,1000,714,ocr_bot,图行天下
+399,marine_obj_insseg,Boat-Train/pic/02579.jpg,manual_review_borderline,1280,848,0.0,0.0748,0.0,0.0,0,0,1280,785,ocr_bot,图虫创意stock.tuchong.com
+400,marine_obj_insseg,Boat-Train/pic/02581.jpg,manual_review_borderline,1280,851,0.0,0.0765,0.0,0.0,0,0,1280,786,ocr_bot,图虫创意stock.tuchong.com
+401,marine_obj_insseg,Boat-Train/pic/02602.jpg,manual_review_borderline,1152,766,0.0,0.0765,0.0,0.0,0,0,1152,707,ocr_bot,图虫创意stock.tuchong.com
+402,marine_obj_insseg,Boat-Train/pic/02622.jpg,manual_review_borderline,1280,852,0.0,0.0785,0.0,0.0,0,0,1280,785,ocr_bot,图虫创意stock.tuchong.com
+403,marine_obj_insseg,Boat-Train/pic/02699.jpg,border_crop_needed,922,625,0.0396,0.033,0.0,0.0,0,25,922,604,ocr_bot+top_bar,图行天下
+404,marine_obj_insseg,Boat-Train/pic/02784.jpg,manual_review_borderline,1080,570,0.0,0.0643,0.0,0.0,0,0,1080,533,ocr_bot,图片来源：视觉中国www.vcq.com
+405,marine_obj_insseg,Boat-Train/pic/02906.jpg,border_crop_needed,1024,682,0.0,0.0588,0.0,0.0,0,0,1024,642,ocr_bot,全景网www.quanjing.com | pm0342-1909uf
+406,marine_obj_insseg,Boat-Train/pic/02920.jpg,manual_review_borderline,1200,800,0.0,0.053,0.0,0.0,0,0,1200,758,ocr_bot,图片来源：视觉中国
+410,marine_obj_insseg,Boat-Train/pic/03313.jpg,border_crop_needed,703,505,0.0,0.0575,0.0,0.0,0,0,703,476,ocr_bot,ChinaLuxus.com
+412,marine_obj_insseg,Boat-Train/pic/03523.jpg,border_crop_needed,922,615,0.0,0.0608,0.0,0.0,0,0,922,578,ocr_bot,全景网www.quanjing.com | 183-0602
+429,marine_obj_insseg,Boat-Train/pic/08374.jpg,manual_review_borderline,1948,1172,0.0667,0.0,0.0323,0.0,63,78,1948,1172,left_bar+top_bar,
+437,marine_obj_insseg,Boat-Test/JPEGImages/00022.jpg,manual_review_borderline,1024,768,0.0,0.0551,0.0,0.0,0,0,1024,726,ocr_bot,昵图网www.nipic.com | huanglvqing
+438,marine_obj_insseg,Boat-Test/JPEGImages/00038.jpg,manual_review_borderline,680,510,0.0,0.1276,0.0,0.0,0,0,680,445,ocr_bot,inwonderland | yunnan
+441,marine_obj_insseg,Boat-Test/JPEGImages/00267.jpg,border_crop_needed,1024,643,0.0,0.037,0.0,0.0,0,0,1024,619,ocr_bot,行天下 | Ko.20100106038017575790
+442,marine_obj_insseg,Boat-Test/JPEGImages/00325.jpg,border_crop_needed,1400,933,0.0,0.1174,0.0,0.0,0,0,1400,823,ocr_bot,帆船之都青岛
+448,marine_obj_insseg,Boat-Train/pic/00212.jpg,manual_review_borderline,1024,768,0.0,0.0534,0.0,0.0,0,0,1024,727,ocr_bot,昵图网www.nipic.com | BY:gaoxiaoqiang520
+449,marine_obj_insseg,Boat-Train/pic/00238.jpg,border_crop_needed,960,540,0.0,0.1188,0.0,0.0,0,0,960,476,ocr_bot,大众点评
+450,marine_obj_insseg,Boat-Train/pic/00246.jpg,manual_review_borderline,1024,683,0.0,0.0588,0.0,0.0,0,0,1024,643,ocr_bot,昵图网www.nipic.com | BY:ataoll26
+451,marine_obj_insseg,Boat-Train/pic/00281.jpg,manual_review_borderline,1024,768,0.0,0.0569,0.0,0.0,0,0,1024,724,ocr_bot,昵图网www.nipic.com | By:jinxianfeng952556306No.20
+452,marine_obj_insseg,Boat-Train/pic/00405.jpg,manual_review_borderline,720,480,0.0,0.0642,0.0,0.0,0,0,720,449,ocr_bot,photo.pco | ne.com
+454,marine_obj_insseg,Boat-Train/pic/00446.jpg,manual_review_borderline,700,495,0.0,0.0645,0.0,0.0,0,0,700,463,bot_bar+ocr_bot,编号：2986127 | 红动中国（www.redocn.com） | 红遍南北
+458,marine_obj_insseg,Boat-Train/pic/00533.jpg,border_crop_needed,950,633,0.0,0.1233,0.0,0.0,0,0,950,555,ocr_bot,中国军视网 | www.js7tv.cn
+461,marine_obj_insseg,Boat-Train/pic/00605.jpg,manual_review_borderline,1024,680,0.0,0.0571,0.0,0.0,0,0,1024,641,ocr_bot,昵图网 | www.nipic.com | BY:watsonchen | NO:20100608094135084827
+462,marine_obj_insseg,Boat-Train/pic/00625.jpg,border_crop_needed,1024,768,0.0,0.0586,0.0,0.0,0,0,1024,723,ocr_bot,昵图网www.nipic.com | By：金钱区门女No.20130618192948727
+463,marine_obj_insseg,Boat-Train/pic/00631.jpg,border_crop_needed,1024,683,0.0,0.0627,0.0,0.0,0,0,1024,640,ocr_bot,昵图网www.nipic.com | By:penfanbin No.201309231243
+464,marine_obj_insseg,Boat-Train/pic/00639.jpg,manual_review_borderline,1024,683,0.0,0.0666,0.0,0.0,0,0,1024,638,ocr_bot,昵图网wwunipic.com | By:168wangqi | 20120725132747515163
+465,marine_obj_insseg,Boat-Train/pic/00652.jpg,manual_review_borderline,1024,680,0.0,0.0629,0.0,0.0,0,0,1024,637,ocr_bot,昵图网www.nipic.com
+469,marine_obj_insseg,Boat-Train/pic/00871.jpg,border_crop_needed,700,497,0.0,0.0643,0.0,0.0,0,0,700,465,bot_bar+ocr_bot,编号：3247487 | 红动中国（www.redocn.com） | 追逐风云
+475,marine_obj_insseg,Boat-Train/pic/02116.jpg,manual_review_borderline,700,495,0.0,0.0605,0.0,0.0,0,0,700,465,bot_bar+ocr_bot,编号：2958367 | 红动中国（www.redocn.com)
+480,marine_obj_insseg,Boat-Train/pic/02601.jpg,border_crop_needed,1280,857,0.0,0.0761,0.0,0.0,0,0,1280,792,ocr_bot,图虫创意stock.tuchong.com
+481,marine_obj_insseg,Boat-Train/pic/02617.jpg,border_crop_needed,1152,767,0.0,0.0765,0.0,0.0,0,0,1152,708,ocr_bot,图虫创意stock.tuchong.com
+482,marine_obj_insseg,Boat-Train/pic/02744.jpg,border_crop_needed,1080,736,0.0,0.0502,0.0,0.0,0,0,1080,699,ocr_bot,图片来源：视觉中国www.vcg.com
+484,marine_obj_insseg,Boat-Train/pic/02907.jpg,manual_review_borderline,1024,683,0.0,0.051,0.0,0.0,0,0,1024,648,ocr_bot,景网www.quanjing.com
+485,marine_obj_insseg,Boat-Train/pic/02929.jpg,manual_review_borderline,1024,683,0.0,0.0647,0.0,0.0,0,0,1024,639,ocr_bot,昵图网www.nipic.com | By:eskim08304No:201505030000
+486,marine_obj_insseg,Boat-Train/pic/02972.jpg,border_crop_needed,1200,748,0.0,0.0893,0.0,0.0,0,0,1200,681,ocr_bot,中国图库cntuku.cn
+490,marine_obj_insseg,Boat-Train/pic/03206.jpg,manual_review_borderline,1024,768,0.0,0.0603,0.0,0.0,0,0,1024,722,ocr_bot,昵图网www.nipic.com | By摇滚乐队马克杯No.2013061704734481
+491,marine_obj_insseg,Boat-Train/pic/03621.jpg,manual_review_borderline,1080,720,0.0,0.051,0.0,0.0,0,0,1080,683,ocr_bot,图片来源：视觉中国www.vcg.com
+526,marishipinsseg,testboat/train/2019_000203.jpg,manual_review_borderline,1024,731,0.0,0.0574,0.0,0.0,0,0,1024,689,ocr_bot,昵图网www.nipic.com | BY:maceman | NO:20101106211111066395
+527,marishipinsseg,testboat/train/2019_000730.jpg,manual_review_borderline,1024,683,0.0,0.0627,0.0,0.0,0,0,1024,640,ocr_bot,昵图网www.nipic.com | By:hs1908No:2014091621171460
+529,marishipinsseg,testboat/train/37.jpg,manual_review_borderline,700,497,0.0,0.0623,0.0,0.0,0,0,700,466,bot_bar+ocr_bot,编号：3376285 | 5红动中国（www.redocn.com） | zhujian0209
+530,marishipinsseg,testboat/train/43.jpg,manual_review_borderline,800,563,0.0693,0.0544,0.0,0.0,0,39,800,532,bot_bar+ocr_bot+ocr_top,红动中国WWW.REDOCN.COM | 编号：1284247 | 红动中国（www.redocn.com） | Mengdeheliu
+532,marishipinsseg,testboat/train/67.jpg,manual_review_borderline,1080,666,0.0,0.1092,0.0,0.0,0,0,1080,593,ocr_bot,冷水滩发布
+533,marishipinsseg,testboat/train/92.jpg,manual_review_borderline,1200,701,0.0,0.0568,0.0,0.0,0,0,1200,661,ocr_bot,图片来源：视觉中国www.vcg.com
+539,marishipinsseg,trainboat/train/000000022926.jpg,manual_review_borderline,640,551,0.0,0.0073,0.0,0.0,0,0,640,547,bot_bar,
+546,marishipinsseg,trainboat/train/000000100234.jpg,manual_review_borderline,640,640,0.0167,0.0187,0.0148,0.0206,9,11,627,628,bot_bar+left_bar+right_bar+top_bar,
+549,marishipinsseg,trainboat/train/000000108599.jpg,manual_review_borderline,640,482,0.0154,0.0154,0.0128,0.0128,8,7,632,475,bot_bar+left_bar+right_bar+top_bar,
+566,marishipinsseg,trainboat/train/000000319830.jpg,manual_review_borderline,640,480,0.0,0.0076,0.0,0.0,0,0,640,476,bot_bar,
+598,marishipinsseg,trainboat/train/2019_000294.jpg,border_crop_needed,1200,743,0.0492,0.0,0.0,0.0,0,37,1200,743,top_bar,
+601,marishipinsseg,trainboat/train/2019_000429.jpg,manual_review_borderline,1024,643,0.0,0.0349,0.0,0.0,0,0,1024,621,ocr_bot,行天下 | 016740974
+602,marishipinsseg,trainboat/train/2019_000456.jpg,manual_review_borderline,1024,680,0.0,0.059,0.0,0.0,0,0,1024,640,ocr_bot,全景网www.quanjing.com
+604,marishipinsseg,trainboat/train/2019_000512.jpg,manual_review_borderline,1200,800,0.0,0.0901,0.0,0.0,0,0,1200,728,ocr_bot,摄图明
+605,marishipinsseg,trainboat/train/2019_000558.jpg,manual_review_borderline,1062,658,0.0,0.0625,0.0,0.0,0,0,1062,617,ocr_bot,全景网www.quanjing.com | Dm0454-8250ux
+609,marishipinsseg,trainboat/train/2019_000679.jpg,manual_review_borderline,1024,768,0.0,0.0551,0.0,0.0,0,0,1024,726,ocr_bot,昵图网www.nipic.com | BY:sunjinlontongzhi
+610,marishipinsseg,trainboat/train/2019_000825.jpg,border_crop_needed,1200,806,0.0,0.0507,0.0,0.0,0,0,1200,765,ocr_bot,图片来源：视觉中国www.wcg.com
+611,marishipinsseg,trainboat/train/IMG_6294.jpg,manual_review_borderline,1023,682,0.0,0.0647,0.0,0.0,0,0,1023,638,ocr_bot,图片来源：拍信Paixin.com
+612,marishipinsseg,trainboat/train/IMG_6334.jpg,border_crop_needed,1200,750,0.0,0.0537,0.0,0.0,0,0,1200,710,ocr_bot,图片来源：视觉中国www.vcg.com
+617,marishipinsseg,trainboat/train/IMG_6877.jpg,border_crop_needed,1024,768,0.0,0.0551,0.0,0.0,0,0,1024,726,ocr_bot,昵图网www.nipic.com | BY：绿叶护花花更红
+618,marishipinsseg,trainboat/train/IMG_6889.jpg,border_crop_needed,1024,768,0.0,0.0569,0.0,0.0,0,0,1024,724,ocr_bot,昵图网wwwnipic.com | By:oubjvke No.20130630093859
+620,marishipinsseg,trainboat/train/global-shipping-decline.jpg,manual_review_borderline,1400,788,0.1003,0.0,0.0,0.0,0,79,1400,788,ocr_top,AERS
+643,marishipinsseg,testboat/train/2019_000530.jpg,manual_review_borderline,700,695,0.0,0.046,0.0,0.0,0,0,700,663,bot_bar+ocr_bot,编号：3003323 | 红动中国（www.redocn.com）
+655,marishipinsseg,trainboat/train/000000029602.jpg,manual_review_borderline,640,480,0.0,0.0558,0.0,0.0,0,0,640,453,ocr_bot,nouspique.com
+665,marishipinsseg,trainboat/train/000000082263.jpg,clean_ready,640,480,0.0076,0.0,0.0,0.0,0,4,640,480,top_bar,
+690,marishipinsseg,trainboat/train/000000354831.jpg,border_crop_needed,640,640,0.0109,0.0109,0.0109,0.0109,7,7,633,633,bot_bar+left_bar+right_bar+top_bar,
+720,marishipinsseg,trainboat/train/2019_000305.jpg,manual_review_borderline,1024,644,0.0,0.0659,0.0,0.0,0,0,1024,602,ocr_bot,昵图网wwwnipic.com | By：摇滚乐队马克杯No.201306261544072
+721,marishipinsseg,trainboat/train/2019_000329.jpg,border_crop_needed,1024,681,0.0,0.0648,0.0,0.0,0,0,1024,637,ocr_bot,昵图网www.nipic.com | By:yjvbtf1988 No.20130705181
+722,marishipinsseg,trainboat/train/2019_000404.jpg,manual_review_borderline,1024,646,0.0,0.0307,0.0,0.0,0,0,1024,626,ocr_bot,405369
+724,marishipinsseg,trainboat/train/2019_000469.jpg,manual_review_borderline,1024,680,0.0,0.061,0.0,0.0,0,0,1024,639,ocr_bot,昵图网www.nipic.com | BY:tanyongshengl68
+725,marishipinsseg,trainboat/train/2019_000509.jpg,border_crop_needed,1024,683,0.0,0.0608,0.0,0.0,0,0,1024,641,ocr_bot,全景网www.quanjing.com | 176-13728
+727,marishipinsseg,trainboat/train/2019_000569.jpg,manual_review_borderline,1200,706,0.0,0.0609,0.0,0.0,0,0,1200,663,ocr_bot,图片来源：视觉中国www.vcg.com
+729,marishipinsseg,trainboat/train/2019_000588.jpg,manual_review_borderline,1200,676,0.0,0.0631,0.0,0.0,0,0,1200,633,ocr_bot,图片来源：视觉中国www.ycg.com
+731,marishipinsseg,trainboat/train/2019_000700.jpg,manual_review_borderline,1024,768,0.0,0.0569,0.0,0.0,0,0,1024,724,ocr_bot,昵图网www.nipic.com | By：阿逸移No.2014021116165856616
+733,marishipinsseg,trainboat/train/2019_000792.jpg,manual_review_borderline,1024,768,0.0,0.0569,0.0,0.0,0,0,1024,724,ocr_bot,昵图网www.nipic.com | By:taod6q No.201312091821112
+734,marishipinsseg,trainboat/train/2019_000820.jpg,manual_review_borderline,1200,800,0.0,0.051,0.0,0.0,0,0,1200,759,ocr_bot,图片来源：视觉中国www.wcg.con
+735,marishipinsseg,trainboat/train/IMG_6474.jpg,manual_review_borderline,1024,1024,0.0,0.0452,0.0,0.0,0,0,1024,978,ocr_bot,昵图网www.nipic.com | By:lbh16897527No:20161123081
+738,marishipinsseg,trainboat/train/IMG_6886.jpg,manual_review_borderline,1024,727,0.0,0.0779,0.0,0.0,0,0,1024,670,bot_bar+ocr_bot,Pie.CARNoC.com | Photoby是红茶不是绿茶
+739,marishipinsseg,trainboat/train/IMG_6936.jpg,manual_review_borderline,670,502,0.0,0.0917,0.0,0.0,0,0,670,456,ocr_bot,【海上人家】 | http://haishangrenj!
+740,marishipinsseg,trainboat/train/IMG_6946.jpg,border_crop_needed,1024,661,0.0,0.0604,0.0,0.0,0,0,1024,621,ocr_bot,全景网www.quanjing.com | 176-13647
+741,marishipinsseg,trainboat/train/IMG_6957.jpg,border_crop_needed,1024,731,0.0,0.0355,0.0,0.0,0,0,1024,705,ocr_bot,图行天下 | Ko.20120418038026320591
+742,marishipinsseg,trainboat/train/IMG_6983.jpg,manual_review_borderline,1024,683,0.0,0.0588,0.0,0.0,0,0,1024,643,ocr_bot,全景网www.quanjing.com | 356-0817
+743,marishipinsseg,trainboat/train/IMG_6989.jpg,border_crop_needed,1024,682,0.0,0.1135,0.0,0.0,0,0,1024,605,ocr_bot,东材公社tooopen.com素材编号：425431
+744,marishipinsseg,trainboat/train/IMG_6995.jpg,border_crop_needed,700,499,0.0,0.0621,0.0,0.0,0,0,700,468,bot_bar+ocr_bot,编号：3733599红动中国（www.redocn.co | cbj嘉
+755,mcships_lite,000512.jpg,manual_review_borderline,900,600,0.0,0.1155,0.0,0.0,0,0,900,531,ocr_bot,华声军事 | js.voc.com.cn
+756,mcships_lite,000709.jpg,manual_review_borderline,999,750,0.0,0.0689,0.0,0.0,0,0,999,698,ocr_bot,PrimaMedia.ru
+758,mcships_lite,000836.jpg,border_crop_needed,950,633,0.0,0.0705,0.0,0.0,0,0,950,588,ocr_bot,@军报记者
+759,mcships_lite,001342.jpg,border_crop_needed,900,587,0.0,0.1178,0.0,0.0,0,0,900,518,ocr_bot,华声军事 | js.voc.com.cn
+762,mcships_lite,003627.jpg,manual_review_borderline,900,574,0.0,0.1202,0.0,0.0,0,0,900,505,ocr_bot,华声军事 | js.voc.com.cn
+763,mcships_lite,004002.jpg,manual_review_borderline,999,666,0.0,0.0627,0.0,0.0,0,0,999,624,ocr_bot,昵图网www.nipic.com | By：oli权款No.20131010142727298
+769,mcships_lite,007238.jpg,manual_review_borderline,999,666,0.0,0.0627,0.0,0.0,0,0,999,624,ocr_bot,昵图网www.nipic.com | By:panshiyishu No:2015070521
+773,mcships_lite,000166.jpg,manual_review_borderline,999,625,0.0,0.0683,0.0,0.0,0,0,999,582,ocr_bot,昵图网www.nipic.com | By:huayankouqiang No.2013022
+775,mcships_lite,000763.jpg,manual_review_borderline,999,750,0.0,0.0377,0.0,0.0,0,0,999,722,bot_bar+ocr_bot,www.milit: | aper.com
+778,mcships_lite,001774.jpg,manual_review_borderline,999,666,0.0998,0.0,0.0,0.0,0,66,999,666,ocr_top,RaymondC.
+782,mcships_lite,003191.jpg,border_crop_needed,800,594,0.0,0.117,0.0,0.0,0,0,800,525,ocr_bot,华声军事 | js.voc.com.cn
+784,mcships_lite,004057.jpg,manual_review_borderline,999,666,0.0,0.0705,0.0,0.0,0,0,999,619,ocr_bot,昵图网www.nipic.com | By:yango No:2014082620154822
+786,mcships_lite,004908.jpg,border_crop_needed,999,750,0.0,0.0568,0.0,0.0,0,0,999,707,ocr_bot,昵图网www.nipic.com | By:285781184 No.201402251133
+788,mcships_lite,006586.jpg,border_crop_needed,900,599,0.0,0.1157,0.0,0.0,0,0,900,530,ocr_bot,环球网
+789,mcships_lite,007082.jpg,manual_review_borderline,999,799,0.0,0.0955,0.0,0.0,0,0,999,723,bot_bar,
+790,mcships_lite,007641.jpg,manual_review_borderline,900,642,0.0,0.1304,0.0,0.0,0,0,900,558,ocr_bot,环球网 | www.huanqiu.com
+791,mcships_lite,008349.jpg,manual_review_borderline,800,569,0.0979,0.0132,0.0,0.0,0,56,800,561,bot_bar+ocr_top,铁血社区 | bbs.tiexue.net
+792,modd2_keyframes,video_data__kope82-00-00011177-00011797__framesRectified__00011364L.jpg,manual_review_borderline,1278,958,0.04,0.04,0.0,0.0,0,38,1278,920,modd2_cw,
+796,modd2_keyframes,video_data__kope67-00-00004500-00005050__framesRectified__00004519L.jpg,manual_review_borderline,1278,958,0.04,0.04,0.0,0.0,0,38,1278,920,modd2_cw,
+797,modd2_keyframes,video_data__kope67-00-00040950-00041190__framesRectified__00041095L.jpg,manual_review_borderline,1278,958,0.04,0.04,0.0,0.0,0,38,1278,920,modd2_cw,
+798,modd2_keyframes,video_data__kope82-00-00011177-00011797__framesRectified__00011394L.jpg,manual_review_borderline,1278,958,0.04,0.04,0.0,0.0,0,38,1278,920,modd2_cw,
+1073,owh_accv2020_clean,1380.jpg,manual_review_borderline,640,480,0.0,0.0,0.0695,0.0,44,0,640,480,left_bar,
+1250,owh_accv2020_clean,275.jpg,manual_review_borderline,640,480,0.0415,0.0,0.0,0.0,0,20,640,480,top_bar,
+1293,owh_accv2020_clean,515.jpg,manual_review_borderline,640,480,0.0,0.0076,0.0,0.0,0,0,640,476,bot_bar,
+1371,owh_accv2020_clean,998.jpg,manual_review_borderline,640,480,0.0,0.0517,0.0,0.0,0,0,640,455,ocr_bot,887471612
+1483,owh_accv2020_clean,1783.jpg,border_crop_needed,640,480,0.0,0.0415,0.0,0.0,0,0,640,460,bot_bar,
+1515,owh_accv2020_clean,1971.jpg,clean_ready,640,480,0.0,0.0076,0.0,0.0,0,0,640,476,bot_bar,
+1522,owh_accv2020_clean,1993.jpg,manual_review_borderline,640,480,0.0336,0.0,0.0,0.0,0,16,640,480,top_bar,
+1568,owh_accv2020_clean,225.jpg,manual_review_borderline,640,480,0.0,0.0,0.0,0.0831,0,0,587,480,right_bar,
+1608,owh_accv2020_clean,327.jpg,manual_review_borderline,640,480,0.0415,0.0,0.0,0.0,0,20,640,480,top_bar,
+1715,owh_mixed_clear,Dense_00024.jpg,border_crop_needed,800,532,0.0,0.0824,0.0,0.0,0,0,800,488,ocr_bot,MarcusShips
+1716,owh_mixed_clear,Dense_00040.jpg,manual_review_borderline,800,533,0.0,0.0393,0.0,0.0,0,0,800,512,ocr_bot,FrankBehrends
+1717,owh_mixed_clear,Dense_00064.jpg,manual_review_borderline,800,533,0.0,0.0881,0.0,0.0,0,0,800,486,ocr_bot,Wim Vrolijk
+1718,owh_mixed_clear,Dense_00080.jpg,manual_review_borderline,800,531,0.0,0.0531,0.0,0.0,0,0,800,503,ocr_bot,attlb
+1739,owh_mixed_clear,Dense_00487.jpg,border_crop_needed,800,600,0.0,0.0551,0.0,0.0,0,0,800,567,ocr_bot,HSFoto
+1742,owh_mixed_clear,Dense_00573.jpg,manual_review_borderline,800,538,0.0895,0.0,0.0,0.0,0,48,800,538,ocr_top,R&H HALL
+1746,owh_mixed_clear,Dense_00665.jpg,manual_review_borderline,800,536,0.0108,0.0838,0.0089,0.0089,7,6,793,491,bot_bar+left_bar+ocr_bot+right_bar+top_bar,ManuelHernandezLafuente
+1749,owh_mixed_clear,Dense_00744.jpg,border_crop_needed,800,533,0.0608,0.0,0.0,0.0,0,32,800,533,ocr_top,PhotoAleksinestom2012
+1776,owh_mixed_clear,Dense_01269.jpg,manual_review_borderline,800,533,0.0,0.0823,0.0,0.0,0,0,800,489,ocr_bot,AlfKarcAascbg2016
+1782,owh_mixed_clear,Dense_01359.jpg,manual_review_borderline,800,533,0.0,0.0862,0.0,0.0,0,0,800,487,ocr_bot,AlfKareAascbg2017
+1792,owh_mixed_clear,Dense_01602.jpg,manual_review_borderline,800,600,0.0,0.0412,0.0,0.0,0,0,800,575,ocr_bot,"PEDROAMARAL-""ARKLOWVILLA"""
+1796,owh_mixed_clear,Dense_01635.jpg,border_crop_needed,800,533,0.0,0.0666,0.0,0.0,0,0,800,498,ocr_bot,MarcPingoud
+1798,owh_mixed_clear,Dense_01644.jpg,manual_review_borderline,800,571,0.0,0.0647,0.0,0.0,0,0,800,534,ocr_bot,Marc Pingoud
+1799,owh_mixed_clear,Dense_01646.jpg,border_crop_needed,800,533,0.0,0.0627,0.0,0.0,0,0,800,500,ocr_bot,Marc Pingoud
+1800,owh_mixed_clear,Dense_01649.jpg,manual_review_borderline,800,533,0.0,0.0666,0.0,0.0,0,0,800,498,ocr_bot,Marc Pingoud
+1804,owh_mixed_clear,Dense_01723.jpg,manual_review_borderline,800,600,0.0,0.0586,0.0,0.0,0,0,800,565,ocr_bot,s.kruyswijk@quicknet.nl
+1805,owh_mixed_clear,Dense_01725.jpg,border_crop_needed,800,600,0.0,0.0569,0.0,0.0,0,0,800,566,ocr_bot,s.kruyswijk@quicknet.nl
+1809,owh_mixed_clear,Dense_01787.jpg,border_crop_needed,800,534,0.0,0.0685,0.0,0.0,0,0,800,497,ocr_bot,Grimm 12.06.09OstseeA.Spom
+1816,owh_mixed_clear,Dense_01901.jpg,manual_review_borderline,800,533,0.0,0.1409,0.0,0.0,0,0,800,458,ocr_bot,070303
+1822,owh_mixed_clear,Dense_01962.jpg,manual_review_borderline,800,573,0.0,0.0609,0.0,0.0,0,0,800,538,ocr_bot,i.kermen
+1836,owh_mixed_clear,Dense_02068.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005. 3.25
+1839,owh_mixed_clear,Dense_02080.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005.924
+1847,owh_mixed_clear,Dense_02151.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,15112005
+1852,owh_mixed_clear,Dense_02174.jpg,manual_review_borderline,800,600,0.0,0.0534,0.0,0.0,0,0,800,568,ocr_bot,(c)Gilbert CAILLER
+1872,owh_mixed_clear,Dense_02374.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,20061.25
+1873,owh_mixed_clear,Dense_02380.jpg,border_crop_needed,800,598,0.0,0.0605,0.0,0.0,0,0,800,562,ocr_bot,PrzemekMrowiec/www.photoship
+1881,owh_mixed_clear,Dense_02436.jpg,border_crop_needed,800,600,0.0,0.1263,0.0,0.0,0,0,800,524,ocr_bot,2006.29
+1883,owh_mixed_clear,Dense_02451.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,1032006
+1885,owh_mixed_clear,Dense_02487.jpg,manual_review_borderline,800,533,0.0,0.0823,0.0,0.0,0,0,800,489,ocr_bot,Plague2006
+1886,owh_mixed_clear,Dense_02489.jpg,border_crop_needed,800,600,0.0,0.0395,0.0,0.0,0,0,800,576,ocr_bot,(c)Gilbert CAILLER
+1892,owh_mixed_clear,Dense_02602.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,2112007
+1911,owh_mixed_clear,Dense_02821.jpg,manual_review_borderline,800,536,0.0,0.1187,0.0,0.0,0,0,800,472,bot_bar,
+1920,owh_mixed_clear,Dense_02894.jpg,manual_review_borderline,800,500,0.0,0.0767,0.0,0.0,0,0,800,462,ocr_bot,Stahaue Sano oo
+1962,owh_mixed_clear,Dense_03867.jpg,manual_review_borderline,800,508,0.0612,0.0,0.0,0.0,0,31,800,508,ocr_top,Photo Aleksi Lindstrom 2012
+1971,owh_mixed_clear,Dense_04021.jpg,manual_review_borderline,800,600,0.0,0.043,0.0,0.0,0,0,800,574,ocr_bot,"PedroAmaral. | .""Hebei Tangshan"
+1983,owh_mixed_clear,Dense_04205.jpg,border_crop_needed,800,524,0.0597,0.0,0.0,0.0,0,31,800,524,ocr_top,PhotoAleksi Lindstrom2012
+1987,owh_mixed_clear,Dense_04329.jpg,manual_review_borderline,800,600,0.0,0.0623,0.0,0.0,0,0,800,563,bot_bar,
+2003,owh_mixed_clear,Dense_04629.jpg,manual_review_borderline,800,561,0.0657,0.0,0.0,0.0,0,37,800,561,ocr_top,COALF
+2009,owh_mixed_clear,Dense_04714.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005.719
+2063,owh_mixed_clear,Dense_05377.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,1422005
+2066,owh_mixed_clear,Dense_05400.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,1192005
+2069,owh_mixed_clear,Dense_05432.jpg,border_crop_needed,800,600,0.0,0.1263,0.0,0.0,0,0,800,524,ocr_bot,2005114
+2071,owh_mixed_clear,Dense_05451.jpg,border_crop_needed,800,592,0.0,0.0382,0.0,0.0,0,0,800,569,ocr_bot,Copyright
+2075,owh_mixed_clear,Dense_05475.jpg,border_crop_needed,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,"(c) Thomas M.Rosner,2012"
+2076,owh_mixed_clear,Dense_05481.jpg,manual_review_borderline,800,533,0.0,0.0764,0.0,0.0,0,0,800,492,ocr_bot,WolfgangBarnitzke
+2082,owh_mixed_clear,Dense_05516.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,1962004
+2090,owh_mixed_clear,Dense_05595.jpg,border_crop_needed,800,602,0.0,0.0636,0.0,0.0,0,0,800,564,ocr_bot,Korkirg
+2098,owh_mixed_clear,Dense_05650.jpg,manual_review_borderline,800,600,0.0,0.0,0.0382,0.0,31,0,800,600,left_bar,
+2102,owh_mixed_clear,Dense_05678.jpg,border_crop_needed,800,600,0.0128,0.0,0.0,0.0,0,8,800,600,top_bar,
+2115,owh_mixed_clear,Dense_05837.jpg,manual_review_borderline,800,600,0.0,0.0,0.0,0.0634,0,0,749,600,ocr_right,73173177
+2116,owh_mixed_clear,Dense_05839.jpg,border_crop_needed,800,533,0.0,0.0432,0.0,0.0,0,0,800,510,ocr_bot,FrankBehrends
+2119,owh_mixed_clear,Dense_05866.jpg,border_crop_needed,800,516,0.0,0.0847,0.0,0.0,0,0,800,472,ocr_bot,BB.B
+2124,owh_mixed_clear,Dense_05909.jpg,manual_review_borderline,800,533,0.0,0.0686,0.0,0.0,0,0,800,496,ocr_bot,MarcPingoud
+2125,owh_mixed_clear,Dense_05929.jpg,border_crop_needed,800,533,0.0,0.0588,0.0,0.0,0,0,800,502,ocr_bot,MarcPingoud
+2173,owh_mixed_clear,Dense_06329.jpg,manual_review_borderline,800,536,0.0,0.0663,0.0,0.0,0,0,800,500,ocr_bot,John Skelson
+2181,owh_mixed_clear,Dense_06411.jpg,border_crop_needed,800,531,0.0226,0.0,0.0,0.0,0,12,800,531,top_bar,
+2182,owh_mixed_clear,Dense_06413.jpg,border_crop_needed,800,600,0.0,0.0916,0.0,0.0,0,0,800,545,ocr_bot,www.ships.be
+2217,owh_mixed_clear,Dense_06739.jpg,manual_review_borderline,800,600,0.0441,0.0,0.0,0.0,0,26,800,600,top_bar,
+2228,owh_mixed_clear,Dense_06949.jpg,manual_review_borderline,800,600,0.0,0.0656,0.0,0.0,0,0,800,561,ocr_bot,2012--Norbert Bourhis
+2230,owh_mixed_clear,Dense_06985.jpg,manual_review_borderline,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,2012--Norbert Bourhis
+2233,owh_mixed_clear,Dense_07006.jpg,border_crop_needed,800,530,0.0,0.0256,0.0,0.0,0,0,800,516,bot_bar,
+2237,owh_mixed_clear,Dense_07165.jpg,border_crop_needed,800,530,0.0,0.1023,0.0,0.0,0,0,800,476,ocr_bot,Yuriy Yuhanson 2013
+2248,owh_mixed_clear,Dense_07363.jpg,manual_review_borderline,800,555,0.0,0.0719,0.0,0.0,0,0,800,515,ocr_bot,J.M.DOMINGUEZ
+2261,owh_mixed_clear,Dense_07695.jpg,border_crop_needed,800,533,0.0,0.0764,0.0,0.0,0,0,800,492,ocr_bot,DMS
+2265,owh_mixed_clear,Dense_07748.jpg,border_crop_needed,800,600,0.0,0.0154,0.0,0.0,0,0,800,591,bot_bar,
+2271,owh_mixed_clear,Dense_07837.jpg,manual_review_borderline,800,533,0.0,0.0764,0.0,0.0,0,0,800,492,ocr_bot,Manuel Hernandez Lafuente
+2274,owh_mixed_clear,Dense_07886.jpg,border_crop_needed,800,533,0.0,0.0823,0.0,0.0,0,0,800,489,ocr_bot,AlfKarcAasebg2016
+2278,owh_mixed_clear,Dense_08010.jpg,border_crop_needed,800,600,0.0,0.0708,0.0,0.0,0,0,800,558,ocr_bot,":Geerttvam Kesteren(Zappa"")"
+2286,owh_mixed_clear,Dense_08328.jpg,border_crop_needed,800,546,0.0,0.0367,0.0,0.0,0,0,800,526,ocr_bot,Anfone | zArbelo
+2291,owh_mixed_clear,Dense_08483.jpg,border_crop_needed,800,600,0.0,0.1281,0.0,0.0,0,0,800,523,ocr_bot,20072:28
+2292,owh_mixed_clear,Dense_08492.jpg,border_crop_needed,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,200774
+2296,owh_mixed_clear,Dense_08602.jpg,border_crop_needed,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,iwrgos CMertis
+2297,owh_mixed_clear,Dense_08608.jpg,border_crop_needed,800,534,0.0,0.0587,0.0,0.0,0,0,800,503,ocr_bot,Eugene GlLLET
+2298,owh_mixed_clear,Dense_08632.jpg,manual_review_borderline,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,Giwrgos CMertis
+2300,owh_mixed_clear,Dense_08659.jpg,border_crop_needed,800,534,0.0,0.0743,0.0,0.0,0,0,800,494,ocr_bot,www.andreaskiel.de
+2304,owh_mixed_clear,Dense_08681.jpg,border_crop_needed,800,602,0.0,0.0619,0.0,0.0,0,0,800,565,ocr_bot,Fernandez
+2309,owh_mixed_clear,Dense_08771.jpg,manual_review_borderline,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,2011-Norbert Bourhis
+2314,owh_mixed_clear,Dense_08823.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,22 1 2006
+2315,owh_mixed_clear,Dense_08827.jpg,manual_review_borderline,800,610,0.0,0.0,0.0,0.0751,0,0,740,610,ocr_right,PLA
+2319,owh_mixed_clear,Dense_08920.jpg,manual_review_borderline,800,533,0.0,0.0823,0.0,0.0,0,0,800,489,ocr_bot,AlfKarcAasebg20l
+2321,owh_mixed_clear,Dense_08939.jpg,manual_review_borderline,800,600,0.0,0.0968,0.0,0.0,0,0,800,542,ocr_bot,iwrgos CMertis
+2327,owh_mixed_clear,Mist_00030.jpg,border_crop_needed,800,562,0.0,0.0507,0.0,0.0,0,0,800,534,ocr_bot,MarcBoucher
+2364,owh_mixed_clear,Mist_00712.jpg,manual_review_borderline,800,600,0.0,0.0412,0.0,0.0,0,0,800,575,ocr_bot,"Pedro Amaral-""ArklowField"""
+2369,owh_mixed_clear,Mist_00861.jpg,border_crop_needed,800,534,0.0,0.088,0.0,0.0,0,0,800,487,ocr_bot,Kajen 10.06.01 Cuxhaven @A.S
+2381,owh_mixed_clear,Mist_01133.jpg,border_crop_needed,800,531,0.0,0.0531,0.0,0.0,0,0,800,503,ocr_bot,Remigiusz Piotrowski
+2411,owh_mixed_clear,Mist_01717.jpg,border_crop_needed,800,533,0.0,0.0666,0.0,0.0,0,0,800,498,ocr_bot,Marc Pingoud
+2428,owh_mixed_clear,Mist_01993.jpg,border_crop_needed,800,600,0.0,0.0154,0.0,0.0,0,0,800,591,bot_bar,
+2431,owh_mixed_clear,Mist_02022.jpg,manual_review_borderline,800,600,0.0,0.135,0.0,0.0,0,0,800,519,ocr_bot,1782005
+2433,owh_mixed_clear,Mist_02030.jpg,manual_review_borderline,800,600,0.0,0.0,0.0829,0.0,66,0,800,600,ocr_left,NORE
+2440,owh_mixed_clear,Mist_02062.jpg,border_crop_needed,800,535,0.0196,0.0,0.0,0.0,0,10,800,535,top_bar,
+2444,owh_mixed_clear,Mist_02092.jpg,border_crop_needed,800,600,0.0,0.1367,0.0,0.0,0,0,800,518,ocr_bot,2005928
+2452,owh_mixed_clear,Mist_02172.jpg,border_crop_needed,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,http://www.ships.be
+2460,owh_mixed_clear,Mist_02217.jpg,manual_review_borderline,800,525,0.0,0.0775,0.0,0.0,0,0,800,484,ocr_bot,fihan Kermen
+2466,owh_mixed_clear,Mist_02253.jpg,border_crop_needed,800,600,0.0,0.1176,0.0,0.0,0,0,800,529,ocr_bot,Copyright  flhan Kermen
+2469,owh_mixed_clear,Mist_02323.jpg,border_crop_needed,800,600,0.0,0.0465,0.0,0.0,0,0,800,572,ocr_bot,(c)Gibert CAILLER
+2473,owh_mixed_clear,Mist_02389.jpg,manual_review_borderline,800,600,0.0,0.135,0.0,0.0,0,0,800,519,ocr_bot,2005.17
+2478,owh_mixed_clear,Mist_02443.jpg,manual_review_borderline,800,600,0.043,0.0,0.0,0.0,0,26,800,600,ocr_top,PHILIPS
+2479,owh_mixed_clear,Mist_02445.jpg,manual_review_borderline,800,553,0.0,0.0721,0.0,0.0,0,0,800,513,ocr_bot,(c） Gibert CAIE
+2481,owh_mixed_clear,Mist_02471.jpg,border_crop_needed,800,600,0.0,0.0517,0.0,0.0,0,0,800,569,ocr_bot,(CIGHbOAILLER
+2486,owh_mixed_clear,Mist_02513.jpg,border_crop_needed,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,www.ships.be
+2490,owh_mixed_clear,Mist_02542.jpg,manual_review_borderline,800,600,0.0,0.0412,0.0,0.0,0,0,800,575,ocr_bot,(c)Gilbert CAILLER
+2512,owh_mixed_clear,Mist_02738.jpg,manual_review_borderline,800,600,0.0,0.0586,0.0,0.0,0,0,800,565,ocr_bot,PhotoAleksi Lindstrom2008
+2518,owh_mixed_clear,Mist_02809.jpg,border_crop_needed,800,537,0.0972,0.0,0.0,0.0,0,52,800,537,ocr_top,obil
+2529,owh_mixed_clear,Mist_02948.jpg,manual_review_borderline,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,Ginrgos mertia
+2531,owh_mixed_clear,Mist_02970.jpg,manual_review_borderline,800,600,0.0,0.1003,0.0,0.0,0,0,800,540,ocr_bot,G.Cailler
+2535,owh_mixed_clear,Mist_02995.jpg,manual_review_borderline,767,600,0.0,0.0883,0.0,0.0,0,0,767,547,ocr_bot,A10:59FEB/4/2011
+2565,owh_mixed_clear,Mist_03635.jpg,border_crop_needed,800,534,0.0,0.1278,0.0,0.0,0,0,800,466,bot_bar,
+2590,owh_mixed_clear,Mist_04084.jpg,manual_review_borderline,800,600,0.0,0.0465,0.0,0.0,0,0,800,572,ocr_bot,"Pedro Amaral -""K.Ruby”"
+2604,owh_mixed_clear,Mist_04388.jpg,border_crop_needed,800,600,0.0,0.0395,0.0,0.0,0,0,800,576,ocr_bot,"PEDROAMARAL-""CARINA"""
+2612,owh_mixed_clear,Mist_04504.jpg,manual_review_borderline,800,600,0.0,0.0916,0.0,0.0,0,0,800,545,ocr_bot,Giwngoa mertia
+2616,owh_mixed_clear,Mist_04531.jpg,border_crop_needed,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,iwrgoa Mertia
+2622,owh_mixed_clear,Mist_04670.jpg,manual_review_borderline,800,600,0.0,0.0,0.0,0.0608,0,0,751,600,ocr_right,CHOY
+2630,owh_mixed_clear,Mist_04770.jpg,border_crop_needed,800,600,0.0,0.0985,0.0,0.0,0,0,800,541,ocr_bot,http://www.ships.be
+2647,owh_mixed_clear,Mist_04966.jpg,manual_review_borderline,800,528,0.0,0.0771,0.0,0.0,0,0,800,487,ocr_bot,Steven Colingwood041719
+2650,owh_mixed_clear,Mist_04985.jpg,border_crop_needed,800,531,0.0,0.0473,0.0,0.0,0,0,800,506,ocr_bot,Cattl
+2689,owh_mixed_clear,Mist_05491.jpg,border_crop_needed,800,519,0.0,0.0522,0.0,0.0,0,0,800,492,ocr_bot,binnenvaartlog.nl
+2706,owh_mixed_clear,Mist_05626.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,2432006
+2725,owh_mixed_clear,Mist_05789.jpg,manual_review_borderline,800,533,0.0,0.0393,0.0,0.0,0,0,800,512,ocr_bot,Frank Behrends
+2732,owh_mixed_clear,Mist_05847.jpg,border_crop_needed,800,600,0.0,0.0499,0.0,0.0,0,0,800,570,ocr_bot,Foto:Michael Brakhage
+2734,owh_mixed_clear,Mist_05887.jpg,manual_review_borderline,800,533,0.0,0.0627,0.0,0.0,0,0,800,500,ocr_bot,Marc Pingoud
+2738,owh_mixed_clear,Mist_05927.jpg,manual_review_borderline,800,567,0.0,0.0707,0.0,0.0,0,0,800,527,ocr_bot,MarcBoucher
+2746,owh_mixed_clear,Mist_05998.jpg,border_crop_needed,800,599,0.0,0.0674,0.0,0.0,0,0,800,559,ocr_bot,Freger65
+2781,owh_mixed_clear,Mist_06368.jpg,manual_review_borderline,800,600,0.0,0.0638,0.0,0.0,0,0,800,562,ocr_bot,Freger65
+2800,owh_mixed_clear,Mist_06660.jpg,manual_review_borderline,800,600,0.0,0.0482,0.0,0.0,0,0,800,571,ocr_bot,"Pedro Amaral-""Marina"""
+2804,owh_mixed_clear,Mist_06741.jpg,manual_review_borderline,800,550,0.0476,0.0476,0.0343,0.0343,27,26,773,524,bot_bar+left_bar+right_bar+top_bar,
+2805,owh_mixed_clear,Mist_06751.jpg,border_crop_needed,800,532,0.0,0.0726,0.0,0.0,0,0,800,493,ocr_bot,JAN ROESKE
+2810,owh_mixed_clear,Mist_06958.jpg,border_crop_needed,800,600,0.0389,0.0,0.0,0.0,0,23,800,600,top_bar,
+2811,owh_mixed_clear,Mist_06960.jpg,manual_review_borderline,800,533,0.0,0.0569,0.0,0.0,0,0,800,503,ocr_bot,PhotoAleksi Lindstrom2014
+2812,owh_mixed_clear,Mist_06976.jpg,manual_review_borderline,800,610,0.0127,0.0,0.0,0.0,0,8,800,610,top_bar,
+2821,owh_mixed_clear,Mist_07169.jpg,border_crop_needed,800,531,0.0,0.059,0.0,0.0,0,0,800,500,ocr_bot,Remigiusz Piotrowski
+2824,owh_mixed_clear,Mist_07186.jpg,border_crop_needed,800,534,0.0,0.0568,0.0,0.0,0,0,800,504,ocr_bot,Predaris
+2836,owh_mixed_clear,Mist_07518.jpg,manual_review_borderline,800,533,0.0,0.0,0.0,0.0206,0,0,784,533,right_bar,
+2841,owh_mixed_clear,Mist_07607.jpg,manual_review_borderline,800,504,0.0,0.0,0.0304,0.0,24,0,800,504,left_bar,
+2868,owh_mixed_clear,Mist_08508.jpg,manual_review_borderline,800,530,0.0,0.0709,0.0,0.0,0,0,800,492,ocr_bot,Stalhaue Sainsi 0o9
+2879,owh_mixed_clear,Mist_08584.jpg,manual_review_borderline,800,508,0.0,0.1043,0.0,0.0,0,0,800,455,ocr_bot,"Salvador/Angel Luis Godar Mo | Ghant(BEL),23 June 2010"
+2880,owh_mixed_clear,Mist_08598.jpg,border_crop_needed,800,600,0.0,0.0638,0.0,0.0,0,0,800,562,ocr_bot,2011Norbert Bourhis
+2890,owh_mixed_clear,Mist_08746.jpg,manual_review_borderline,800,600,0.0,0.0881,0.0,0.0,0,0,800,547,ocr_bot,Giwrgas Mertis
+2892,owh_mixed_clear,Mist_08793.jpg,manual_review_borderline,765,600,0.0,0.0917,0.0,0.0,0,0,765,545,ocr_bot,GiwrgosCMertis
+2895,owh_mixed_clear,Mist_08811.jpg,manual_review_borderline,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,iwrgos mertis
+2896,owh_mixed_clear,Mist_08813.jpg,manual_review_borderline,800,533,0.0,0.0432,0.0,0.0,0,0,800,510,ocr_bot,Jose A.MartinezRodeiro-2017
+2919,owh_mixed_clear,Moderate_00181.jpg,border_crop_needed,800,600,0.0,0.0395,0.0,0.0,0,0,800,576,ocr_bot,:Geert | vanKesterent | appa)
+2920,owh_mixed_clear,Moderate_00188.jpg,border_crop_needed,800,600,0.0,0.0621,0.0,0.0,0,0,800,563,ocr_bot,：Geert van Kesteren(Zappa”))
+2922,owh_mixed_clear,Moderate_00233.jpg,manual_review_borderline,800,600,0.0,0.1003,0.0,0.0,0,0,800,540,ocr_bot,22/06/2007 15:26
+2923,owh_mixed_clear,Moderate_00235.jpg,manual_review_borderline,800,600,0.0,0.102,0.0,0.0,0,0,800,539,ocr_bot,25/06/200709:12
+2925,owh_mixed_clear,Moderate_00250.jpg,manual_review_borderline,800,600,0.0,0.0725,0.0,0.0,0,0,800,556,ocr_bot,Freger65
+2963,owh_mixed_clear,Moderate_01129.jpg,border_crop_needed,800,533,0.0,0.0881,0.0,0.0,0,0,800,486,ocr_bot,AlfKareAasebg2016
+2974,owh_mixed_clear,Moderate_01460.jpg,border_crop_needed,800,520,0.0,0.0721,0.0,0.0,0,0,800,483,ocr_bot,Schiffsfotos@t-online.de
+2986,owh_mixed_clear,Moderate_01690.jpg,border_crop_needed,800,545,0.0,0.0674,0.0,0.0,0,0,800,508,ocr_bot,y.keomer
+3006,owh_mixed_clear,Moderate_01904.jpg,manual_review_borderline,800,600,0.0,0.1367,0.0,0.0,0,0,800,518,ocr_bot,2005 3 25
+3017,owh_mixed_clear,Moderate_02009.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005. 3 25
+3026,owh_mixed_clear,Moderate_02096.jpg,border_crop_needed,800,600,0.0,0.069,0.0,0.0,0,0,800,559,ocr_bot,(c)Gilbert CAILLER
+3029,owh_mixed_clear,Moderate_02124.jpg,border_crop_needed,800,537,0.0,0.072,0.0,0.0,0,0,800,498,ocr_bot,PhotoCAteksi Lindstrom 2001
+3043,owh_mixed_clear,Moderate_02326.jpg,manual_review_borderline,800,600,0.0,0.135,0.0,0.0,0,0,800,519,ocr_bot,20061.25
+3044,owh_mixed_clear,Moderate_02328.jpg,border_crop_needed,800,602,0.0,0.0481,0.0,0.0,0,0,800,573,ocr_bot,PrzemekMrowiec/www.photoship
+3051,owh_mixed_clear,Moderate_02436.jpg,manual_review_borderline,800,540,0.0,0.0641,0.0,0.0,0,0,800,505,ocr_bot,Foto.Marcelo Vieira
+3052,owh_mixed_clear,Moderate_02449.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,1242006
+3053,owh_mixed_clear,Moderate_02455.jpg,manual_review_borderline,800,533,0.0,0.0823,0.0,0.0,0,0,800,489,ocr_bot,C.Plague2006
+3056,owh_mixed_clear,Moderate_02497.jpg,border_crop_needed,800,600,0.0,0.0968,0.0,0.0,0,0,800,542,ocr_bot,(c)Gilbert CAILLER
+3057,owh_mixed_clear,Moderate_02509.jpg,manual_review_borderline,800,600,0.0,0.1072,0.0,0.0,0,0,800,536,ocr_bot,G.Cailler
+3075,owh_mixed_clear,Moderate_02684.jpg,manual_review_borderline,800,600,0.0,0.0551,0.0,0.0,0,0,800,567,ocr_bot,PhotoAleksi Lindstrom 2008
+3090,owh_mixed_clear,Moderate_02793.jpg,border_crop_needed,800,528,0.0,0.0967,0.0,0.0,0,0,800,477,bot_bar,
+3100,owh_mixed_clear,Moderate_02890.jpg,manual_review_borderline,800,600,0.0,0.0968,0.0,0.0,0,0,800,542,ocr_bot,G.Cailler
+3104,owh_mixed_clear,Moderate_03032.jpg,manual_review_borderline,800,534,0.0,0.0685,0.0,0.0,0,0,800,497,ocr_bot,Dynamic Ocean 09 28.05.11 Si
+3130,owh_mixed_clear,Moderate_03665.jpg,manual_review_borderline,800,600,0.0389,0.0,0.0,0.0,0,23,800,600,top_bar,
+3142,owh_mixed_clear,Moderate_03927.jpg,manual_review_borderline,800,600,0.0,0.0465,0.0,0.0,0,0,800,572,ocr_bot,"Pedro Amaral-“Federal Sable"""
+3154,owh_mixed_clear,Moderate_04162.jpg,manual_review_borderline,800,554,0.0,0.0758,0.0,0.0,0,0,800,512,ocr_bot,Batilla
+3161,owh_mixed_clear,Moderate_04292.jpg,manual_review_borderline,900,675,0.0,0.0933,0.0,0.0,0,0,900,612,ocr_bot,Baidu百科
+3163,owh_mixed_clear,Moderate_04335.jpg,manual_review_borderline,800,531,0.0,0.059,0.0,0.0,0,0,800,500,ocr_bot,Ron van de Velde
+3166,owh_mixed_clear,Moderate_04376.jpg,manual_review_borderline,800,533,0.0,0.137,0.0,0.0,0,0,800,460,ocr_bot,Marc Piche photo2018
+3169,owh_mixed_clear,Moderate_04407.jpg,border_crop_needed,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,Giwrgoa mertia
+3170,owh_mixed_clear,Moderate_04415.jpg,border_crop_needed,800,530,0.0,0.0513,0.0,0.0,0,0,800,503,ocr_bot,Ron van de Velde
+3171,owh_mixed_clear,Moderate_04419.jpg,manual_review_borderline,800,508,0.0,0.0858,0.0,0.0,0,0,800,464,ocr_bot,Ginrgoo Mertis
+3174,owh_mixed_clear,Moderate_04464.jpg,border_crop_needed,800,533,0.0,0.0842,0.0,0.0,0,0,800,488,ocr_bot,FVornholt
+3175,owh_mixed_clear,Moderate_04475.jpg,border_crop_needed,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,ginrgoa mertis
+3195,owh_mixed_clear,Moderate_04756.jpg,manual_review_borderline,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,Giwngoa Mertia
+3231,owh_mixed_clear,Moderate_05171.jpg,manual_review_borderline,800,533,0.0,0.0803,0.0,0.0,0,0,800,490,ocr_bot,Manuel Hernandez Lafuente
+3233,owh_mixed_clear,Moderate_05272.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,1422005
+3238,owh_mixed_clear,Moderate_05356.jpg,manual_review_borderline,800,600,0.0,0.1246,0.0,0.0,0,0,800,525,ocr_bot,312:38PM
+3251,owh_mixed_clear,Moderate_05451.jpg,manual_review_borderline,800,531,0.0,0.059,0.0,0.0,0,0,800,500,ocr_bot,Remigiusz Piotrowski
+3253,owh_mixed_clear,Moderate_05458.jpg,manual_review_borderline,800,600,0.0,0.076,0.0,0.0,0,0,800,554,ocr_bot,Arofeolim
+3267,owh_mixed_clear,Moderate_05618.jpg,manual_review_borderline,800,612,0.0,0.0542,0.0,0.1064,0,0,715,579,ocr_bot+ocr_right,WARTSI | Stan Muller
+3283,owh_mixed_clear,Moderate_05731.jpg,manual_review_borderline,800,600,0.0,0.0499,0.0,0.0,0,0,800,570,ocr_bot,Foto:Michael Brakhage
+3286,owh_mixed_clear,Moderate_05766.jpg,border_crop_needed,800,600,0.0,0.1367,0.0,0.0,0,0,800,518,ocr_bot,1272005
+3291,owh_mixed_clear,Moderate_05857.jpg,border_crop_needed,800,533,0.0,0.051,0.0,0.0,0,0,800,506,ocr_bot,Photo Aleksi Lindstrom2018
+3301,owh_mixed_clear,Moderate_05972.jpg,manual_review_borderline,800,600,0.0,0.0551,0.0,0.0,0,0,800,567,ocr_bot,Binnenvaart.web-log.nl
+3305,owh_mixed_clear,Moderate_05987.jpg,manual_review_borderline,800,600,0.0,0.1003,0.0,0.0,0,0,800,540,ocr_bot,30.06.2006
+3307,owh_mixed_clear,Moderate_05997.jpg,manual_review_borderline,800,600,0.0701,0.0,0.0,0.0,0,42,800,600,top_bar,
+3335,owh_mixed_clear,Moderate_06239.jpg,border_crop_needed,800,542,0.0,0.11,0.0,0.0,0,0,800,482,ocr_bot,Gerolf Drebes
+3339,owh_mixed_clear,Moderate_06320.jpg,manual_review_borderline,800,600,0.0,0.0621,0.0,0.0,0,0,800,563,ocr_bot,Freger65
+3365,owh_mixed_clear,Moderate_06534.jpg,border_crop_needed,800,533,0.0,0.0705,0.0,0.0,0,0,800,495,ocr_bot,MarcPichephoto copyright2008
+3379,owh_mixed_clear,Moderate_06724.jpg,border_crop_needed,800,600,0.0,0.0656,0.0,0.0,0,0,800,561,ocr_bot,Danijela Paljusic
+3389,owh_mixed_clear,Moderate_06846.jpg,border_crop_needed,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,2012--Norbert Bourhis
+3397,owh_mixed_clear,Moderate_07095.jpg,manual_review_borderline,800,586,0.0103,0.0,0.0,0.0,0,6,800,586,top_bar,
+3404,owh_mixed_clear,Moderate_07274.jpg,border_crop_needed,800,600,0.0,0.0656,0.0,0.0,0,0,800,561,ocr_bot,JM.DOMINGUEZ
+3409,owh_mixed_clear,Moderate_07442.jpg,border_crop_needed,800,533,0.0,0.0823,0.0,0.0,0,0,800,489,ocr_bot,AlfKareAasebg2015
+3410,owh_mixed_clear,Moderate_07444.jpg,manual_review_borderline,800,533,0.0,0.0764,0.0,0.0,0,0,800,492,ocr_bot,PeterFerrary
+3415,owh_mixed_clear,Moderate_07578.jpg,manual_review_borderline,800,600,0.0,0.0621,0.0,0.0,0,0,800,563,ocr_bot,2015--Norbert Bourhis
+3421,owh_mixed_clear,Moderate_07699.jpg,manual_review_borderline,800,601,0.0,0.0741,0.0,0.0,0,0,800,556,ocr_bot,giannis giempanis
+3424,owh_mixed_clear,Moderate_07719.jpg,border_crop_needed,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,Giwrgos CMertis
+3432,owh_mixed_clear,Moderate_07980.jpg,manual_review_borderline,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,":Geertvan Kesteren(Zappa"")"
+3435,owh_mixed_clear,Moderate_08134.jpg,border_crop_needed,800,600,0.0,0.069,0.0,0.0,0,0,800,559,ocr_bot,mattlb
+3448,owh_mixed_clear,Moderate_08692.jpg,manual_review_borderline,800,533,0.0,0.0569,0.0,0.0,0,0,800,503,ocr_bot,Eugene GILLET
+3449,owh_mixed_clear,Moderate_08706.jpg,manual_review_borderline,800,532,0.0,0.0687,0.0,0.0,0,0,800,495,ocr_bot,VLISSINGEN-SARDIINGEUL ZA20- | RACE OF THE CLASSICS YOUNGPR | FOTO:N.PARLEVLIET
+3450,owh_mixed_clear,Moderate_08708.jpg,manual_review_borderline,800,493,0.0,0.0777,0.0,0.0,0,0,800,455,ocr_bot,Stahau Sair doog
+3451,owh_mixed_clear,Moderate_08712.jpg,border_crop_needed,800,527,0.0,0.0732,0.0,0.0,0,0,800,488,ocr_bot,Stahaue Saindooq
+3459,owh_mixed_clear,Moderate_08763.jpg,border_crop_needed,800,533,0.0,0.0823,0.0,0.0,0,0,800,489,ocr_bot,F.Vornholi
+3469,owh_mixed_clear,Moderate_08829.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,14112005
+3493,owh_mixed_clear,Dense_00006.jpg,border_crop_needed,800,534,0.0,0.0782,0.0,0.0,0,0,800,492,ocr_bot,MarcusShips
+3499,owh_mixed_clear,Dense_00137.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,20056.26
+3507,owh_mixed_clear,Dense_00266.jpg,manual_review_borderline,800,533,0.0,0.0491,0.0,0.0,0,0,800,507,ocr_bot,HJvan der Vegt | LYSVIK
+3517,owh_mixed_clear,Dense_00443.jpg,manual_review_borderline,800,490,0.0,0.0802,0.0,0.0,0,0,800,451,ocr_bot,G.Russell 6-6-2011 Kattegat
+3546,owh_mixed_clear,Dense_01193.jpg,manual_review_borderline,800,601,0.0,0.0793,0.0,0.0,0,0,800,553,ocr_bot,JANROESKE
+3551,owh_mixed_clear,Dense_01268.jpg,manual_review_borderline,800,533,0.0,0.0862,0.0,0.0,0,0,800,487,ocr_bot,AlfKareAasebg2016
+3577,owh_mixed_clear,Dense_01567.jpg,manual_review_borderline,800,549,0.0,0.0612,0.0,0.0,0,0,800,515,ocr_bot,Schiffsfotos@t-online.de
+3579,owh_mixed_clear,Dense_01634.jpg,manual_review_borderline,800,533,0.0,0.0666,0.0,0.0,0,0,800,498,ocr_bot,Marc Pingoud
+3581,owh_mixed_clear,Dense_01645.jpg,manual_review_borderline,800,534,0.0,0.0626,0.0,0.0,0,0,800,501,ocr_bot,Marc Pingoud
+3590,owh_mixed_clear,Dense_01784.jpg,manual_review_borderline,800,600,0.0794,0.0,0.0,0.0,0,48,800,600,ocr_top,"Angel L.Godar Moreira | Marin,20June2009"
+3592,owh_mixed_clear,Dense_01812.jpg,manual_review_borderline,800,563,0.0,0.0544,0.0,0.0,0,0,800,532,ocr_bot,Daniel R.Carneiro www.cruisi
+3601,owh_mixed_clear,Dense_01897.jpg,border_crop_needed,800,560,0.0,0.0658,0.0,0.0,0,0,800,523,ocr_bot,ikermen
+3610,owh_mixed_clear,Dense_01991.jpg,border_crop_needed,800,599,0.0,0.0674,0.0,0.0,0,0,800,559,ocr_bot,BURAKATIL | 10.09.2005
+3611,owh_mixed_clear,Dense_02019.jpg,manual_review_borderline,800,600,0.0,0.1194,0.0,0.0,0,0,800,528,ocr_bot,200
+3615,owh_mixed_clear,Dense_02045.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005.326
+3616,owh_mixed_clear,Dense_02052.jpg,manual_review_borderline,800,600,0.0,0.1263,0.0,0.0,0,0,800,524,ocr_bot,9102005
+3618,owh_mixed_clear,Dense_02067.jpg,border_crop_needed,800,600,0.0,0.1333,0.0,0.0,0,0,800,520,ocr_bot,2005.4.10
+3625,owh_mixed_clear,Dense_02119.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005.112
+3626,owh_mixed_clear,Dense_02131.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,2005.11:11
+3627,owh_mixed_clear,Dense_02143.jpg,manual_review_borderline,800,600,0.0,0.0389,0.0,0.0,0,0,800,577,bot_bar,
+3632,owh_mixed_clear,Dense_02215.jpg,manual_review_borderline,800,513,0.0,0.0994,0.0,0.0,0,0,800,462,ocr_bot,www.merchantshipphotos.de | (c） J + J Lassen Phetocollec
+3638,owh_mixed_clear,Dense_02271.jpg,manual_review_borderline,800,531,0.0,0.0943,0.0,0.0,0,0,800,481,ocr_bot,www.merchantshipphotos.de | (c)J+J Lassen Photocollectio
+3644,owh_mixed_clear,Dense_02316.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005.12-31
+3645,owh_mixed_clear,Dense_02328.jpg,manual_review_borderline,800,596,0.0,0.0834,0.0,0.0,0,0,800,546,ocr_bot,PhotoAleksi Lindstrom2004
+3646,owh_mixed_clear,Dense_02342.jpg,border_crop_needed,800,600,0.0,0.135,0.0,0.0,0,0,800,519,ocr_bot,2005.12 31
+3654,owh_mixed_clear,Dense_02421.jpg,border_crop_needed,800,585,0.0,0.0883,0.0,0.0,0,0,800,533,ocr_bot,Steve Wright-2006
+3658,owh_mixed_clear,Dense_02441.jpg,manual_review_borderline,800,600,0.0,0.1281,0.0,0.0,0,0,800,523,ocr_bot,5.32006
+3659,owh_mixed_clear,Dense_02460.jpg,manual_review_borderline,800,600,0.0,0.0621,0.0,0.0,0,0,800,563,ocr_bot,www.ships.be
+3660,owh_mixed_clear,Dense_02464.jpg,border_crop_needed,800,600,0.0,0.0621,0.0,0.0,0,0,800,563,ocr_bot,www.ships.be
+3661,owh_mixed_clear,Dense_02466.jpg,manual_review_borderline,800,533,0.0,0.1272,0.0,0.0,0,0,800,465,ocr_bot,2006/03/18
+3668,owh_mixed_clear,Dense_02601.jpg,border_crop_needed,800,609,0.0,0.0903,0.0,0.0,0,0,800,554,ocr_bot,2415:33
+3669,owh_mixed_clear,Dense_02605.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2012007
+3674,owh_mixed_clear,Dense_02653.jpg,manual_review_borderline,800,531,0.0,0.1335,0.0,0.0,0,0,800,460,ocr_bot,FlorianHorch-www.seatowage.d
+3681,owh_mixed_clear,Dense_02741.jpg,manual_review_borderline,800,600,0.0,0.0534,0.0,0.0,0,0,800,568,ocr_bot,PhotoOAleksi Lindstrom2008
+3734,owh_mixed_clear,Dense_04018.jpg,border_crop_needed,800,600,0.0499,0.0,0.0,0.0,0,30,800,600,ocr_top,OFabianPesikonis
+3744,owh_mixed_clear,Dense_04228.jpg,border_crop_needed,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,Robalisa2012
+3753,owh_mixed_clear,Dense_04359.jpg,manual_review_borderline,900,596,0.0,0.1004,0.0,0.0,0,0,900,536,ocr_bot,Baidu百科
+3754,owh_mixed_clear,Dense_04385.jpg,manual_review_borderline,800,534,0.0,0.1055,0.0,0.0,0,0,800,478,ocr_bot,Ever Gaining 19.06.01 Cuxhav
+3756,owh_mixed_clear,Dense_04420.jpg,manual_review_borderline,800,593,0.0,0.075,0.0,0.0,0,0,800,549,ocr_bot,Marc Boucher
+3795,owh_mixed_clear,Dense_04985.jpg,border_crop_needed,800,600,0.1072,0.0,0.0,0.0,0,64,800,600,ocr_top,J.A.Robertson
+3812,owh_mixed_clear,Dense_05126.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,14:0111/APR/2012
+3828,owh_mixed_clear,Dense_05450.jpg,manual_review_borderline,800,604,0.0,0.0514,0.0,0.0,0,0,800,573,ocr_bot,Copyright Riverthomes.co.n
+3832,owh_mixed_clear,Dense_05476.jpg,border_crop_needed,800,600,0.0,0.0603,0.0,0.0,0,0,800,564,ocr_bot,"(c)Thomas M.Rosner,2012"
+3846,owh_mixed_clear,Dense_05625.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,109.2004
+3898,owh_mixed_clear,Dense_06129.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,522007
+3919,owh_mixed_clear,Dense_06298.jpg,manual_review_borderline,800,600,0.0,0.0829,0.0,0.0,0,0,800,550,ocr_bot,2007106/07
+3957,owh_mixed_clear,Dense_06778.jpg,border_crop_needed,800,533,0.0,0.1018,0.0,0.0,0,0,800,479,bot_bar,
+3999,owh_mixed_clear,Dense_07742.jpg,border_crop_needed,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,Giwrgos CMertis
+4006,owh_mixed_clear,Dense_07913.jpg,manual_review_borderline,800,483,0.0,0.0682,0.0,0.0,0,0,800,450,ocr_bot,MichelBoufianne s2016
+4010,owh_mixed_clear,Dense_08011.jpg,border_crop_needed,800,790,0.0,0.1023,0.0,0.0,0,0,800,709,ocr_bot,22 12-2006
+4013,owh_mixed_clear,Dense_08110.jpg,manual_review_borderline,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,2011--Norbert Bourhis
+4014,owh_mixed_clear,Dense_08129.jpg,manual_review_borderline,800,534,0.0664,0.0,0.0,0.0,0,35,800,534,top_bar,
+4030,owh_mixed_clear,Dense_08674.jpg,border_crop_needed,800,533,0.0,0.0979,0.0,0.0,0,0,800,481,ocr_bot,Marc Piche photo 2011
+4033,owh_mixed_clear,Dense_08718.jpg,border_crop_needed,800,509,0.0,0.0693,0.0,0.0,0,0,800,474,ocr_bot,Stalhau Saina doo9
+4057,owh_mixed_clear,Mist_00021.jpg,border_crop_needed,800,532,0.0,0.0687,0.0,0.0,0,0,800,495,ocr_bot,arcusS
+4061,owh_mixed_clear,Mist_00134.jpg,border_crop_needed,800,600,0.0,0.135,0.0,0.0,0,0,800,519,ocr_bot,20061.25
+4066,owh_mixed_clear,Mist_00206.jpg,border_crop_needed,800,600,0.0336,0.1298,0.0,0.0,0,20,800,522,ocr_bot+top_bar,2012007
+4067,owh_mixed_clear,Mist_00225.jpg,manual_review_borderline,800,600,0.0,0.1333,0.0,0.0,0,0,800,520,ocr_bot,2005.6.26
+4118,owh_mixed_clear,Mist_01321.jpg,manual_review_borderline,800,533,0.0,0.0842,0.0,0.0,0,0,800,488,ocr_bot,Alf KareAasebg2016
+4139,owh_mixed_clear,Mist_01762.jpg,manual_review_borderline,800,600,0.0,0.0708,0.0,0.0,0,0,800,558,ocr_bot,Photo Aleksi Lindstrom2005
+4145,owh_mixed_clear,Mist_01881.jpg,border_crop_needed,800,563,0.0,0.0544,0.0,0.0,0,0,800,532,ocr_bot,Daniel R.Carneiro www.cruisi
+4146,owh_mixed_clear,Mist_01885.jpg,manual_review_borderline,800,540,0.0,0.0583,0.0,0.0,0,0,800,509,ocr_bot,Foto:Marcelo Vieira.
+4152,owh_mixed_clear,Mist_01907.jpg,manual_review_borderline,800,600,0.0,0.1281,0.0,0.0,0,0,800,523,ocr_bot,1222005
+4168,owh_mixed_clear,Mist_02048.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005:325
+4173,owh_mixed_clear,Mist_02093.jpg,border_crop_needed,800,600,0.0,0.1333,0.0,0.0,0,0,800,520,ocr_bot,20059.28
+4176,owh_mixed_clear,Mist_02128.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005.7.14
+4202,owh_mixed_clear,Mist_02347.jpg,border_crop_needed,800,600,0.0,0.1281,0.0,0.0,0,0,800,523,ocr_bot,20051227
+4203,owh_mixed_clear,Mist_02359.jpg,border_crop_needed,800,600,0.0,0.1281,0.0,0.0,0,0,800,523,ocr_bot,112006
+4208,owh_mixed_clear,Mist_02393.jpg,border_crop_needed,800,600,0.0,0.1333,0.0,0.0,0,0,800,520,ocr_bot,2005.12 31
+4211,owh_mixed_clear,Mist_02419.jpg,border_crop_needed,800,531,0.0,0.1473,0.0,0.0,0,0,800,453,ocr_bot,3112'05
+4217,owh_mixed_clear,Mist_02486.jpg,border_crop_needed,800,600,0.0,0.0603,0.0,0.0,0,0,800,564,ocr_bot,www.ships.be
+4219,owh_mixed_clear,Mist_02496.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,200635
+4222,owh_mixed_clear,Mist_02549.jpg,manual_review_borderline,800,600,0.0,0.0465,0.0,0.0,0,0,800,572,ocr_bot,(c) Gilbert CAILLER
+4226,owh_mixed_clear,Mist_02594.jpg,manual_review_borderline,800,507,0.0,0.0819,0.0,0.0,0,0,800,465,ocr_bot,ewkeme
+4231,owh_mixed_clear,Mist_02658.jpg,manual_review_borderline,800,598,0.0,0.0553,0.0,0.0,0,0,800,565,ocr_bot,PhotoAleksiLindstrom2007
+4237,owh_mixed_clear,Mist_02724.jpg,manual_review_borderline,800,600,0.0,0.1176,0.0,0.0,0,0,800,529,ocr_bot,2008/04/21
+4240,owh_mixed_clear,Mist_02755.jpg,manual_review_borderline,800,600,0.0,0.0586,0.0,0.0,0,0,800,565,ocr_bot,PhotoAleksi Lindstrom 2008
+4246,owh_mixed_clear,Mist_02827.jpg,manual_review_borderline,800,534,0.0,0.0763,0.0,0.0,0,0,800,493,ocr_bot,Stalhaue Saini oo9
+4250,owh_mixed_clear,Mist_02941.jpg,manual_review_borderline,800,533,0.0,0.0627,0.0,0.0,0,0,800,500,ocr_bot,Marc Pingoud
+4262,owh_mixed_clear,Mist_03196.jpg,manual_review_borderline,800,533,0.0,0.0745,0.0,0.0,0,0,800,493,ocr_bot,Manuel Henandez Pafuente
+4305,owh_mixed_clear,Mist_04085.jpg,manual_review_borderline,800,600,0.0,0.0465,0.0,0.0,0,0,800,572,ocr_bot,"Pedro Amaral-""KRuby"""
+4308,owh_mixed_clear,Mist_04111.jpg,clean_ready,800,559,0.0,0.0078,0.0,0.0,0,0,800,555,bot_bar,
+4309,owh_mixed_clear,Mist_04139.jpg,manual_review_borderline,800,600,0.0,0.0378,0.0,0.0,0,0,800,577,ocr_bot,"Pedro Amaral- | ""Orient Tribune"
+4317,owh_mixed_clear,Mist_04288.jpg,manual_review_borderline,800,599,0.0,0.0865,0.0,0.0,0,0,800,547,ocr_bot,Batilla
+4334,owh_mixed_clear,Mist_04532.jpg,manual_review_borderline,800,572,0.0,0.0756,0.0,0.0,0,0,800,529,ocr_bot,iwrgoo Mertia
+4339,owh_mixed_clear,Mist_04592.jpg,border_crop_needed,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,giwrgos Mertia
+4340,owh_mixed_clear,Mist_04602.jpg,manual_review_borderline,800,513,0.0,0.071,0.0,0.0,0,0,800,477,ocr_bot,MarcBoucher
+4371,owh_mixed_clear,Mist_04984.jpg,border_crop_needed,800,537,0.0778,0.0,0.0,0.0,0,42,800,537,ocr_top,日日日
+4374,owh_mixed_clear,Mist_05002.jpg,border_crop_needed,800,533,0.0,0.0803,0.0,0.0,0,0,800,490,ocr_bot,AlfKareAasebg2016
+4385,owh_mixed_clear,Mist_05233.jpg,manual_review_borderline,800,600,0.0,0.0916,0.0,0.0,0,0,800,545,ocr_bot,GiwrgosCMertis
+4390,owh_mixed_clear,Mist_05341.jpg,border_crop_needed,800,533,0.0,0.0803,0.0,0.0,0,0,800,490,ocr_bot,F.Vornholt
+4391,owh_mixed_clear,Mist_05345.jpg,border_crop_needed,800,530,0.0,0.0414,0.0,0.0,0,0,800,508,ocr_bot,Rubra
+4422,owh_mixed_clear,Mist_05584.jpg,manual_review_borderline,800,600,0.0,0.102,0.0,0.0,0,0,800,539,ocr_bot,Copyright | Riverthames.conr
+4423,owh_mixed_clear,Mist_05589.jpg,border_crop_needed,800,600,0.0,0.0517,0.0,0.0,0,0,800,569,ocr_bot,"（c） Thomas M.Rosner,2014"
+4424,owh_mixed_clear,Mist_05607.jpg,manual_review_borderline,800,600,0.1298,0.0,0.0,0.0,0,78,800,600,ocr_top,A4BKING
+4439,owh_mixed_clear,Mist_05721.jpg,border_crop_needed,800,600,0.0,0.0534,0.0,0.0,0,0,800,568,ocr_bot,KARLSRUHE IN LINDAU(BODENSEE
+4441,owh_mixed_clear,Mist_05746.jpg,border_crop_needed,800,535,0.0,0.0625,0.0,0.0,0,0,800,502,ocr_bot,Schiffsfotos@t-online.de
+4445,owh_mixed_clear,Mist_05833.jpg,border_crop_needed,800,533,0.0,0.0608,0.0,0.0,0,0,800,501,ocr_bot,Marc Pingoud
+4446,owh_mixed_clear,Mist_05846.jpg,manual_review_borderline,800,600,0.0,0.0499,0.0,0.0,0,0,800,570,ocr_bot,Foto:Michael Brakhage
+4463,owh_mixed_clear,Mist_06005.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2022007
+4469,owh_mixed_clear,Mist_06062.jpg,border_crop_needed,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,www.ships.be
+4490,owh_mixed_clear,Mist_06243.jpg,border_crop_needed,800,600,0.0,0.0,0.092,0.0,74,0,800,600,ocr_left,HINABANK | JOUGLAS
+4519,owh_mixed_clear,Mist_06552.jpg,border_crop_needed,800,600,0.0623,0.0,0.0,0.0,0,37,800,600,top_bar,
+4521,owh_mixed_clear,Mist_06606.jpg,manual_review_borderline,800,600,0.0,0.0847,0.0,0.0,0,0,800,549,ocr_bot,CDanijela Paljusic
+4527,owh_mixed_clear,Mist_06742.jpg,manual_review_borderline,800,600,0.0,0.0482,0.0,0.0,0,0,800,571,ocr_bot,"PEDROAMARAL-""MSCPREZIOSA"""
+4529,owh_mixed_clear,Mist_06815.jpg,border_crop_needed,800,533,0.0,0.0959,0.0,0.0,0,0,800,482,ocr_bot,John | http://johnwn063.blogspot.co
+4536,owh_mixed_clear,Mist_07039.jpg,border_crop_needed,800,556,0.0331,0.0,0.0,0.0,0,18,800,556,top_bar,
+4569,owh_mixed_clear,Mist_08105.jpg,border_crop_needed,800,534,0.0,0.0743,0.0,0.0,0,0,800,494,ocr_bot,Wolfgang Barnitzke
+4572,owh_mixed_clear,Mist_08159.jpg,manual_review_borderline,800,600,0.0,0.0517,0.0,0.0,0,0,800,569,ocr_bot,Brodovi
+4584,owh_mixed_clear,Mist_08507.jpg,manual_review_borderline,800,498,0.0,0.0749,0.0,0.0,0,0,800,461,ocr_bot,Stelhaue Sais doo9
+4597,owh_mixed_clear,Mist_08768.jpg,border_crop_needed,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,iergos CMertis
+4598,owh_mixed_clear,Mist_08790.jpg,manual_review_borderline,800,600,0.0,0.0916,0.0,0.0,0,0,800,545,ocr_bot,iwrgos CMertis
+4604,owh_mixed_clear,Mist_08883.jpg,manual_review_borderline,800,533,0.0,0.1038,0.0,0.0,0,0,800,478,ocr_bot,"Angel L. Godar Moreira | Villagarcia,23 September 200"
+4618,owh_mixed_clear,Moderate_00199.jpg,manual_review_borderline,800,600,0.0,0.0447,0.0,0.1051,0,0,716,573,ocr_bot+ocr_right,GETREIDEAG | Foto:Michael Brakhage
+4619,owh_mixed_clear,Moderate_00202.jpg,manual_review_borderline,800,600,0.0,0.0517,0.0,0.0,0,0,800,569,ocr_bot,":GeertvanKesteren(Zappa""))"
+4626,owh_mixed_clear,Moderate_00399.jpg,manual_review_borderline,800,527,0.0,0.0525,0.0,0.0,0,0,800,499,bot_bar,
+4630,owh_mixed_clear,Moderate_00451.jpg,border_crop_needed,800,600,0.0415,0.0,0.0,0.0,0,25,800,600,top_bar,
+4635,owh_mixed_clear,Moderate_00577.jpg,border_crop_needed,800,509,0.0611,0.0,0.0,0.0,0,31,800,509,ocr_top,Photo Aleksi Lindstrom 2012
+4636,owh_mixed_clear,Moderate_00623.jpg,manual_review_borderline,800,600,0.0,0.0412,0.0,0.0,0,0,800,575,ocr_bot,"Pedro Amaral-""ArklowField"""
+4653,owh_mixed_clear,Moderate_01016.jpg,manual_review_borderline,800,600,0.0,0.0638,0.0,0.0,0,0,800,562,ocr_bot,"PEDROAMARAL-""WILSONLISBON"""
+4661,owh_mixed_clear,Moderate_01153.jpg,border_crop_needed,800,533,0.0,0.0881,0.0,0.0,0,0,800,486,ocr_bot,AlfKareAasebg2016
+4675,owh_mixed_clear,Moderate_01497.jpg,border_crop_needed,800,600,0.0,0.0985,0.0,0.0,0,0,800,541,ocr_bot,Ginrgos Mertis
+4676,owh_mixed_clear,Moderate_01499.jpg,border_crop_needed,800,533,0.0,0.0627,0.0,0.0,0,0,800,500,ocr_bot,MarcPingoud
+4680,owh_mixed_clear,Moderate_01602.jpg,manual_review_borderline,800,600,0.1118,0.0,0.0,0.0,0,67,800,600,top_bar,
+4682,owh_mixed_clear,Moderate_01615.jpg,manual_review_borderline,800,498,0.0,0.0728,0.0,0.0,0,0,800,462,ocr_bot,Lyskraft 19.04.99Nordsee A.S
+4714,owh_mixed_clear,Moderate_01897.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,2005. 6.30
+4717,owh_mixed_clear,Moderate_01925.jpg,manual_review_borderline,800,593,0.0,0.1102,0.0,0.0,0,0,800,528,ocr_bot,30104
+4725,owh_mixed_clear,Moderate_02021.jpg,manual_review_borderline,800,600,0.0,0.0551,0.0,0.0,0,0,800,567,ocr_bot,(c)Gilbert CAILLER
+4732,owh_mixed_clear,Moderate_02053.jpg,manual_review_borderline,800,527,0.0,0.0139,0.0,0.0,0,0,800,520,bot_bar,
+4739,owh_mixed_clear,Moderate_02115.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,20112005
+4747,owh_mixed_clear,Moderate_02224.jpg,manual_review_borderline,800,600,0.0,0.1281,0.0,0.0,0,0,800,523,ocr_bot,1712 2005
+4753,owh_mixed_clear,Moderate_02294.jpg,manual_review_borderline,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,2005.12 31
+4756,owh_mixed_clear,Moderate_02308.jpg,border_crop_needed,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005-12-26
+4757,owh_mixed_clear,Moderate_02335.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,20062 2
+4758,owh_mixed_clear,Moderate_02343.jpg,manual_review_borderline,800,600,0.0,0.1281,0.0,0.0,0,0,800,523,ocr_bot,2. 2.2006
+4763,owh_mixed_clear,Moderate_02393.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,532006
+4768,owh_mixed_clear,Moderate_02444.jpg,manual_review_borderline,800,600,0.0,0.0412,0.0,0.0,0,0,800,575,ocr_bot,(c)Gilbert CAILLER
+4769,owh_mixed_clear,Moderate_02448.jpg,manual_review_borderline,800,600,0.0,0.1263,0.0,0.0,0,0,800,524,ocr_bot,1242006
+4784,owh_mixed_clear,Moderate_02694.jpg,manual_review_borderline,800,560,0.0,0.0862,0.0,0.0,0,0,800,512,ocr_bot,（c)-MALTA SHIPPHOTOS
+4802,owh_mixed_clear,Moderate_02939.jpg,manual_review_borderline,800,534,0.0,0.0782,0.0,0.0,0,0,800,492,ocr_bot,PeterFerrary
+4804,owh_mixed_clear,Moderate_03063.jpg,manual_review_borderline,800,535,0.0,0.0917,0.0,0.0,0,0,800,486,ocr_bot,2011PeterKarberg
+4809,owh_mixed_clear,Moderate_03213.jpg,manual_review_borderline,800,517,0.0,0.0745,0.0,0.0,0,0,800,478,ocr_bot,Batilla
+4813,owh_mixed_clear,Moderate_03243.jpg,manual_review_borderline,800,600,0.0,0.0517,0.0,0.0,0,0,800,569,ocr_bot,ROYAL INNOVATION(Pa)
+4847,owh_mixed_clear,Moderate_04026.jpg,manual_review_borderline,800,535,0.0,0.08,0.0,0.0,0,0,800,492,ocr_bot,PhotoErikAzevedo
+4854,owh_mixed_clear,Moderate_04198.jpg,manual_review_borderline,800,499,0.0,0.0914,0.0,0.0,0,0,800,453,ocr_bot,Batilla
+4855,owh_mixed_clear,Moderate_04215.jpg,border_crop_needed,800,600,0.0,0.0465,0.0,0.0,0,0,800,572,ocr_bot,"Pedro Amaral-BahiaBlanca SW"""
+4859,owh_mixed_clear,Moderate_04287.jpg,border_crop_needed,800,600,0.0,0.0933,0.0,0.0,0,0,800,544,ocr_bot,Aiwrgos Mertis
+4860,owh_mixed_clear,Moderate_04295.jpg,manual_review_borderline,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,Ginngos mertia
+4863,owh_mixed_clear,Moderate_04356.jpg,manual_review_borderline,800,497,0.0,0.0624,0.0,0.0,0,0,800,466,ocr_bot,Schiffsfotos@t-online.de
+4864,owh_mixed_clear,Moderate_04377.jpg,manual_review_borderline,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,Ginrgoe merti
+4907,owh_mixed_clear,Moderate_04944.jpg,border_crop_needed,800,600,0.0968,0.0,0.0,0.0,0,58,800,600,ocr_top,J.A.Robertson
+4923,owh_mixed_clear,Moderate_05320.jpg,manual_review_borderline,800,600,0.0,0.1298,0.0,0.0,0,0,800,522,ocr_bot,2005:930
+4983,owh_mixed_clear,Moderate_05852.jpg,border_crop_needed,800,533,0.0,0.0608,0.0,0.0,0,0,800,501,ocr_bot,Marc Pingoud
+4984,owh_mixed_clear,Moderate_05854.jpg,border_crop_needed,800,533,0.0,0.0569,0.0,0.0,0,0,800,503,ocr_bot,MarcPingoud
+5003,owh_mixed_clear,Moderate_06028.jpg,border_crop_needed,800,600,0.0,0.0899,0.0,0.0,0,0,800,546,ocr_bot,Viszontlatasra! | AutWle
+5014,owh_mixed_clear,Moderate_06108.jpg,manual_review_borderline,800,596,0.0,0.0502,0.0,0.0,0,0,800,566,ocr_bot,Canadian Empress2007-5-10 | Jacques TrempePhoto @2007
+5018,owh_mixed_clear,Moderate_06147.jpg,border_crop_needed,800,600,0.0,0.135,0.0,0.0,0,0,800,519,ocr_bot,522005
+5084,owh_mixed_clear,Moderate_06847.jpg,border_crop_needed,800,600,0.0,0.0673,0.0,0.0,0,0,800,560,ocr_bot,2012--Norbert Bourhis
+5110,owh_mixed_clear,Moderate_07568.jpg,border_crop_needed,800,600,0.0656,0.0,0.0,0.0,0,39,800,600,ocr_top,PotoiJosep Pretel | 03/11/2015
+5154,owh_mixed_clear,Moderate_08450.jpg,manual_review_borderline,609,600,0.1017,0.0,0.0,0.0,0,61,609,600,ocr_top,Steven Collingwood | 05-24-18
+5155,owh_mixed_clear,Moderate_08516.jpg,manual_review_borderline,800,600,0.0,0.1367,0.0,0.0,0,0,800,518,ocr_bot,"Angel L.Godar Moreira | Vigo,19-05-2007"
+5156,owh_mixed_clear,Moderate_08522.jpg,border_crop_needed,800,762,0.0,0.0428,0.0,0.0,0,0,800,729,ocr_bot,Edphoto
+5168,owh_mixed_clear,Moderate_08828.jpg,border_crop_needed,800,600,0.0,0.1315,0.0,0.0,0,0,800,521,ocr_bot,2005.11.15
+5182,owh_mixed_clear,Moderate_08997.jpg,border_crop_needed,800,600,0.0,0.0951,0.0,0.0,0,0,800,543,ocr_bot,iwrgos CMertis
+5185,owh_mixed_clear,Moderate_09019.jpg,border_crop_needed,751,600,0.0,0.0733,0.0,0.0,0,0,751,556,ocr_bot,Giwrgos Mertis
+5191,seaships7000,000053.jpg,border_crop_needed,1920,1080,0.1257,0.1119,0.0,0.0,0,136,1920,959,ocr_bot+ocr_top,2017-01-04星期三16:38：44 | HJ005球机
+5192,seaships7000,000371.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三15：46:00 | 琴海北路北侧HJ005球机
+5193,seaships7000,000449.jpg,manual_review_borderline,1920,1080,0.1257,0.1095,0.0,0.0,0,136,1920,962,ocr_bot+ocr_top,2017-01-04星期三14：49:55 | 琴海北路北侧HJ005球机
+5194,seaships7000,000517.jpg,border_crop_needed,1920,1080,0.1257,0.1026,0.0,0.0,0,136,1920,969,ocr_bot+ocr_top,2017-01-04星期三12:03:20 | 琴海北路北侧HJ005球机
+5195,seaships7000,000587.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三17:25：26 | 琴海北路北侧HJ005球机
+5196,seaships7000,000883.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三16：19:20 | 琴海北路北侧HJ005球机
+5197,seaships7000,000907.jpg,border_crop_needed,1920,1080,0.1257,0.1026,0.0,0.0,0,136,1920,969,ocr_bot+ocr_top,2017-01-04星期三09:57:00 | 琴海北路北侧HJ005球机
+5198,seaships7000,000969.jpg,border_crop_needed,1920,1080,0.1257,0.1003,0.0,0.0,0,136,1920,972,ocr_bot+ocr_top,2017-01-04星期三12：40:59 | 琴海北路北侧HJ005球机
+5199,seaships7000,002109.jpg,border_crop_needed,1920,1080,0.1257,0.1026,0.0,0.0,0,136,1920,969,ocr_bot+ocr_top,2017年08月18日星期五06：02：59 | H104横琴码头全景摄像机
+5200,seaships7000,002147.jpg,border_crop_needed,1920,1080,0.1257,0.1026,0.0,0.0,0,136,1920,969,ocr_bot+ocr_top,2017年08月18日星期五17：19：35 | HQ104横琴码头全景摄像机
+5201,seaships7000,003595.jpg,manual_review_borderline,1920,1080,0.1257,0.0,0.0,0.0,0,136,1920,1080,ocr_top,2017-08-19星期六 | 14:13:41
+5202,seaships7000,005393.jpg,manual_review_borderline,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-10-12星期四09:59:21 | 琴海北H002球机
+5203,seaships7000,005505.jpg,manual_review_borderline,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-10-12星期四11:37:35 | 琴海北H002球机
+5204,seaships7000,005507.jpg,manual_review_borderline,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-10-12星期四11:54：40 | 琴海北H002球机
+5205,seaships7000,005679.jpg,border_crop_needed,1920,1080,0.1257,0.1095,0.0,0.0,0,136,1920,962,ocr_bot+ocr_top,2017-10-12-星期四16：15：49 | 琴海北HQ002球机
+5206,seaships7000,005717.jpg,border_crop_needed,1920,1080,0.1257,0.1095,0.0,0.0,0,136,1920,962,ocr_bot+ocr_top,2017-10-12-星期四16：17：15 | 琴海北HQ00Z球机
+5207,seaships7000,006109.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-10-12星期四16：51:07 | 琴海北HQ002球机
+5208,seaships7000,006199.jpg,manual_review_borderline,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-10-12星期四11:43：56 | 琴海北H002球机
+5209,seaships7000,006519.jpg,border_crop_needed,1920,1080,0.1257,0.1026,0.0,0.0,0,136,1920,969,ocr_bot+ocr_top,2017-01-05星期四08:39:03 | 琴海北路北侧01球机
+5210,seaships7000,006521.jpg,border_crop_needed,1920,1080,0.1234,0.1072,0.0,0.0,0,133,1920,964,ocr_bot+ocr_top,2017-01-05星期四08:39:29 | 路北侧HQ011球机
+5211,seaships7000,000008.jpg,border_crop_needed,1920,1080,0.1257,0.1119,0.0,0.0,0,136,1920,959,ocr_bot+ocr_top,2017-01-04星期三11：16：47 | 琴海北路北侧HJ005球机
+5212,seaships7000,000122.jpg,manual_review_borderline,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-03星期二14:34:53 | 琴海北路北侧HQ006球机
+5213,seaships7000,000262.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三15：58：47 | 琴海北路北侧HJ005球机
+5214,seaships7000,000328.jpg,manual_review_borderline,1920,1080,0.1211,0.1003,0.0,0.0,0,131,1920,972,ocr_bot+ocr_top,2017-01-04星期三12:06：39 | 琴海北路北侧HJ005球机
+5215,seaships7000,000338.jpg,border_crop_needed,1920,1080,0.1257,0.1003,0.0,0.0,0,136,1920,972,ocr_bot+ocr_top,2017-01-04星期三12:07:39 | 琴海北路北侧HJ005球机
+5216,seaships7000,000526.jpg,manual_review_borderline,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三15：18：55 | 琴海北路北侧HJ005球机
+5217,seaships7000,000602.jpg,manual_review_borderline,1920,1080,0.1257,0.1165,0.0,0.0,0,136,1920,954,ocr_bot+ocr_top,2017-01-04星期三17:25：17 | 路北HJ005球机
+5218,seaships7000,000612.jpg,manual_review_borderline,1920,1080,0.1257,0.1119,0.0,0.0,0,136,1920,959,ocr_bot+ocr_top,2017-01-04星期三17:25：38 | HJ005球机
+5219,seaships7000,000688.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三16:29:20 | 琴海北路北侧HJ005球机
+5220,seaships7000,000694.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三16:22：43 | 琴海北路北侧HJ005球机
+5221,seaships7000,000700.jpg,border_crop_needed,1920,1080,0.1257,0.1142,0.0,0.0,0,136,1920,957,ocr_bot+ocr_top,2017-01-04星期三16：43:03 | 411010 | HJ005球机
+5222,seaships7000,000718.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三17:00：54 | 琴海北路北侧HJ005球机
+5223,seaships7000,000732.jpg,border_crop_needed,1920,1080,0.1211,0.1095,0.0,0.0,0,131,1920,962,ocr_bot+ocr_top,2017-01-04星期三17：16：35 | 侧HJ005球机
+5224,seaships7000,000860.jpg,border_crop_needed,1920,1080,0.1257,0.1003,0.0,0.0,0,136,1920,972,ocr_bot+ocr_top,2017-01-04星期三13：55:24 | 琴海北路北侧HJ005球机
+5225,seaships7000,000898.jpg,border_crop_needed,1920,1080,0.1257,0.1003,0.0,0.0,0,136,1920,972,ocr_bot+ocr_top,2017-01-04星期三13：53：55 | 琴海北路北侧HJ005球机
+5226,seaships7000,000948.jpg,border_crop_needed,1920,1080,0.1257,0.1049,0.0,0.0,0,136,1920,967,ocr_bot+ocr_top,2017-01-04星期三09：19:19 | 琴海北路北侧HJ005球机
+5227,seaships7000,001042.jpg,border_crop_needed,1920,1080,0.1211,0.1165,0.0,0.0,0,131,1920,954,ocr_bot+ocr_top,2017-01-05星期四07：27：25 | 81品T00 | 路北侧HQ011球机
+5228,seaships7000,002058.jpg,border_crop_needed,1920,1080,0.1257,0.1026,0.0,0.0,0,136,1920,969,ocr_bot+ocr_top,2017年08月05日星期六07：02：11 | HQ104横琴码头全景摄像机
+5229,seaships7000,005474.jpg,manual_review_borderline,1920,1080,0.1257,0.1072,0.0,0.0,0,136,1920,964,ocr_bot+ocr_top,2017-01-04星期三10:48:32 | 琴海北HQ002球机
+5230,seaships7000,006104.jpg,manual_review_borderline,1920,1080,0.1257,0.1072,0.0,0.0,0,136,1920,964,ocr_bot+ocr_top,2017-01-04星期三15:36:08 | 琴海北HQ002球机
+5231,seaships7000,006484.jpg,border_crop_needed,1920,1080,0.1257,0.1026,0.0,0.0,0,136,1920,969,ocr_bot+ocr_top,2017-01-05星期四08：38：49 | 琴海北路北侧HQ009球机
+5232,seaships7000,006998.jpg,border_crop_needed,1920,1080,0.1257,0.1003,0.0,0.0,0,136,1920,972,ocr_bot+ocr_top,2017-01-04星期三12:40：19 | 琴海北路北侧HJ005球机
+5252,shore_livecams,test/pyb3snyw_2160_2022-07-16_17-13_output_0.jpeg,border_crop_needed,3840,2160,0.0,0.0154,0.0,0.0,0,0,3840,2127,bot_bar,
+5272,shore_livecams,train/dlwkigk3_720_2022-07-17_07-23_output_0.jpeg,border_crop_needed,1280,720,0.0,0.0467,0.0,0.0,0,0,1280,686,bot_bar,
+5313,shore_livecams,test/2ux5cw8z_1080_2022-07-16_18-34_output_0.jpeg,border_crop_needed,1920,1080,0.0,0.0814,0.0,0.0,0,0,1920,992,bot_bar,
+5330,shore_livecams,test/pyb3snyw_2160_2022-07-16_17-52_output_0.jpeg,manual_review_borderline,3840,2160,0.0,0.13,0.0,0.0,0,0,3840,1879,bot_bar,
+5339,shore_livecams,train/2ux5cw8z_1080_2022-07-19_06-01_output_0.jpeg,manual_review_borderline,1920,1080,0.0,0.0362,0.0,0.0,0,0,1920,1041,bot_bar,
+5343,shore_livecams,train/519srew5_1080_2022-07-17_03-28_output_0.jpeg,border_crop_needed,1920,1080,0.0,0.0258,0.0,0.0,0,0,1920,1052,bot_bar,
+5376,shore_livecams,train/proylddb_1080_2022-07-17_15-26_output_0.jpeg,border_crop_needed,1920,1080,0.0,0.0224,0.0,0.0,0,0,1920,1056,bot_bar,
+5402,small_shipinsseg,2022trainboat/JPEGImages/small_train_000334.jpg,border_crop_needed,2048,1536,0.0,0.0,0.0998,0.0,204,0,2048,1536,ocr_left,运166
+5407,small_shipinsseg,2022trainboat/JPEGImages/small_train_000728.jpg,manual_review_borderline,1024,1024,0.0265,0.0,0.0,0.0,0,27,1024,1024,top_bar,
+5414,small_shipinsseg,2022trainboat/JPEGImages/small_train_001051.jpg,border_crop_needed,1024,737,0.0,0.0624,0.0,0.0,0,0,1024,691,ocr_bot,昵图网wwwnipie.com
+5416,small_shipinsseg,2022testboat/JPEGImages/02653.jpg,manual_review_borderline,1280,838,0.0,0.0776,0.0,0.0,0,0,1280,773,ocr_bot,图虫创意stock.tuchong.com
+5418,small_shipinsseg,2022testboat/JPEGImages/small_train_000457.jpg,manual_review_borderline,1152,768,0.0,0.0764,0.0,0.0,0,0,1152,709,ocr_bot,图虫创意stock.tuchong.com
+5423,small_shipinsseg,2022trainboat/JPEGImages/small_train_000109.jpg,manual_review_borderline,1024,1024,0.0226,0.0,0.0,0.0,0,23,1024,1024,top_bar,
+5459,waterscenes_mini,06075.jpg,border_crop_needed,1920,1080,0.1439,0.0,0.0,0.0,0,155,1920,1080,top_bar,
+5476,waterscenes_mini,15725.jpg,border_crop_needed,1920,1080,0.0467,0.0,0.0,0.0,0,50,1920,1080,top_bar,
+5478,waterscenes_mini,18311.jpg,manual_review_borderline,1920,1080,0.0397,0.0,0.0,0.0,0,43,1920,1080,top_bar,
+5482,waterscenes_mini,21032.jpg,border_crop_needed,1920,1080,0.1231,0.0,0.0,0.0,0,133,1920,1080,top_bar,
+5483,waterscenes_mini,21186.jpg,border_crop_needed,1920,1080,0.0224,0.0,0.0,0.0,0,24,1920,1080,top_bar,
+5491,waterscenes_mini,24654.jpg,manual_review_borderline,1920,1080,0.1161,0.0,0.0,0.0,0,125,1920,1080,top_bar,
+5500,waterscenes_mini,27959.jpg,border_crop_needed,1920,1080,0.0953,0.0,0.0,0.0,0,103,1920,1080,top_bar,
+5502,waterscenes_mini,28491.jpg,border_crop_needed,1920,1080,0.0258,0.0,0.0,0.0,0,28,1920,1080,top_bar,
+5511,waterscenes_mini,34165.jpg,border_crop_needed,1920,1080,0.0675,0.0,0.0,0.0,0,73,1920,1080,top_bar,
+5513,waterscenes_mini,34822.jpg,border_crop_needed,1920,1080,0.0606,0.0,0.0,0.0,0,65,1920,1080,top_bar,
+5518,waterscenes_mini,36842.jpg,border_crop_needed,1920,1080,0.0154,0.0,0.0,0.0,0,17,1920,1080,top_bar,
+5525,waterscenes_mini,38656.jpg,border_crop_needed,1920,1080,0.0397,0.0,0.0,0.0,0,43,1920,1080,top_bar,
+5543,waterscenes_mini,47114.jpg,manual_review_borderline,1920,1080,0.0189,0.0,0.0,0.0,0,20,1920,1080,top_bar,
+5548,waterscenes_mini,49570.jpg,border_crop_needed,1920,1080,0.071,0.0,0.0,0.0,0,77,1920,1080,top_bar,
+5549,waterscenes_mini,49585.jpg,border_crop_needed,1920,1080,0.0119,0.0,0.0,0.0,0,13,1920,1080,top_bar,
+5577,waterscenes_mini,04514.jpg,border_crop_needed,1920,1080,0.0467,0.0,0.0,0.0,0,50,1920,1080,top_bar,
+5580,waterscenes_mini,04802.jpg,clean_ready,1920,1080,0.0085,0.0,0.0,0.0,0,9,1920,1080,top_bar,
+5584,waterscenes_mini,06898.jpg,border_crop_needed,1920,1080,0.0189,0.0,0.0,0.0,0,20,1920,1080,top_bar,
+5585,waterscenes_mini,07276.jpg,border_crop_needed,1920,1080,0.0119,0.0,0.0,0.0,0,13,1920,1080,top_bar,
+5592,waterscenes_mini,10550.jpg,border_crop_needed,1920,1080,0.0918,0.0,0.0,0.0,0,99,1920,1080,top_bar,
+5597,waterscenes_mini,11267.jpg,border_crop_needed,1920,1080,0.0119,0.0,0.0,0.0,0,13,1920,1080,top_bar,
+5600,waterscenes_mini,12646.jpg,manual_review_borderline,1920,1080,0.0467,0.0,0.0,0.0,0,50,1920,1080,top_bar,
+5603,waterscenes_mini,13086.jpg,border_crop_needed,1920,1080,0.064,0.0,0.0,0.0,0,69,1920,1080,top_bar,
+5607,waterscenes_mini,14690.jpg,border_crop_needed,1920,1080,0.0397,0.0,0.0,0.0,0,43,1920,1080,top_bar,
+5610,waterscenes_mini,16087.jpg,border_crop_needed,1920,1080,0.0953,0.0,0.0,0.0,0,103,1920,1080,top_bar,
+5613,waterscenes_mini,16462.jpg,border_crop_needed,1920,1080,0.1057,0.0,0.0,0.0,0,114,1920,1080,top_bar,
+5617,waterscenes_mini,17640.jpg,clean_ready,1920,1080,0.0085,0.0,0.0,0.0,0,9,1920,1080,top_bar,
+5618,waterscenes_mini,18108.jpg,border_crop_needed,1920,1080,0.071,0.0,0.0,0.0,0,77,1920,1080,top_bar,
+5627,waterscenes_mini,21168.jpg,border_crop_needed,1920,1080,0.0536,0.0,0.0,0.0,0,58,1920,1080,top_bar,
+5645,waterscenes_mini,26551.jpg,border_crop_needed,1920,1080,0.0432,0.0,0.0,0.0,0,47,1920,1080,top_bar,
+5667,waterscenes_mini,36605.jpg,border_crop_needed,1920,1080,0.0432,0.0,0.0,0.0,0,47,1920,1080,top_bar,
+5673,waterscenes_mini,38570.jpg,border_crop_needed,1920,1080,0.0224,0.0,0.0,0.0,0,24,1920,1080,top_bar,
+5685,waterscenes_mini,41599.jpg,manual_review_borderline,1920,1080,0.0467,0.0,0.0,0.0,0,50,1920,1080,top_bar,
+5692,waterscenes_mini,43949.jpg,border_crop_needed,1920,1080,0.1022,0.0,0.0,0.0,0,110,1920,1080,top_bar,
+5699,waterscenes_mini,47494.jpg,border_crop_needed,1920,1080,0.0675,0.0,0.0,0.0,0,73,1920,1080,top_bar,
+5720,wsodd,192.168.0.64_01_20200720095558677.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一09:55：55
+5721,wsodd,192.168.0.64_01_20200720100237747.jpg,border_crop_needed,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:02:34
+5722,wsodd,192.168.0.64_01_20200720101445678.jpg,border_crop_needed,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10：14:42
+5723,wsodd,192.168.0.64_01_20200720104243327.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:42:40
+5724,wsodd,192.168.0.64_01_20200720105807372.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:58:04
+5725,wsodd,192.168.0.64_01_20200720105908745.jpg,manual_review_borderline,1920,1080,0.1095,0.0,0.0,0.0,0,118,1920,1080,ocr_top,2020年07月20日星期一10:59:05
+5726,wsodd,192.168.0.64_01_20200720110131420.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:01:28
+5727,wsodd,192.168.0.64_01_2020072011132493.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:13:21
+5728,wsodd,192.168.0.64_01_20200720111341121.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:13:38
+5729,wsodd,192.168.0.64_01_20200720111409430.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:14:06
+5730,wsodd,192.168.0.64_01_20200720112158218.jpg,border_crop_needed,1920,1080,0.1234,0.0,0.0,0.0,0,133,1920,1080,ocr_top,2020年07月20日星期一11:21:55
+5731,wsodd,192.168.0.64_01_20200720112327590.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:23:24
+5732,wsodd,192.168.0.64_01_20200720112334544.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:23:31
+5733,wsodd,192.168.0.64_01_20200720112639717.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:26:36
+5734,wsodd,192.168.0.64_01_2020072011392439.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:39:21
+5735,wsodd,192.168.0.64_01_20200720114029694.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:40:26
+5736,wsodd,192.168.0.64_01_20200720114044942.jpg,border_crop_needed,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:40：42
+5737,wsodd,192.168.0.64_01_20200720114857179.jpg,border_crop_needed,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:48：54
+5738,wsodd,192.168.0.64_01_2020072011502771.jpg,border_crop_needed,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期-11:50:74
+5739,wsodd,192.168.0.64_01_2020072011505695.jpg,border_crop_needed,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:50:53
+5740,wsodd,192.168.0.64_01_20200720115623307.jpg,manual_review_borderline,1920,1080,0.1165,0.0,0.0,0.0,0,126,1920,1080,ocr_top,2020年07月20日星期一11:56:20
+5933,wsodd,192.168.0.64_01_20200720095346335.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一09:53:42
+5934,wsodd,192.168.0.64_01_20200720095353608.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一09:53：50
+5935,wsodd,192.168.0.64_01_20200720101946179.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:19:43
+5936,wsodd,192.168.0.64_01_20200720105818472.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:58：15
+5937,wsodd,192.168.0.64_01_2020072010583925.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:58:36
+5938,wsodd,192.168.0.64_01_20200720105842976.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:58:39
+5939,wsodd,192.168.0.64_01_20200720105925895.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一10:59:22
+5940,wsodd,192.168.0.64_01_20200720105948503.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一10:59:45
+5941,wsodd,192.168.0.64_01_20200720110403823.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:04:00
+5942,wsodd,192.168.0.64_01_20200720110426704.jpg,border_crop_needed,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:04:23
+5943,wsodd,192.168.0.64_01_2020072011090044.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:08：57
+5944,wsodd,192.168.0.64_01_20200720111144348.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:11:41
+5945,wsodd,192.168.0.64_01_20200720111254384.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:12:51
+5946,wsodd,192.168.0.64_01_202007201122197.jpg,manual_review_borderline,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:22:16
+5947,wsodd,192.168.0.64_01_2020072011400285.jpg,border_crop_needed,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:39:59
+5948,wsodd,192.168.0.64_01_20200720114036175.jpg,manual_review_borderline,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:40:33
+5949,wsodd,192.168.0.64_01_20200720114048487.jpg,border_crop_needed,1920,1080,0.1119,0.0,0.0,0.0,0,121,1920,1080,ocr_top,2020年07月20日星期一11:40：45
+5950,wsodd,192.168.0.64_01_20200720114059346.jpg,border_crop_needed,1920,1080,0.1003,0.0,0.0,0.0,0,108,1920,1080,ocr_top,020年07日20日
+5951,wsodd,192.168.0.64_01_20200720114617335.jpg,border_crop_needed,1920,1080,0.1095,0.0,0.0,0.0,0,118,1920,1080,ocr_top,2020年07月20日星期一11:46：14
+5952,wsodd,192.168.0.64_01_20200720115040112.jpg,border_crop_needed,1920,1080,0.1142,0.0,0.0,0.0,0,123,1920,1080,ocr_top,2020年07月20日星期一11:50:37
+6118,wsodd,192.168.0.64_01_20200816173424575.jpg,border_crop_needed,1920,1080,0.0,0.0,0.0655,0.0,126,0,1920,1080,left_bar,
+6149,wutdet_partA,0000560.jpg,border_crop_needed,1920,1080,0.0702,0.0,0.0,0.0,0,76,1920,1080,ocr_top,2004年01月06日星期二11:59:47
+6150,wutdet_partA,0000880.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月06日星期二11:32:31
+6151,wutdet_partA,0001240.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月05日星期一11:27:09
+6152,wutdet_partA,0002040.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月20日星期四10:03:00
+6153,wutdet_partA,0003080.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月24日星期一11:15:35
+6154,wutdet_partA,0005280.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年03月03日星期一13:03:52
+6155,wutdet_partA,0013120.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月10日星期六04:02:00
+6156,wutdet_partA,0013560.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月10日星期六04：32：58
+6157,wutdet_partA,0014560.jpg,manual_review_borderline,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月10日星期六05：20：46
+6158,wutdet_partA,0014640.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月10日星期六05：27:21
+6159,wutdet_partA,0015800.jpg,manual_review_borderline,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2004年01月10日星期六06：28：33
+6160,wutdet_partA,0016360.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月10日星期六07:29:12
+6161,wutdet_partA,0016440.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月10日星期六07:38:11
+6162,wutdet_partA,0016480.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月10日星期六07:44：59
+6163,wutdet_partA,0016520.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月16日星期一07:23:50
+6164,wutdet_partA,0016920.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月16日星期一08：27:34
+6165,wutdet_partA,0018860.jpg,manual_review_borderline,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月16日星期一14:51:33
+6166,wutdet_partA,0019740.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月16日星期一18：00:36
+6167,wutdet_partA,0020020.jpg,manual_review_borderline,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月17日星期二14:28：59
+6168,wutdet_partA,0020300.jpg,manual_review_borderline,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月17日星期二14:57:52
+6169,wutdet_partA,0020420.jpg,manual_review_borderline,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月17日星期二15：07:51
+6170,wutdet_partA,0020860.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月17日星期二16：16：04
+6171,wutdet_partA,0021260.jpg,border_crop_needed,2560,1440,0.0818,0.0,0.0,0.0,0,118,2560,1440,ocr_top,2022年05月18日星期三05：00:23
+6172,wutdet_partA,0021420.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月18日星期三09：14:23
+6173,wutdet_partA,0022320.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月18日星期三17:45:44
+6174,wutdet_partA,0022360.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月18日星期三17:49:04
+6175,wutdet_partA,0022600.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月18日星期三18：18：40
+6176,wutdet_partA,0022920.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月19日星期四13:06：58
+6177,wutdet_partA,0022960.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月19日星期四13:23:55
+6178,wutdet_partA,0023280.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月22日星期日08:06:12
+6179,wutdet_partA,0023360.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,星期日09:51:25
+6181,wutdet_partA,0023680.jpg,manual_review_borderline,2560,1440,0.0864,0.0,0.0,0.0,0,124,2560,1440,ocr_top,022年05月22日
+6182,wutdet_partA,0023760.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月22日星期日15:06：13
+6183,wutdet_partA,0023800.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月22日星期日15：17:53
+6184,wutdet_partA,0024920.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月08日星期六15：22：38
+6185,wutdet_partA,0025040.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年02月08日星期六17:01:04
+6186,wutdet_partA,0025520.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月09日星期日10：29:47
+6187,wutdet_partA,0026200.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年02月11日星期二 | 08:32:47
+6188,wutdet_partA,0026400.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年02月11日星期二10:49:13
+6189,wutdet_partA,0026440.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月11日星期二10：51：13
+6190,wutdet_partA,0026480.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月11日星期二11:06：34
+6191,wutdet_partA,0026520.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月11日星期二11:09：52
+6192,wutdet_partA,0026560.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月11日星期二11：15：32
+6193,wutdet_partA,0027600.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年02月12日星期三 | 07:21:15
+6194,wutdet_partA,0029000.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月14日星期五11：56：09
+6195,wutdet_partA,0029320.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年02月14日星期五12：15：23
+6196,wutdet_partA,0030160.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月14日星期五14:38：07
+6197,wutdet_partA,0033200.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月17日星期一10：17:15
+6198,wutdet_partA,0033320.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月17日星期一10：21:15
+6199,wutdet_partA,0033560.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月18日星期二16：06：34
+6200,wutdet_partA,0033760.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月19日星期三 | 09:18:30
+6201,wutdet_partA,0034160.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年03月05日星期三07:27:54
+6202,wutdet_partA,0034560.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年03月05日星期三13:19:21
+6203,wutdet_partA,0034640.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年03月05日星期三15：30：36
+6204,wutdet_partA,0035720.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年03月13日星期四09：17:46
+6205,wutdet_partA,0035920.jpg,border_crop_needed,1920,1080,0.1026,0.0,0.0,0.0,0,111,1920,1080,ocr_top,2025-03-22 09:09:23
+6206,wutdet_partA,0035960.jpg,border_crop_needed,1920,1080,0.1026,0.1119,0.0,0.0,0,111,1920,959,ocr_bot+ocr_top,2025-03-22 09:12:03 | IP PTZ Camera
+6207,wutdet_partA,0036120.jpg,border_crop_needed,1920,1080,0.1003,0.1095,0.0,0.0,0,108,1920,962,ocr_bot+ocr_top,2025-03-22 09:25:11 | IP PTZ Camera
+6208,wutdet_partA,0036480.jpg,border_crop_needed,1920,1080,0.1026,0.1049,0.0,0.0,0,111,1920,967,ocr_bot+ocr_top,2025-03-22 09:54:51 | IPPTZCamera
+6209,wutdet_partA,0036760.jpg,manual_review_borderline,1920,1080,0.1026,0.1142,0.0,0.0,0,111,1920,957,ocr_bot+ocr_top,2025-03-22 10:42:17 | IP PTZ Camera
+6210,wutdet_partA,0037080.jpg,border_crop_needed,1920,1080,0.1026,0.1119,0.0,0.0,0,111,1920,959,ocr_bot+ocr_top,2025-03-22 12:15:12 | IP PTZ Camera
+6211,wutdet_partA,0037360.jpg,border_crop_needed,1920,1080,0.1003,0.1095,0.0,0.0,0,108,1920,962,ocr_bot+ocr_top,2025-03-22 12:45:39 | IP PTZCamera
+6212,wutdet_partA,0038360.jpg,border_crop_needed,1920,1080,0.1026,0.0,0.0,0.0,0,111,1920,1080,ocr_top,2025-03-23 09:10:29
+6213,wutdet_partA,0046400.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月07日星期一14:11:09
+6214,wutdet_partA,0049000.jpg,manual_review_borderline,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月13日星期日08：54:44
+6215,wutdet_partA,0049680.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月14日星期一10：07:25
+6216,wutdet_partA,0051240.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月15日星期二16：44：27
+6217,wutdet_partA,0051320.jpg,manual_review_borderline,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年04月16日星期三05：58：22
+6218,wutdet_partA,0051360.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月16日星期三07：16：42
+6219,wutdet_partA,0051840.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月16日星期三15：19:23
+6220,wutdet_partA,0051880.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月16日星期三15:31:34
+6221,wutdet_partA,0052640.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月17日星期四06：38：11
+6222,wutdet_partA,0052800.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月17日星期四09：16：27
+6223,wutdet_partA,0056400.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月18日星期五15：23：27
+6224,wutdet_partA,0056480.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月18日星期五15：34：07
+6225,wutdet_partA,0056560.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月18日星期五15：44：32
+6226,wutdet_partA,0056760.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月18日星期五16：44:31
+6227,wutdet_partA,0056800.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月18日星期五16：50：59
+6228,wutdet_partA,0059160.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月23日星期三09:20：18
+6229,wutdet_partA,0059840.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年04月23日星期三16：28：59
+6230,wutdet_partA,0060560.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五05：49:04
+6231,wutdet_partA,0060600.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五06：25：18
+6232,wutdet_partA,0061240.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年04月25日星期五10:42:05
+6233,wutdet_partA,0061800.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五15：49：33
+6234,wutdet_partA,0061880.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五16：07:26
+6235,wutdet_partA,0061920.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五16：18：00
+6236,wutdet_partA,0061960.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月26日星期六05：14:03
+6237,wutdet_partA,0062000.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月26日星期六11:42:10
+6238,wutdet_partA,0062040.jpg,manual_review_borderline,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月26日星期六12：49:08
+6239,wutdet_partA,0062680.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月26日星期六18：04:35
+6240,wutdet_partA,0062800.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一0630：21
+6241,wutdet_partA,0063160.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年04月28日星期一11:56：10
+6242,wutdet_partA,0063520.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一12：28：09
+6243,wutdet_partA,0063680.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一12:33：29
+6244,wutdet_partA,0063760.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一12:36：27
+6245,wutdet_partA,0063840.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一13:01:46
+6246,wutdet_partA,0063920.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一15：06：25
+6247,wutdet_partA,0064320.jpg,manual_review_borderline,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年04月29日星期二06：15：24
+6248,wutdet_partA,0064360.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二06：21:09
+6249,wutdet_partA,0064520.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二06：49：26
+6250,wutdet_partA,0064560.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二06：56：06
+6251,wutdet_partA,0064640.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二07:04：24
+6252,wutdet_partA,0065640.jpg,manual_review_borderline,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年04月29日星期二10：40：13
+6253,wutdet_partA,0066040.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二17:44：35
+6254,wutdet_partA,0066080.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月01日星期四08：05：08
+6255,wutdet_partA,0066400.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月05日星期一12:51:19
+6256,wutdet_partA,0066440.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月05日星期一12：59:59
+6257,wutdet_partA,0067120.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月05日星期一16：17:10
+6258,wutdet_partA,0067160.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月05日星期一16：21:09
+6259,wutdet_partA,0070720.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月09日星期五18：01:53
+6260,wutdet_partA,0070840.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月10日星期六06：22：24
+6261,wutdet_partA,0070920.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月10日星期六06：36：40
+6262,wutdet_partA,0071720.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年05月10日星期六11:51：28
+6263,wutdet_partA,0071760.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月10日星期六11:58：08
+6264,wutdet_partA,0071840.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月10日星期六13：10：56
+6265,wutdet_partA,0072040.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月11日星期日10：12：24
+6266,wutdet_partA,0073040.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月12日星期一15：28：23
+6267,wutdet_partA,0073160.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月12日星期一15：45：33
+6268,wutdet_partA,0075520.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月20日星期二16：14:05
+6269,wutdet_partA,0075800.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月20日星期二18：45：44
+6270,wutdet_partA,0076400.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月21日星期三08：25：30
+6271,wutdet_partA,0076520.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月21日星期三09:44：17
+6272,wutdet_partA,0076600.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月21日星期三09:48：03
+6273,wutdet_partA,0076640.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年05月21日星期3 | 10:00:25
+6274,wutdet_partA,0076800.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月21日星期三10：07:09
+6275,wutdet_partA,0076880.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月21日星期三 | 10:24:11
+6276,wutdet_partA,0076960.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年05月21日星期三 | 15:50:43
+6277,wutdet_partA,0080800.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月25日星期日13：07:34
+6278,wutdet_partA,0080880.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月25日星期日13：22：56
+6279,wutdet_partA,0082760.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月27日星期二14:33：15
+6280,wutdet_partA,0084040.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月28日星期三16：55：15
+6281,wutdet_partA,0084360.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月29日星期四06：39：50
+6282,wutdet_partA,0084520.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月29日星期四16：39：06
+6283,wutdet_partA,0086040.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年06月02日星期一16：16：15
+6284,wutdet_partA,0087760.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年06月24日星期二16：02:05
+6285,wutdet_partA,0000340.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月06日星期二12:29:43
+6286,wutdet_partA,0000700.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月04日星期日23：20：52
+6287,wutdet_partA,0000900.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月04日星期日23：25:32
+6288,wutdet_partA,0001140.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月07日星期三09:32:05
+6289,wutdet_partA,0002060.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月20日星期四10：12：52
+6290,wutdet_partA,0002140.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月20日星期四10：53：44
+6291,wutdet_partA,0005300.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年03月03日星期一13：07:04
+6292,wutdet_partA,0005340.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年03月03日星期一13：09：54
+6293,wutdet_partA,0012860.jpg,manual_review_borderline,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月10日星期六03：35：56
+6294,wutdet_partA,0015260.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月10日星期六05：58:31
+6295,wutdet_partA,0015420.jpg,border_crop_needed,1920,1080,0.0679,0.0,0.0,0.0,0,73,1920,1080,ocr_top,2004年01月10日星期六06:04:34
+6296,wutdet_partA,0015820.jpg,manual_review_borderline,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月10日星期六06：31:27
+6297,wutdet_partA,0016020.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月10日星期六06：54:21
+6298,wutdet_partA,0016060.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2004年01月10日星期六06：57:16
+6299,wutdet_partA,0016380.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2004年01月10日星期六07:31:10
+6300,wutdet_partA,0016780.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月16日星期一08:04:43
+6301,wutdet_partA,0018460.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月16日星期一11:19:58
+6302,wutdet_partA,0019760.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月16日星期一18：03:45
+6303,wutdet_partA,0019880.jpg,manual_review_borderline,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月17日星期二14:17:20
+6304,wutdet_partA,0019960.jpg,manual_review_borderline,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月17日星期二14：23:59
+6305,wutdet_partA,0020000.jpg,manual_review_borderline,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月17日星期二14：27:19
+6306,wutdet_partA,0020040.jpg,manual_review_borderline,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月17日星期二14:30:39
+6307,wutdet_partA,0020360.jpg,manual_review_borderline,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月17日星期二15：02：51
+6308,wutdet_partA,0020880.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月17日星期二16：17:44
+6309,wutdet_partA,0021240.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月18日星期三04:58：43
+6310,wutdet_partA,0021320.jpg,border_crop_needed,2560,1440,0.0818,0.0,0.0,0.0,0,118,2560,1440,ocr_top,2022年05月18日星期三08：59：39
+6311,wutdet_partA,0021840.jpg,manual_review_borderline,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月18日星期三10:01:08
+6312,wutdet_partA,0022100.jpg,border_crop_needed,2560,1440,0.0864,0.0,0.0,0.0,0,124,2560,1440,ocr_top,2022年05月18日星期三12:38：00
+6313,wutdet_partA,0022620.jpg,border_crop_needed,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月18日星期三18：20:20
+6314,wutdet_partA,0022900.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月19日星期四12:51:22
+6315,wutdet_partA,0023340.jpg,manual_review_borderline,2560,1440,0.0818,0.0,0.0,0.0,0,118,2560,1440,ocr_top,星期日09:48:05
+6316,wutdet_partA,0023700.jpg,manual_review_borderline,2560,1440,0.0841,0.0,0.0,0.0,0,121,2560,1440,ocr_top,2022年05月22日星期日14:07：29
+6317,wutdet_partA,0023980.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月24日星期二13：25：45
+6318,wutdet_partA,0024740.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月25日星期三12:04:42
+6319,wutdet_partA,0024780.jpg,border_crop_needed,2560,1440,0.0887,0.0,0.0,0.0,0,128,2560,1440,ocr_top,2022年05月25日星期三12:37:42
+6320,wutdet_partA,0024940.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年02月08日星期六16：06:52
+6321,wutdet_partA,0025140.jpg,border_crop_needed,1920,1080,0.0702,0.0,0.0,0.0,0,76,1920,1080,ocr_top,2025年02月08日星期六17:34:24
+6322,wutdet_partA,0025740.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月09日星期日16：32：39
+6323,wutdet_partA,0026180.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年02月11日星期二08:30：47
+6324,wutdet_partA,0026340.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年02月11日星期二 | 08:53:37
+6325,wutdet_partA,0026380.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年02月11日星期二09:37:56
+6326,wutdet_partA,0026540.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月11日星期二11:11:30
+6327,wutdet_partA,0028420.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月13日星期四09:35：56
+6328,wutdet_partA,0030460.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月14日星期五17:00：38
+6329,wutdet_partA,0031700.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月16日星期日14:18:08
+6330,wutdet_partA,0033260.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月17日星期一10：19：15
+6331,wutdet_partA,0033300.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月17日星期一10：20：35
+6332,wutdet_partA,0033340.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月17日星期一10：21:55
+6333,wutdet_partA,0033380.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年02月17日星期一10：41:59
+6334,wutdet_partA,0035060.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年03月09日星期日12:34:40
+6335,wutdet_partA,0035660.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年03月12日星期三16：45：09
+6336,wutdet_partA,0035700.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年03月13日星期四09：09:06
+6337,wutdet_partA,0035900.jpg,border_crop_needed,1920,1080,0.1003,0.1095,0.0,0.0,0,108,1920,962,ocr_bot+ocr_top,2025-03-22 09:07:59 | IP PTZCamera
+6338,wutdet_partA,0035940.jpg,border_crop_needed,1920,1080,0.1026,0.1026,0.0,0.0,0,111,1920,969,ocr_bot+ocr_top,2025-03-22 09:10:43 | IPPTZCamera
+6339,wutdet_partA,0036020.jpg,border_crop_needed,1920,1080,0.1003,0.1142,0.0,0.0,0,108,1920,957,ocr_bot+ocr_top,2025-03-22 09:17:33 | 1P PTZCamera
+6340,wutdet_partA,0036060.jpg,border_crop_needed,1920,1080,0.1003,0.1095,0.0,0.0,0,108,1920,962,ocr_bot+ocr_top,2025-03-22 09:21:03 | IP PTZCamera
+6341,wutdet_partA,0036380.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-22 09:48:11 | IP PTZCamera
+6342,wutdet_partA,0036420.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-22 09:50:51 | IP PTZCamera
+6343,wutdet_partA,0036660.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-22 10:12:23 | IP PTZCamera
+6344,wutdet_partA,0036700.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-22 10:19:39 | IP PTZ Camera
+6345,wutdet_partA,0036740.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-22 10:22:19 | IP PTZCamera
+6346,wutdet_partA,0036860.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-22 10:58:07 | IP PTZCamera
+6347,wutdet_partA,0037460.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-22 12:52:19 | IP PTZ Camera
+6348,wutdet_partA,0038060.jpg,border_crop_needed,1920,1080,0.1003,0.1095,0.0,0.0,0,108,1920,962,ocr_bot+ocr_top,2025-03-22 14:06:08 | IP PTZCamera
+6349,wutdet_partA,0038300.jpg,border_crop_needed,1920,1080,0.1026,0.1095,0.0,0.0,0,111,1920,962,ocr_bot+ocr_top,2025-03-23 09:06:29 | IRPTZCamera
+6350,wutdet_partA,0046420.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月07日星期一14:13：17
+6351,wutdet_partA,0048100.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月10日星期四06：19:13
+6352,wutdet_partA,0049020.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月13日星期日09：18：02
+6353,wutdet_partA,0049500.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月14日星期一09:25：03
+6354,wutdet_partA,0049580.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月14日星期一09:45：07
+6355,wutdet_partA,0051140.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月15日星期二16：38：11
+6356,wutdet_partA,0051180.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月15日星期二16：40：39
+6357,wutdet_partA,0051300.jpg,manual_review_borderline,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,025年04月16日星期三05：45：54
+6358,wutdet_partA,0051740.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月16日星期三15：05：35
+6359,wutdet_partA,0052180.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月16日星期三16:35：41
+6360,wutdet_partA,0052500.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月16日星期三17:57:02
+6361,wutdet_partA,0056380.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月18日星期五15：21:00
+6362,wutdet_partA,0056500.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月18日星期五15：36：19
+6363,wutdet_partA,0056580.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月18日星期五15：46：34
+6364,wutdet_partA,0058340.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月20日星期日16：45：42
+6365,wutdet_partA,0060260.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年04月24日星期四07:45：48
+6366,wutdet_partA,0060700.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五08：23:05
+6367,wutdet_partA,0061580.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五13：21：11
+6368,wutdet_partA,0061740.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五15：09:09
+6369,wutdet_partA,0061900.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五16：17:20
+6370,wutdet_partA,0061940.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月25日星期五17:32：04
+6371,wutdet_partA,0061980.jpg,manual_review_borderline,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年04月26日星期六05：22：11
+6372,wutdet_partA,0062020.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月26日星期六11:50:12
+6373,wutdet_partA,0062660.jpg,manual_review_borderline,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月26日星期六17:55：29
+6374,wutdet_partA,0062700.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月26日星期六18：12：43
+6375,wutdet_partA,0062780.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一06：17:04
+6376,wutdet_partA,0062940.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一10：15：13
+6377,wutdet_partA,0063060.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一10：28：17
+6378,wutdet_partA,0063140.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年04月28日星期一11:48：35
+6379,wutdet_partA,0063180.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年04月28日星期一11:59:42
+6380,wutdet_partA,0063460.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一12:26：09
+6381,wutdet_partA,0063820.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一12:47:06
+6382,wutdet_partA,0063860.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一13:08：34
+6383,wutdet_partA,0063900.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一13：23：08
+6384,wutdet_partA,0063940.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月28日星期一15：18：48
+6385,wutdet_partA,0064580.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二06：58：26
+6386,wutdet_partA,0065940.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二17：25：52
+6387,wutdet_partA,0065980.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年04月29日星期二17:34：41
+6388,wutdet_partA,0066180.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月04日星期日18：08：59
+6389,wutdet_partA,0066380.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月05日星期一12:44:59
+6390,wutdet_partA,0066780.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月05日星期一15:42:04
+6391,wutdet_partA,0066820.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月05日星期一15：47:06
+6392,wutdet_partA,0067020.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月05日星期一16:07:10
+6393,wutdet_partA,0067060.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月05日星期一16：11:10
+6394,wutdet_partA,0067420.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月06日星期二06：40:02
+6395,wutdet_partA,0069260.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月07日星期三06：14:09
+6396,wutdet_partA,0069420.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月07日星期三06：37:07
+6397,wutdet_partA,0070580.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月09日星期五17:38：31
+6398,wutdet_partA,0070700.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月09日星期五17:59:13
+6399,wutdet_partA,0070940.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月10日星期六06：45：03
+6400,wutdet_partA,0071820.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月10日星期六13：07:36
+6401,wutdet_partA,0071860.jpg,manual_review_borderline,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月10日星期六16：10：28
+6402,wutdet_partA,0072500.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月11日星期日12:09：36
+6403,wutdet_partA,0073340.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月12日星期一16：16：33
+6404,wutdet_partA,0073420.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月12日星期一16：26：16
+6405,wutdet_partA,0075700.jpg,manual_review_borderline,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年05月20日星期二18：35：44
+6406,wutdet_partA,0075740.jpg,manual_review_borderline,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月20日星期二18：39:44
+6407,wutdet_partA,0076340.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月21日星期三06：56：01
+6408,wutdet_partA,0076420.jpg,border_crop_needed,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年05月21日星期三 | 09:12:41
+6409,wutdet_partA,0076460.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月21日星期三09:39:17
+6410,wutdet_partA,0076500.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年05月21日星期三09:43：37
+6411,wutdet_partA,0077100.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月21日星期三16：14：57
+6412,wutdet_partA,0077420.jpg,manual_review_borderline,1920,1080,0.0563,0.0,0.0,0.0,0,61,1920,1080,ocr_top,2025年05月21日星期三 | 17:53:57
+6413,wutdet_partA,0079020.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年05月22日星期四18：42：41
+6414,wutdet_partA,0082500.jpg,border_crop_needed,1920,1080,0.0609,0.0,0.0,0.0,0,66,1920,1080,ocr_top,2025年05月26日星期 | 17:39:04
+6415,wutdet_partA,0085540.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年06月02日星期一13:28：06
+6416,wutdet_partA,0085700.jpg,manual_review_borderline,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年06月02日星期一14:43：50
+6417,wutdet_partA,0086260.jpg,border_crop_needed,1920,1080,0.0632,0.0,0.0,0.0,0,68,1920,1080,ocr_top,2025年06月02日星期一16:54:55
+6418,wutdet_partA,0087780.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年06月24日星期二16：04：45
+6419,wutdet_partA,0089420.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年06月25日星期三10：03：41
+6420,wutdet_partA,0089500.jpg,border_crop_needed,1920,1080,0.0586,0.0,0.0,0.0,0,63,1920,1080,ocr_top,2025年06月25日星期三10:21:20

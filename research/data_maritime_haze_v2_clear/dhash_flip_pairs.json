@@ -1,0 +1,1514 @@
+[
+ {
+  "ham": 0,
+  "a_idx": 5193,
+  "b_idx": 6343,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 0,
+  "a_idx": 5193,
+  "b_idx": 6401,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 0,
+  "a_idx": 6183,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0023800.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 0,
+  "a_idx": 6183,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0023800.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 126,
+  "b_idx": 1681,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "owh_accv2020_clean/760.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg"
+ },
+ {
+  "ham": 1,
+  "a_idx": 126,
+  "b_idx": 6343,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 126,
+  "b_idx": 6401,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 652,
+  "b_idx": 5193,
+  "a_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "b_key": "seaships7000/000449.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 5193,
+  "b_idx": 5720,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 5193,
+  "b_idx": 5943,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011090044.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011090044.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 5193,
+  "b_idx": 6151,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 6206,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0035960.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 1,
+  "a_idx": 6206,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0035960.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 7,
+  "b_idx": 5193,
+  "a_key": "lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_key": "seaships7000/000449.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 22,
+  "b_idx": 1681,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_key": "owh_accv2020_clean/760.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 22,
+  "b_idx": 6343,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 22,
+  "b_idx": 6401,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 83,
+  "b_idx": 5720,
+  "a_key": "lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 106,
+  "b_idx": 828,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000001.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 106,
+  "b_idx": 1681,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "owh_accv2020_clean/760.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 106,
+  "b_idx": 5723,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720104243327.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720104243327.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 106,
+  "b_idx": 6343,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 106,
+  "b_idx": 6346,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wutdet_partA/0036860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 106,
+  "b_idx": 6401,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 126,
+  "b_idx": 652,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 126,
+  "b_idx": 5720,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 126,
+  "b_idx": 5943,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011090044.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011090044.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 126,
+  "b_idx": 6151,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 195,
+  "b_idx": 828,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000001.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 195,
+  "b_idx": 1681,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "owh_accv2020_clean/760.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 195,
+  "b_idx": 6343,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 195,
+  "b_idx": 6346,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "wutdet_partA/0036860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 195,
+  "b_idx": 6401,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 404,
+  "b_idx": 1025,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "owh_accv2020_clean/1062.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/1062.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 404,
+  "b_idx": 1158,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "owh_accv2020_clean/183. weligama-beach-photo-of-a-fishing-boat-returning-from-sea-on-the-south-coast-of-sri-lanka-asia.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/183. weligama-beach-photo-of-a-fishing-boat-returning-from-sea-on-the-south-coast-of-sri-lanka-asia.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 404,
+  "b_idx": 4199,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "owh_mixed_clear/Mist_02330.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02330.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 404,
+  "b_idx": 5760,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200725114135565.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/192.168.0.64_01_20200725114135565.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 652,
+  "b_idx": 6206,
+  "a_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "b_key": "wutdet_partA/0035960.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 828,
+  "b_idx": 5193,
+  "a_key": "mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "b_key": "seaships7000/000449.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 1674,
+  "b_idx": 6190,
+  "a_key": "owh_accv2020_clean/690.jpg",
+  "b_key": "wutdet_partA/0026480.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/690.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0026480.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 1681,
+  "b_idx": 5193,
+  "a_key": "owh_accv2020_clean/760.jpg",
+  "b_key": "seaships7000/000449.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 2441,
+  "b_idx": 5727,
+  "a_key": "owh_mixed_clear/Mist_02069.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011132493.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02069.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011132493.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 2441,
+  "b_idx": 5943,
+  "a_key": "owh_mixed_clear/Mist_02069.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011090044.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02069.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011090044.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 2546,
+  "b_idx": 4199,
+  "a_key": "owh_mixed_clear/Mist_03265.jpg",
+  "b_key": "owh_mixed_clear/Mist_02330.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_03265.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02330.jpg"
+ },
+ {
+  "ham": 2,
+  "a_idx": 5193,
+  "b_idx": 5723,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720104243327.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720104243327.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 5193,
+  "b_idx": 5934,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095353608.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095353608.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 5193,
+  "b_idx": 6186,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wutdet_partA/0025520.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025520.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 5193,
+  "b_idx": 6345,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wutdet_partA/0036740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036740.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 5193,
+  "b_idx": 6346,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wutdet_partA/0036860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 5262,
+  "b_idx": 6151,
+  "a_key": "shore_livecams/train/2ux5cw8z_1080_2022-07-19_04-31_output_0.jpeg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/shore_livecams/images/train/2ux5cw8z_1080_2022-07-19_04-31_output_0.jpeg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 5930,
+  "b_idx": 6151,
+  "a_key": "wsodd/WIN_20200724_19_29_31_Pro.jpg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/WIN_20200724_19_29_31_Pro.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6151,
+  "b_idx": 6206,
+  "a_key": "wutdet_partA/0001240.jpg",
+  "b_key": "wutdet_partA/0035960.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6151,
+  "b_idx": 6229,
+  "a_key": "wutdet_partA/0001240.jpg",
+  "b_key": "wutdet_partA/0059840.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0059840.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6183,
+  "b_idx": 6186,
+  "a_key": "wutdet_partA/0023800.jpg",
+  "b_key": "wutdet_partA/0025520.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025520.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6183,
+  "b_idx": 6345,
+  "a_key": "wutdet_partA/0023800.jpg",
+  "b_key": "wutdet_partA/0036740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036740.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6183,
+  "b_idx": 6346,
+  "a_key": "wutdet_partA/0023800.jpg",
+  "b_key": "wutdet_partA/0036860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6207,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0036120.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036120.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6207,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0036120.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036120.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6212,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0038360.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0038360.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6212,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0038360.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0038360.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6229,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0059840.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0059840.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6229,
+  "b_idx": 6345,
+  "a_key": "wutdet_partA/0059840.jpg",
+  "b_key": "wutdet_partA/0036740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0059840.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036740.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6229,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0059840.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0059840.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6282,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0084520.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0084520.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6282,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0084520.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0084520.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6337,
+  "b_idx": 6345,
+  "a_key": "wutdet_partA/0035900.jpg",
+  "b_key": "wutdet_partA/0036740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035900.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036740.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6338,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0035940.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035940.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6338,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0035940.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035940.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 2,
+  "a_idx": 6347,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0037460.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0037460.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 7,
+  "b_idx": 126,
+  "a_key": "lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 7,
+  "b_idx": 6206,
+  "a_key": "lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_key": "wutdet_partA/0035960.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 7,
+  "b_idx": 6229,
+  "a_key": "lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_key": "wutdet_partA/0059840.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_133_00179.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0059840.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 21,
+  "b_idx": 5721,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00089.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720100237747.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00089.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720100237747.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 22,
+  "b_idx": 652,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 22,
+  "b_idx": 5720,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 22,
+  "b_idx": 5943,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011090044.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011090044.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 22,
+  "b_idx": 6151,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00284.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 59,
+  "b_idx": 6190,
+  "a_key": "lars_v1/test/images/yt022_10_00067.jpg",
+  "b_key": "wutdet_partA/0026480.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/yt022_10_00067.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0026480.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 83,
+  "b_idx": 1681,
+  "a_key": "lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_key": "owh_accv2020_clean/760.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 83,
+  "b_idx": 6186,
+  "a_key": "lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_key": "wutdet_partA/0025520.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025520.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 83,
+  "b_idx": 6343,
+  "a_key": "lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 83,
+  "b_idx": 6401,
+  "a_key": "lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_180_00421.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 652,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 913,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "mvtd_keyframes/test__20-Boat__00000165.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/test__20-Boat__00000165.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 943,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "mvtd_keyframes/train__159-Boat__00000579.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__159-Boat__00000579.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 1381,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "owh_accv2020_clean/1099.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/1099.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 5720,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 5943,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011090044.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011090044.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 5946,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wsodd/192.168.0.64_01_202007201122197.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_202007201122197.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 5998,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200727103517453.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/192.168.0.64_01_20200727103517453.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 106,
+  "b_idx": 6151,
+  "a_key": "lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/inhouse_seq_410_00019.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 126,
+  "b_idx": 828,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000001.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 126,
+  "b_idx": 829,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "mvtd_keyframes/train__123-Boat__00000067.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000067.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 126,
+  "b_idx": 5723,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720104243327.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720104243327.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 126,
+  "b_idx": 5934,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095353608.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095353608.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 126,
+  "b_idx": 6186,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wutdet_partA/0025520.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025520.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 126,
+  "b_idx": 6345,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wutdet_partA/0036740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036740.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 126,
+  "b_idx": 6346,
+  "a_key": "lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_key": "wutdet_partA/0036860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/train/images/mastr_0566_00009.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 652,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 913,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "mvtd_keyframes/test__20-Boat__00000165.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/test__20-Boat__00000165.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 925,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "mvtd_keyframes/train__118-Boat__00000159.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__118-Boat__00000159.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 943,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "mvtd_keyframes/train__159-Boat__00000579.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__159-Boat__00000579.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 1381,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "owh_accv2020_clean/1099.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/1099.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 5720,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 5943,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011090044.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011090044.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 5998,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200727103517453.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/192.168.0.64_01_20200727103517453.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 195,
+  "b_idx": 6151,
+  "a_key": "lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/lars_v1/test/images/inhouse_seq_214_00149.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 404,
+  "b_idx": 1240,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "owh_accv2020_clean/237.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/237.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 404,
+  "b_idx": 1597,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "owh_accv2020_clean/279.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/279.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 404,
+  "b_idx": 2546,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "owh_mixed_clear/Mist_03265.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_03265.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 404,
+  "b_idx": 3726,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "owh_mixed_clear/Dense_03773.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Dense_03773.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 404,
+  "b_idx": 5416,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02784.jpg",
+  "b_key": "small_shipinsseg/2022testboat/JPEGImages/02653.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/marine_obj_insseg/marine_obj_insseg__Boat-Train__pic__02784.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/small_shipinsseg/small_shipinsseg__2022testboat__JPEGImages__02653.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 479,
+  "b_idx": 1240,
+  "a_key": "marine_obj_insseg/Boat-Train/pic/02546.jpg",
+  "b_key": "owh_accv2020_clean/237.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marine_obj_insseg/Boat-Train/pic/02546.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/237.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 652,
+  "b_idx": 6183,
+  "a_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "b_key": "wutdet_partA/0023800.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 652,
+  "b_idx": 6282,
+  "a_key": "marishipinsseg/trainboat/train/000000021864.jpg",
+  "b_key": "wutdet_partA/0084520.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/000000021864.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0084520.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 749,
+  "b_idx": 1240,
+  "a_key": "marishipinsseg/trainboat/train/sailing-boat-lonely-blue-mood-337712.jpg",
+  "b_key": "owh_accv2020_clean/237.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/marishipinsseg/MariShipInsSeg/trainboat/train/sailing-boat-lonely-blue-mood-337712.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/237.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 828,
+  "b_idx": 1558,
+  "a_key": "mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "b_key": "owh_accv2020_clean/2210.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2210.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 828,
+  "b_idx": 6206,
+  "a_key": "mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "b_key": "wutdet_partA/0035960.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000001.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 829,
+  "b_idx": 6207,
+  "a_key": "mvtd_keyframes/train__123-Boat__00000067.jpg",
+  "b_key": "wutdet_partA/0036120.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__123-Boat__00000067.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036120.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 836,
+  "b_idx": 6235,
+  "a_key": "mvtd_keyframes/train__135-Boat__00000422.jpg",
+  "b_key": "wutdet_partA/0061920.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__135-Boat__00000422.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0061920.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 925,
+  "b_idx": 5193,
+  "a_key": "mvtd_keyframes/train__118-Boat__00000159.jpg",
+  "b_key": "seaships7000/000449.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__118-Boat__00000159.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 925,
+  "b_idx": 6282,
+  "a_key": "mvtd_keyframes/train__118-Boat__00000159.jpg",
+  "b_key": "wutdet_partA/0084520.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__118-Boat__00000159.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0084520.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 930,
+  "b_idx": 5193,
+  "a_key": "mvtd_keyframes/train__120-Boat__00000032.jpg",
+  "b_key": "seaships7000/000449.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__120-Boat__00000032.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 943,
+  "b_idx": 5193,
+  "a_key": "mvtd_keyframes/train__159-Boat__00000579.jpg",
+  "b_key": "seaships7000/000449.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/mvtd_keyframes/train__159-Boat__00000579.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1192,
+  "b_idx": 5330,
+  "a_key": "owh_accv2020_clean/2030.jpg",
+  "b_key": "shore_livecams/test/pyb3snyw_2160_2022-07-16_17-52_output_0.jpeg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2030.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/shore_livecams/shore_livecams__test__pyb3snyw_2160_2022-07-16_17-52_output_0.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1456,
+  "b_idx": 1681,
+  "a_key": "owh_accv2020_clean/1638.jpg",
+  "b_key": "owh_accv2020_clean/760.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/1638.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1456,
+  "b_idx": 6343,
+  "a_key": "owh_accv2020_clean/1638.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/1638.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1456,
+  "b_idx": 6401,
+  "a_key": "owh_accv2020_clean/1638.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/1638.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1558,
+  "b_idx": 1681,
+  "a_key": "owh_accv2020_clean/2210.jpg",
+  "b_key": "owh_accv2020_clean/760.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2210.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1558,
+  "b_idx": 5934,
+  "a_key": "owh_accv2020_clean/2210.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095353608.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2210.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095353608.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1558,
+  "b_idx": 6343,
+  "a_key": "owh_accv2020_clean/2210.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2210.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1558,
+  "b_idx": 6345,
+  "a_key": "owh_accv2020_clean/2210.jpg",
+  "b_key": "wutdet_partA/0036740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2210.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036740.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1558,
+  "b_idx": 6346,
+  "a_key": "owh_accv2020_clean/2210.jpg",
+  "b_key": "wutdet_partA/0036860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2210.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1558,
+  "b_idx": 6401,
+  "a_key": "owh_accv2020_clean/2210.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/2210.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1673,
+  "b_idx": 2546,
+  "a_key": "owh_accv2020_clean/678.jpg",
+  "b_key": "owh_mixed_clear/Mist_03265.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/678.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_03265.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1681,
+  "b_idx": 6206,
+  "a_key": "owh_accv2020_clean/760.jpg",
+  "b_key": "wutdet_partA/0035960.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_accv2020_clean/760.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1770,
+  "b_idx": 6151,
+  "a_key": "owh_mixed_clear/Dense_01174.jpg",
+  "b_key": "wutdet_partA/0001240.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Dense_01174.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 1870,
+  "b_idx": 3517,
+  "a_key": "owh_mixed_clear/Dense_02334.jpg",
+  "b_key": "owh_mixed_clear/Dense_00443.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Dense_02334.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/owh_mixed_clear/owh_mixed_clear__Dense_00443.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 2441,
+  "b_idx": 6343,
+  "a_key": "owh_mixed_clear/Mist_02069.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02069.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 2441,
+  "b_idx": 6401,
+  "a_key": "owh_mixed_clear/Mist_02069.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02069.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 4196,
+  "b_idx": 5720,
+  "a_key": "owh_mixed_clear/Mist_02275.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02275.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 4199,
+  "b_idx": 5760,
+  "a_key": "owh_mixed_clear/Mist_02330.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200725114135565.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/owh_mixed_clear/Mist_02330.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/192.168.0.64_01_20200725114135565.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 4211,
+  "b_idx": 5758,
+  "a_key": "owh_mixed_clear/Mist_02419.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200725114032606.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/owh_mixed_clear/owh_mixed_clear__Mist_02419.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/192.168.0.64_01_20200725114032606.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5193,
+  "b_idx": 5721,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200720100237747.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720100237747.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5193,
+  "b_idx": 5727,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_2020072011132493.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_2020072011132493.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5193,
+  "b_idx": 5946,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_202007201122197.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_202007201122197.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5193,
+  "b_idx": 5998,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/192.168.0.64_01_20200727103517453.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/192.168.0.64_01_20200727103517453.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5193,
+  "b_idx": 6140,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wsodd/WIN_20200724_17_49_32_Pro.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/WIN_20200724_17_49_32_Pro.jpg"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5193,
+  "b_idx": 6235,
+  "a_key": "seaships7000/000449.jpg",
+  "b_key": "wutdet_partA/0061920.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/seaships7000/seaships7000__000449.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0061920.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5262,
+  "b_idx": 6343,
+  "a_key": "shore_livecams/train/2ux5cw8z_1080_2022-07-19_04-31_output_0.jpeg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/shore_livecams/images/train/2ux5cw8z_1080_2022-07-19_04-31_output_0.jpeg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5262,
+  "b_idx": 6401,
+  "a_key": "shore_livecams/train/2ux5cw8z_1080_2022-07-19_04-31_output_0.jpeg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/shore_livecams/images/train/2ux5cw8z_1080_2022-07-19_04-31_output_0.jpeg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5720,
+  "b_idx": 6206,
+  "a_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "b_key": "wutdet_partA/0035960.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5720,
+  "b_idx": 6207,
+  "a_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "b_key": "wutdet_partA/0036120.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036120.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5720,
+  "b_idx": 6321,
+  "a_key": "wsodd/192.168.0.64_01_20200720095558677.jpg",
+  "b_key": "wutdet_partA/0025140.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wsodd/wsodd__192.168.0.64_01_20200720095558677.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025140.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5930,
+  "b_idx": 6343,
+  "a_key": "wsodd/WIN_20200724_19_29_31_Pro.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/WIN_20200724_19_29_31_Pro.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 5930,
+  "b_idx": 6401,
+  "a_key": "wsodd/WIN_20200724_19_29_31_Pro.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/datasets/MaritimeSourcePool/raw_sources/wsodd/WSODD USV_dataset/image/WIN_20200724_19_29_31_Pro.jpg",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6151,
+  "b_idx": 6183,
+  "a_key": "wutdet_partA/0001240.jpg",
+  "b_key": "wutdet_partA/0023800.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6151,
+  "b_idx": 6282,
+  "a_key": "wutdet_partA/0001240.jpg",
+  "b_key": "wutdet_partA/0084520.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0084520.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6151,
+  "b_idx": 6338,
+  "a_key": "wutdet_partA/0001240.jpg",
+  "b_key": "wutdet_partA/0035940.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0001240.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035940.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6183,
+  "b_idx": 6235,
+  "a_key": "wutdet_partA/0023800.jpg",
+  "b_key": "wutdet_partA/0061920.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0023800.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0061920.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6206,
+  "b_idx": 6345,
+  "a_key": "wutdet_partA/0035960.jpg",
+  "b_key": "wutdet_partA/0036740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036740.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6206,
+  "b_idx": 6346,
+  "a_key": "wutdet_partA/0035960.jpg",
+  "b_key": "wutdet_partA/0036860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0035960.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6229,
+  "b_idx": 6235,
+  "a_key": "wutdet_partA/0059840.jpg",
+  "b_key": "wutdet_partA/0061920.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0059840.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0061920.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6321,
+  "b_idx": 6343,
+  "a_key": "wutdet_partA/0025140.jpg",
+  "b_key": "wutdet_partA/0036660.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025140.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0036660.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6321,
+  "b_idx": 6368,
+  "a_key": "wutdet_partA/0025140.jpg",
+  "b_key": "wutdet_partA/0061740.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025140.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0061740.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6321,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0025140.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0025140.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6367,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0061580.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0061580.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ },
+ {
+  "ham": 3,
+  "a_idx": 6398,
+  "b_idx": 6401,
+  "a_key": "wutdet_partA/0070700.jpg",
+  "b_key": "wutdet_partA/0071860.jpg",
+  "a_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0070700.png",
+  "b_abs": "/home/xieyuhang/Learn/BasicSR/research/data_maritime_haze_v2_clear/staging_crops/wutdet_partA/wutdet_partA__0071860.png"
+ }
+]
