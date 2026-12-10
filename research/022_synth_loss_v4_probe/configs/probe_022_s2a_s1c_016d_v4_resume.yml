@@ -1,0 +1,180 @@
+# Stage-2 Probe 022-S2a: Bug-fixed PV-LoRA (+dec2) on S1c_1k5 + V4 balanced curated pool (2,124 imgs) + 016d CLIP
+name: probe_022_s2a_s1c_016d_v4_1k2_B4G1
+model_type: MaritimeLoRAModel
+scale: 1
+num_gpu: 1
+manual_seed: 3407
+
+datasets:
+  train:
+    name: V4-real-curated-m61replay
+    type: UnpairedRealDehazeDataset
+    dataroot_lq: datasets/MaritimeRealHazy_V4/train_curated
+    meta_info_file: datasets/MaritimeRealHazy_V4/manifests/train_balanced_curated.txt
+    max_long_side: 1600
+    smart_crop_trials: 4
+    io_backend:
+      type: disk
+    crop_size: 480
+    use_hflip: true
+    use_rot: false
+    num_worker_per_gpu: 3
+    batch_size_per_gpu: 4
+    dataset_enlarge_ratio: 3
+    prefetch_mode: ~
+    syn_online_opt:
+      type: OnlineMaritimeHazeDataset
+      dataroot_gt: datasets/MaritimeHazeV2/synthetic/train/gt
+      dataroot_depth: datasets/MaritimeHazeV2/synthetic/train/depth
+      meta_info_file: datasets/MaritimeHazeV2/synthetic/meta_info_train.txt
+      priors_json: datasets/MaritimeRealHazy_V4/manifests/real_haze_priors_v4.json
+      synth_method: M6_1_maritime_clean_online
+      synth_kwargs:
+        regime_probs: [0.02, 0.21, 0.33, 0.26, 0.18]
+        identity_prob: 0.0
+        dark_airlight_prob: 0.20
+        neutral_airlight_prob: 0.20
+        pre_gamma_prob: 0.35
+        advection_prob: 0.50
+        t_morph_prob: 0.25
+        mtf_onescale_prob: 0.20
+        pre_noise_prob: 0.25
+        pre_noise_max: 0.006
+        post_noise_zero_prob: 0.55
+        post_noise_mild_prob: 0.40
+        post_noise_mild_max: 0.0028
+        post_noise_mod_max: 0.0075
+        jpeg_zero_prob: 0.65
+        jpeg_hi_prob: 0.25
+        min_jpeg_q: 52
+      resize_short_side_range: [512, 768]
+      max_synth_long_side: 1600
+      gt_size: 480
+      use_hflip: true
+      use_rot: false
+
+
+network_g:
+  type: MaritimeLoRANet
+  backbone_ckpt: experiments/probes/probe_022_s1c_M61_2loss_3k_B6G1/models/net_g_1500.pth
+  backbone_param_key: params_ema
+  lora_mode: lowfreq_physics_veil_dec2
+  rank: 8
+  group_ranks:
+    ms_lfm: 8
+    aniso_lk: 8
+    fcsf_low: 8
+    dec2: 4
+  include_grouped: false
+  lora_dropout: 0.0
+  smooth_affine_opt:
+    hidden: 32
+    grids: [8, 16]
+    max_alpha: 0.75
+    min_alpha: -0.005
+    airlight_min: 0.35
+    shadow_eps: 0.08
+    strict_bounds: true
+  backbone_opt:
+    widths: [36, 72, 144]
+    depths: [3, 3, 8]
+    use_reparam: true
+    use_cd: true
+    channel_spatial_attn: true
+    use_aniso_lk: true
+    lfm_cutoff_img: 0.025
+    lfm_edge_img: 0.01
+    lfm_mod_grids: [8, 16]
+    lk_strip: 31
+    lk_square: 15
+    use_axial_global: true
+    axial_kernel: 7
+    fcsf_scene_context: true
+    fcsf_alpha_bias: -1.2
+    basr_symmetric: true
+    basr_scene_gate: true
+    basr_g_max: 6.0
+    basr_refine: true
+    use_l2_aniso_lk: true
+    l2_lk_strip: 15
+    l2_lk_square: 7
+    use_mimo_input: true
+    use_deep_supervision: false
+    activation_checkpointing: high_res
+
+path:
+  experiments_root: experiments/probes
+  pretrain_network_g: experiments/probes/probe_022_s2a_s1c_016d_v4_1k2_B4G1/models/net_g_600.pth
+  strict_load_g: false
+  resume_state: experiments/probes/probe_022_s2a_s1c_016d_v4_1k2_B4G1/training_states/600.state
+
+train:
+  ema_decay: 0.992
+  optim_g:
+    type: AdamW
+    lr: !!float 1.0e-4
+    weight_decay: !!float 1.0e-4
+    betas: [0.9, 0.99]
+
+  scheduler:
+    type: CosineAnnealingRestartLR
+    periods: [1200]
+    restart_weights: [1]
+    eta_min: !!float 2.0e-6
+
+  total_iter: 1200
+  warmup_iter: 100
+  grad_clip_norm: 1.0
+
+  clip_guide_opt:
+    type: MaritimeCLIPGuidanceLoss
+    clip_model: RN101
+    prompt_source: learned
+    prompt_path: experiments/016d_HazePrompt_RN101_PairedCoOp3_OWH_4k_B16G1/haze_prompt.pth
+    clip_download_root: experiments/pretrained_models/clip
+    context_length: 8
+    temperature: 30.0
+    loss_mode: ce
+    binary_hc_ce: true
+    prob_weight: 1.0
+    h2c_weight: 0.6
+    direct_h2c: true
+    artifact_weight: 0.10
+    num_local_crops: 2
+    local_crop_size: 224
+
+  clip_mse_opt:
+    type: CLIPRN101PerceptualLoss
+    loss_weight: 0.8
+    stage_weights: [0.0, 0.5, 1.0, 1.0, 0.5]
+    loss_type: cosine
+    clip_download_root: experiments/pretrained_models/clip
+
+  antigrain_opt:
+    type: AntiGrainGuardLoss
+    hf_inc_weight: 4.0
+    res_hf_weight: 0.8
+    smooth_only_hf: true
+    smooth_edge_tau: 0.015
+    chroma_weight: 2.5
+    chroma_margin: 0.010
+    neutral_shift_weight: 7.0
+    range_weight: 5.0
+
+  syn_replay_opt:
+    loss_weight: 0.20
+    every_iter: 6
+
+val: ~
+
+logger:
+  print_freq: 100
+  save_checkpoint_freq: 300
+  keep_intermediate_checkpoints: true
+  tb_logdir: tb_logger/probes
+  use_tb_logger: true
+  use_swanlab: false
+
+dist_params:
+  backend: nccl
+  port: 29611

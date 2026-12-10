@@ -1,0 +1,15 @@
+{
+  "arm": "s2e_600",
+  "split": "syn_val200",
+  "n": 200,
+  "elapsed_sec": 161.2,
+  "psnr": 23.2058,
+  "ssim": 0.87355,
+  "lpips": 0.16121,
+  "hazy_n": 193,
+  "hazy_psnr": 23.1256,
+  "identity_n": 7,
+  "identity_psnr": 25.4167,
+  "near_clear_n": 9,
+  "near_clear_psnr": 25.0438
+}

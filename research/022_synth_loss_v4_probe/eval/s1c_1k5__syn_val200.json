@@ -1,0 +1,15 @@
+{
+  "arm": "s1c_1k5",
+  "split": "syn_val200",
+  "n": 200,
+  "elapsed_sec": 129.4,
+  "psnr": 23.0632,
+  "ssim": 0.88406,
+  "lpips": 0.16646,
+  "hazy_n": 193,
+  "hazy_psnr": 22.7242,
+  "identity_n": 7,
+  "identity_psnr": 32.4085,
+  "near_clear_n": 9,
+  "near_clear_psnr": 32.5331
+}
