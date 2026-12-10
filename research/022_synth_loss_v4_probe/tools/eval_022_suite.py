@@ -61,10 +61,10 @@ def _cpu_job_with_640(args):
 
 
 def list_items(split_id: str):
-    if split_id in ('v4_real_val', 'v4_real_test'):
-        sub = 'val' if split_id == 'v4_real_val' else 'test'
-        root = REPO_ROOT / 'datasets/MaritimeRealHazy_V4' / sub
-        mlist = REPO_ROOT / 'datasets/MaritimeRealHazy_V4/manifests' / f'{sub}.txt'
+    if split_id in ('real_val', 'real_test', 'v4_real_val', 'v4_real_test'):
+        sub = 'val' if split_id.endswith('_val') else 'test'
+        root = REPO_ROOT / 'datasets/MaritimeRealHazy' / sub
+        mlist = REPO_ROOT / 'datasets/MaritimeRealHazy/manifests' / f'{sub}.txt'
         items = []
         for ln in open(mlist, encoding='utf-8'):
             rel = ln.strip()

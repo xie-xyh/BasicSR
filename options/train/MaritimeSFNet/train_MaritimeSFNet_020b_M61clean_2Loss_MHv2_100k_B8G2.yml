@@ -21,7 +21,7 @@ datasets:
     dataroot_gt: datasets/MaritimeHazeV2/synthetic/train/gt
     dataroot_depth: datasets/MaritimeHazeV2/synthetic/train/depth
     meta_info_file: datasets/MaritimeHazeV2/synthetic/meta_info_train.txt
-    priors_json: datasets/MaritimeRealHazy_V4/manifests/real_haze_priors_v4.json
+    priors_json: datasets/MaritimeRealHazy/manifests/real_haze_priors_v4.json
     synth_method: M6_1_maritime_clean_online
     synth_kwargs:
       # 全整数超参（概率为 0-100 百分数，噪点 *_pm 为千分比 sigma = val / 1000）
