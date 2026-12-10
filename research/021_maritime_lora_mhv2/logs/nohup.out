@@ -1,0 +1,6 @@
+[2026-12-08T15:57:24+08:00] Launching 021 PV-LoRA Wave-1 probes (dual RTX 3090)...
+[2026-12-08T15:57:24+08:00] Started GPU0 probe_021a PID=2418390 | GPU1 probe_021b PID=2418391
+[2026-12-08T16:27:31+08:00] GPU0 probe_021a finished rc=0
+[2026-12-08T16:39:38+08:00] GPU1 probe_021b finished rc=0
+[2026-12-08T16:39:38+08:00] Generating validation-only plates & summary_wave1_val.md...
+[2026-12-08T16:39:50+08:00] ALL DONE! See /home/xieyuhang/Learn/BasicSR/research/021_maritime_lora_mhv2/eval_wave1/summary_wave1_val.md

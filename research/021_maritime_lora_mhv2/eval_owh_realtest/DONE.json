@@ -1,0 +1,9 @@
+{
+  "status": "completed",
+  "finished_at": "2026-12-08T20:53:01+08:00",
+  "arms": [
+    "probe_021a",
+    "probe_021b",
+    "probe_021b_600"
+  ]
+}

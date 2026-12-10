@@ -1,0 +1,20 @@
+{
+  "exp_name": "020a_MaritimeSFNetV2_M6online_CR_MHv2_100k_B8G2",
+  "generated_at": "2026-12-08T14:46:30+08:00",
+  "out_root": "/home/xieyuhang/Learn/BasicSR/research/020_maritime_haze_v2/eval_100k",
+  "results_root": "/home/xieyuhang/Learn/BasicSR/results/020a_MaritimeSFNetV2_M6online_CR_MHv2_100k_B8G2",
+  "latest_ckpt": {
+    "path": "/home/xieyuhang/Learn/BasicSR/experiments/020a_MaritimeSFNetV2_M6online_CR_MHv2_100k_B8G2/models/net_g_latest.pth",
+    "size_bytes": 63737766,
+    "sha256": "fb1d92ecf1c02a1774cdd62ae5be76105d1c31c71b9b24bf95679ba971d84dab"
+  },
+  "metrics_json_count": 17,
+  "metrics_csv_count": 17,
+  "plates": [
+    "P01_mhv2_real_hazy_global.jpg",
+    "P02_mhv2_real_hazy_1to1_zoom.png",
+    "P03_owh_real_test_global.jpg",
+    "P04_owh_real_test_1to1_zoom.png",
+    "P05_mhv2_syn_test_5tiers.jpg"
+  ]
+}
