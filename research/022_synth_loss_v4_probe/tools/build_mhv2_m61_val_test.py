@@ -23,7 +23,7 @@ import yaml
 cv2.setNumThreads(0)
 cv2.ocl.setUseOpenCL(False)
 
-REPO = Path("/home/xieyuhang/Learn/BasicSR")
+REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 from basicsr.data.maritime_haze_synth import MaritimeHazeSynthesizer
 

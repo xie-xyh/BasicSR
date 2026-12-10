@@ -1,0 +1,149 @@
+{
+  "arm": "p5b_pureh2c_1k8",
+  "split": "real_val",
+  "n": 151,
+  "elapsed_sec": 72.6,
+  "means": {
+    "niqe": 4.4829,
+    "brisque": 29.5987,
+    "niqe_640w": 4.6913,
+    "brisque_640w": 24.0508,
+    "musiq": 60.0224,
+    "maniqa": 0.3863,
+    "clipiqa": 0.44,
+    "fade": 1.7285,
+    "dL1_vs_hazy": 0.0805,
+    "dY_mean": -0.0593,
+    "y_std": 0.1865,
+    "dcp_mean": 0.4145,
+    "dcp_drop": 0.0963,
+    "dark_clip_pct": 0.9044,
+    "bright_clip_pct": 0.1486,
+    "sat_mean": 0.0808,
+    "smooth_hf": 2.1071,
+    "sky_b_minus_r": 0.0599,
+    "sky_b_minus_r_delta": 0.0176
+  },
+  "by_source": {
+    "foggy_shipinsseg_realfog": {
+      "n": 4,
+      "fade": 2.735,
+      "niqe": 5.707,
+      "brisque": 44.4,
+      "brisque_640w": 27.06,
+      "musiq": 32.25,
+      "dL1": 0.1284,
+      "sHF": 1.898
+    },
+    "lars_v1": {
+      "n": 3,
+      "fade": 1.702,
+      "niqe": 5.634,
+      "brisque": 38.14,
+      "brisque_640w": 14.61,
+      "musiq": 60.06,
+      "dL1": 0.0603,
+      "sHF": 2.137
+    },
+    "marine_obj_insseg": {
+      "n": 1,
+      "fade": 1.782,
+      "niqe": 3.577,
+      "brisque": 23.66,
+      "brisque_640w": 11.36,
+      "musiq": 69.34,
+      "dL1": 0.0813,
+      "sHF": 2.345
+    },
+    "marishipinsseg": {
+      "n": 4,
+      "fade": 1.49,
+      "niqe": 5.084,
+      "brisque": 25.43,
+      "brisque_640w": 15.8,
+      "musiq": 68.69,
+      "dL1": 0.0665,
+      "sHF": 2.522
+    },
+    "ots_sea_clean": {
+      "n": 1,
+      "fade": 1.5,
+      "niqe": 5.183,
+      "brisque": 7.85,
+      "brisque_640w": 8.86,
+      "musiq": 64.4,
+      "dL1": 0.0873,
+      "sHF": 6.031
+    },
+    "owh_accv2020_clean": {
+      "n": 4,
+      "fade": 1.725,
+      "niqe": 3.79,
+      "brisque": 25.38,
+      "brisque_640w": 25.38,
+      "musiq": 66.55,
+      "dL1": 0.0651,
+      "sHF": 1.414
+    },
+    "owh_accv2020_hazy": {
+      "n": 52,
+      "fade": 1.592,
+      "niqe": 4.023,
+      "brisque": 28.16,
+      "brisque_640w": 28.16,
+      "musiq": 58.78,
+      "dL1": 0.1096,
+      "sHF": 2.15
+    },
+    "owh_mixed_clear": {
+      "n": 51,
+      "fade": 1.554,
+      "niqe": 4.14,
+      "brisque": 26.3,
+      "brisque_640w": 21.3,
+      "musiq": 66.33,
+      "dL1": 0.0682,
+      "sHF": 2.088
+    },
+    "shore_livecams": {
+      "n": 2,
+      "fade": 2.169,
+      "niqe": 5.979,
+      "brisque": 32.65,
+      "brisque_640w": 28.05,
+      "musiq": 68.0,
+      "dL1": 0.036,
+      "sHF": 1.034
+    },
+    "small_shipinsseg": {
+      "n": 4,
+      "fade": 2.295,
+      "niqe": 5.484,
+      "brisque": 33.4,
+      "brisque_640w": 24.4,
+      "musiq": 46.69,
+      "dL1": 0.0604,
+      "sHF": 5.427
+    },
+    "wsodd": {
+      "n": 18,
+      "fade": 2.107,
+      "niqe": 5.523,
+      "brisque": 40.53,
+      "brisque_640w": 25.22,
+      "musiq": 50.8,
+      "dL1": 0.0507,
+      "sHF": 1.535
+    },
+    "wutdet_partA": {
+      "n": 7,
+      "fade": 2.188,
+      "niqe": 5.618,
+      "brisque": 29.79,
+      "brisque_640w": 19.45,
+      "musiq": 57.58,
+      "dL1": 0.0528,
+      "sHF": 1.476
+    }
+  }
+}

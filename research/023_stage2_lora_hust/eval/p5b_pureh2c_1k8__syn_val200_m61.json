@@ -1,0 +1,15 @@
+{
+  "arm": "p5b_pureh2c_1k8",
+  "split": "syn_val200_m61",
+  "n": 200,
+  "elapsed_sec": 50.5,
+  "psnr": 23.0085,
+  "ssim": 0.90557,
+  "lpips": 0.11206,
+  "hazy_n": 198,
+  "hazy_psnr": 22.9746,
+  "identity_n": 2,
+  "identity_psnr": 26.3644,
+  "near_clear_n": 11,
+  "near_clear_psnr": 25.5798
+}

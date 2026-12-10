@@ -34,26 +34,68 @@ from .sdlora_model import SDLoRAModel
 class MaritimeLoRAModel(SDLoRAModel):
     """Parameter-efficient real-maritime LoRA adaptation model for MaritimeSFNet."""
 
-    def test(self):
-        h, w = self.lq.shape[2:]
+    @staticmethod
+    def _feather_1d(length: int, left: int, right: int, device, dtype):
+        w = torch.ones(length, device=device, dtype=dtype)
+        if left > 0:
+            l_n = min(left, length)
+            w[:l_n] = torch.linspace(1e-3, 1.0, l_n, device=device, dtype=dtype)
+        if right > 0:
+            r_n = min(right, length)
+            w[-r_n:] = torch.minimum(w[-r_n:], torch.linspace(1.0, 1e-3, r_n, device=device, dtype=dtype))
+        return w
+
+    @staticmethod
+    def _forward_mod4(net, x):
+        h, w = x.shape[2:]
         pad_h = (4 - h % 4) % 4
         pad_w = (4 - w % 4) % 4
+        if pad_h != 0 or pad_w != 0:
+            x = F.pad(x, (0, pad_w, 0, pad_h), mode='replicate')
+        y = net(x).clamp_(0.0, 1.0)
+        if pad_h != 0 or pad_w != 0:
+            y = y[:, :, :h, :w]
+        return y
+
+    def test(self):
+        val_opt = self.opt.get('val') or {}
+        tile_mp = float(val_opt.get('tile_mp', 2.5))
+        tile_size = int(val_opt.get('tile_size', 1280))
+        tile_pad = int(val_opt.get('tile_pad', 96))
+
+        use_ema = hasattr(self, 'net_g_ema')
+        net = self.net_g_ema if use_ema else self.net_g
+        net.eval()
+
         lq = self.lq
-        if pad_h != 0 or pad_w != 0:
-            lq = F.pad(lq, (0, pad_w, 0, pad_h), mode='replicate')
+        b, c, h, w = lq.shape
+        with torch.no_grad():
+            if tile_mp <= 0 or (h * w) <= int(tile_mp * 1_000_000):
+                self.output = self._forward_mod4(net, lq)
+            else:
+                step = max(64, tile_size - 2 * tile_pad)
+                acc = torch.zeros((b, c, h, w), device=lq.device, dtype=torch.float32)
+                wsum = torch.zeros((1, 1, h, w), device=lq.device, dtype=torch.float32)
+                ys = list(range(0, max(1, h - tile_size + 1), step))
+                if not ys or ys[-1] + tile_size < h:
+                    ys.append(max(0, h - tile_size))
+                xs = list(range(0, max(1, w - tile_size + 1), step))
+                if not xs or xs[-1] + tile_size < w:
+                    xs.append(max(0, w - tile_size))
+                for y0 in ys:
+                    y1 = min(h, y0 + tile_size)
+                    for x0 in xs:
+                        x1 = min(w, x0 + tile_size)
+                        out_p = self._forward_mod4(net, lq[:, :, y0:y1, x0:x1]).float()
+                        wy = self._feather_1d(y1 - y0, tile_pad if y0 > 0 else 0, tile_pad if y1 < h else 0, lq.device, torch.float32)
+                        wx = self._feather_1d(x1 - x0, tile_pad if x0 > 0 else 0, tile_pad if x1 < w else 0, lq.device, torch.float32)
+                        mask = (wy[:, None] * wx[None, :]).view(1, 1, y1 - y0, x1 - x0)
+                        acc[:, :, y0:y1, x0:x1] += out_p * mask
+                        wsum[:, :, y0:y1, x0:x1] += mask
+                self.output = (acc / wsum.clamp_min_(1e-6)).clamp_(0.0, 1.0).to(lq.dtype)
 
-        if hasattr(self, 'net_g_ema'):
-            self.net_g_ema.eval()
-            with torch.no_grad():
-                self.output = self.net_g_ema(lq).clamp_(0.0, 1.0)
-        else:
-            self.net_g.eval()
-            with torch.no_grad():
-                self.output = self.net_g(lq).clamp_(0.0, 1.0)
+        if not use_ema:
             self.net_g.train()
-
-        if pad_h != 0 or pad_w != 0:
-            self.output = self.output[:, :, :h, :w]
 
     @master_only
     def print_network(self, net):
@@ -93,6 +135,10 @@ class MaritimeLoRAModel(SDLoRAModel):
         self.cri_dcp = _maybe_loss('dcp_opt')
         self.cri_disp = _maybe_loss('dispersion_opt')
         self.cri_tv = _maybe_loss('tv_opt')
+        # 024 AutoResearch sky-safe physics clarity + hinge-capped differentiable IQA prior
+        self.cri_sky_clarity = _maybe_loss('sky_clarity_opt')
+        self.cri_iqa = _maybe_loss('iqa_opt')
+        self.cri_iqa2 = _maybe_loss('iqa2_opt')
 
         syn_opt = train_opt.get('syn_replay_opt')
         if syn_opt:
@@ -238,15 +284,43 @@ class MaritimeLoRAModel(SDLoRAModel):
             l_total = l_total + l_tv
             loss_dict['l_tv'] = l_tv
 
-        # Optional CoA/BiProLoRA-style synthetic OWH paired replay (every N iters)
+        # 024 Sky-safe maritime non-sky fog clarity loss
+        if self.cri_sky_clarity is not None:
+            l_sdcp, l_scon, l_ssat, s_diag = self.cri_sky_clarity(self.output, self.lq, z_base)
+            if self.cri_sky_clarity.dcp_weight > 0:
+                l_total = l_total + l_sdcp
+                loss_dict['l_sky_dcp'] = l_sdcp
+            if self.cri_sky_clarity.contrast_weight > 0:
+                l_total = l_total + l_scon
+                loss_dict['l_sky_con'] = l_scon
+            if (self.cri_sky_clarity.sat_weight > 0 or getattr(self.cri_sky_clarity, 'sky_neutral_weight', 0.0) > 0):
+                l_total = l_total + l_ssat
+                loss_dict['l_sky_sat'] = l_ssat
+            for dk, dv in s_diag.items():
+                loss_dict[dk] = dv
+
+        # 024 Hinge-capped differentiable NR-IQA prior
+        if self.cri_iqa is not None and (current_iter % self.cri_iqa.every_iter == 0):
+            l_iqa, iqa_sc = self.cri_iqa(self.output)
+            l_total = l_total + l_iqa
+            loss_dict['l_iqa'] = l_iqa
+            loss_dict['diag_iqa_score'] = iqa_sc
+        if self.cri_iqa2 is not None and (current_iter % self.cri_iqa2.every_iter == 0):
+            l_iqa2, iqa2_sc = self.cri_iqa2(self.output)
+            l_total = l_total + l_iqa2
+            loss_dict['l_iqa2'] = l_iqa2
+            loss_dict['diag_iqa2_score'] = iqa2_sc
+
+        # Backward primary real-hazy losses FIRST to free activation graph before syn_replay (halves peak VRAM!)
+        l_total.backward()
+
+        # Optional CoA/BiProLoRA-style synthetic OWH paired replay (every N iters, exact gradient accumulation)
         if (self.syn_replay_weight > 0.0 and self.syn_lq is not None and self.syn_gt is not None
                 and (current_iter % self.syn_replay_every == 0)):
             syn_out = self.net_g(self.syn_lq)
             l_syn = F.l1_loss(syn_out, self.syn_gt) * self.syn_replay_weight
-            l_total = l_total + l_syn
-            loss_dict['l_syn_replay'] = l_syn
-
-        l_total.backward()
+            l_syn.backward()
+            loss_dict['l_syn_replay'] = l_syn.detach()
         if self.grad_clip_norm > 0:
             trainable_params = [p for p in self.net_g.parameters() if p.requires_grad]
             torch.nn.utils.clip_grad_norm_(trainable_params, self.grad_clip_norm)

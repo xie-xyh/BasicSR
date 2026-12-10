@@ -335,7 +335,7 @@ class MaritimeLoRANet(nn.Module):
                  smooth_affine_opt: dict = None):
         super().__init__()
         self.lora_mode = str(lora_mode)
-        self.enable_group_gates = bool(enable_group_gates or lora_mode == 'physics_gated')
+        self.enable_group_gates = bool(enable_group_gates or lora_mode in ('physics_gated', 'pv_all_gated'))
         self.tone_scale = float(tone_scale)
         self.detail_scale = float(detail_scale)
 
@@ -379,19 +379,30 @@ class MaritimeLoRANet(nn.Module):
             r_val = _r_for(gname)
             return float(r_val if alpha is None else alpha)
 
-        if self.lora_mode in ('lowfreq_physics', 'lowfreq_physics_affine', 'lowfreq_physics_veil', 'lowfreq_physics_veil_dec2'):
-            # Strictly freeze ALL pixel-level high-frequency amplification paths:
-            # fcsf1, dec1, dec2, dec2_aniso_lk, basr_head.head, basr_refine.
-            # Adapt ONLY global / 1/4-bottleneck low-frequency atmospheric modules!
-            lf_targets = OrderedDict([
-                ('ms_lfm', [self.backbone.asfb1.ms_lfm.mod, self.backbone.asfb2.ms_lfm.mod]),
-                ('aniso_lk', [m for m in (self.backbone.asfb1.aniso_lk, self.backbone.asfb2.aniso_lk) if m is not None]),
-                ('fcsf_low', [self.backbone.fcsf3, self.backbone.fcsf2]),
-            ])
-            if self.lora_mode == 'lowfreq_physics_veil_dec2':
+        if self.lora_mode in (
+            'lowfreq_physics', 'lowfreq_physics_affine', 'lowfreq_physics_veil',
+            'lowfreq_physics_veil_dec2', 'pv_dec2_basr', 'pv_full_dec_basr', 'pv_all_gated'
+        ):
+            # Physics + optional wider decoder/encoder/BASR LoRA paired with low-pass ResidualVeilCalibrator
+            lf_targets = OrderedDict()
+            if self.lora_mode in ('pv_full_dec_basr', 'pv_all_gated'):
+                lf_targets['enc'] = [self.backbone.enc1, self.backbone.enc2]
+            if self.lora_mode == 'pv_all_gated':
+                lf_targets['bot_seg'] = [self.backbone.bot_seg1, self.backbone.bot_seg2, self.backbone.bot_seg3]
+            lf_targets['ms_lfm'] = [self.backbone.asfb1.ms_lfm.mod, self.backbone.asfb2.ms_lfm.mod]
+            lf_targets['aniso_lk'] = [m for m in (self.backbone.asfb1.aniso_lk, self.backbone.asfb2.aniso_lk) if m is not None]
+            lf_targets['fcsf_low'] = [self.backbone.fcsf3, self.backbone.fcsf2]
+            if self.lora_mode in ('lowfreq_physics_veil_dec2', 'pv_dec2_basr', 'pv_full_dec_basr', 'pv_all_gated'):
                 lf_targets['dec2'] = [self.backbone.dec2]
-            # Also include AxialGlobalProfile (Conv1d) if present in 015e: unfreeze its zero-init last 1x1 projections
-            # or keep bottleneck Conv2d LoRA clean and strictly bounded.
+            if self.lora_mode in ('pv_dec2_basr', 'pv_full_dec_basr', 'pv_all_gated'):
+                if getattr(self.backbone, 'dec2_aniso_lk', None) is not None:
+                    lf_targets['dec2_aniso'] = [self.backbone.dec2_aniso_lk]
+            if self.lora_mode in ('pv_full_dec_basr', 'pv_all_gated'):
+                lf_targets['fcsf1'] = [self.backbone.fcsf1]
+                lf_targets['dec1'] = [self.backbone.dec1]
+            if self.lora_mode in ('pv_dec2_basr', 'pv_full_dec_basr', 'pv_all_gated'):
+                if getattr(self.backbone, 'basr_head', None) is not None:
+                    lf_targets['basr'] = [self.backbone.basr_head]
             for gname, mods in lf_targets.items():
                 if not mods:
                     continue
@@ -410,7 +421,10 @@ class MaritimeLoRANet(nn.Module):
                     max_gain_delta=float(sa_cfg.get('max_gain_delta', 0.5)),
                     max_bias_delta=float(sa_cfg.get('max_bias_delta', 0.25)),
                 )
-            elif self.lora_mode in ('lowfreq_physics_veil', 'lowfreq_physics_veil_dec2'):
+            elif self.lora_mode in (
+                'lowfreq_physics_veil', 'lowfreq_physics_veil_dec2',
+                'pv_dec2_basr', 'pv_full_dec_basr', 'pv_all_gated'
+            ):
                 sa_cfg = dict(smooth_affine_opt or {})
                 self.smooth_calibrator = ResidualVeilCalibrator(
                     in_ch=bb_kwargs.get('out_ch', 3),

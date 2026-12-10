@@ -38,7 +38,7 @@ import yaml
 cv2.setNumThreads(0)
 cv2.ocl.setUseOpenCL(False)
 
-REPO_ROOT = Path('/home/xieyuhang/Learn/BasicSR')
+REPO_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / 'research/020_maritime_haze_v2/tools'))
 

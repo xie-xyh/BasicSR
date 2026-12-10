@@ -1,0 +1,15 @@
+{
+  "arm": "W3_C4_Apex_2k4",
+  "split": "syn_val200_m61",
+  "n": 200,
+  "elapsed_sec": 63.8,
+  "psnr": 20.823,
+  "ssim": 0.87174,
+  "lpips": 0.1483,
+  "hazy_n": 198,
+  "hazy_psnr": 20.8094,
+  "identity_n": 2,
+  "identity_psnr": 22.1735,
+  "near_clear_n": 11,
+  "near_clear_psnr": 22.6415
+}

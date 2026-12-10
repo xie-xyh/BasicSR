@@ -1,0 +1,15 @@
+{
+  "arm": "W1_R2_basrGated",
+  "split": "syn_val200_m61",
+  "n": 200,
+  "elapsed_sec": 82.5,
+  "psnr": 22.0685,
+  "ssim": 0.90758,
+  "lpips": 0.11961,
+  "hazy_n": 198,
+  "hazy_psnr": 22.0237,
+  "identity_n": 2,
+  "identity_psnr": 26.5067,
+  "near_clear_n": 11,
+  "near_clear_psnr": 25.057
+}

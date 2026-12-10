@@ -1,0 +1,15 @@
+{
+  "arm": "W1_R3_fullDecGated",
+  "split": "syn_val200_m61",
+  "n": 200,
+  "elapsed_sec": 63.6,
+  "psnr": 21.5843,
+  "ssim": 0.90362,
+  "lpips": 0.12586,
+  "hazy_n": 198,
+  "hazy_psnr": 21.5455,
+  "identity_n": 2,
+  "identity_psnr": 25.4284,
+  "near_clear_n": 11,
+  "near_clear_psnr": 24.1834
+}

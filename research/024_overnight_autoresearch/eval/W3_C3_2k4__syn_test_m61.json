@@ -1,0 +1,15 @@
+{
+  "arm": "W3_C3_2k4",
+  "split": "syn_test_m61",
+  "n": 583,
+  "elapsed_sec": 239.4,
+  "psnr": 22.5589,
+  "ssim": 0.91166,
+  "lpips": 0.1189,
+  "hazy_n": 575,
+  "hazy_psnr": 22.5224,
+  "identity_n": 8,
+  "identity_psnr": 25.1874,
+  "near_clear_n": 23,
+  "near_clear_psnr": 25.9955
+}

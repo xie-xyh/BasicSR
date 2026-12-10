@@ -1,0 +1,15 @@
+{
+  "arm": "P5a_1k8_80k",
+  "split": "syn_val200_m61",
+  "n": 200,
+  "elapsed_sec": 174.7,
+  "psnr": 23.3235,
+  "ssim": 0.90619,
+  "lpips": 0.11246,
+  "hazy_n": 198,
+  "hazy_psnr": 23.2975,
+  "identity_n": 2,
+  "identity_psnr": 25.9045,
+  "near_clear_n": 11,
+  "near_clear_psnr": 26.3616
+}

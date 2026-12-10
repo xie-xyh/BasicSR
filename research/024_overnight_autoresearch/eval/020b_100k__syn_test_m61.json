@@ -1,0 +1,15 @@
+{
+  "arm": "020b_100k",
+  "split": "syn_test_m61",
+  "n": 583,
+  "elapsed_sec": 167.6,
+  "psnr": 26.013,
+  "ssim": 0.94573,
+  "lpips": 0.07356,
+  "hazy_n": 575,
+  "hazy_psnr": 25.8468,
+  "identity_n": 8,
+  "identity_psnr": 37.9621,
+  "near_clear_n": 23,
+  "near_clear_psnr": 36.3248
+}

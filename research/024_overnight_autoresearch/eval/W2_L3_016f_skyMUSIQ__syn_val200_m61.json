@@ -1,0 +1,15 @@
+{
+  "arm": "W2_L3_016f_skyMUSIQ",
+  "split": "syn_val200_m61",
+  "n": 200,
+  "elapsed_sec": 161.2,
+  "psnr": 22.1974,
+  "ssim": 0.8936,
+  "lpips": 0.13302,
+  "hazy_n": 198,
+  "hazy_psnr": 22.1796,
+  "identity_n": 2,
+  "identity_psnr": 23.9592,
+  "near_clear_n": 11,
+  "near_clear_psnr": 25.4724
+}

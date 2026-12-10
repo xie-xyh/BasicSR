@@ -1,0 +1,142 @@
+name: 016f_HazePrompt_RN101_M61HybridReal2C_4k_B16G1
+model_type: HazePromptModel
+scale: 1
+num_gpu: 1
+manual_seed: 2026
+datasets:
+  train:
+    name: MHv2-M61-HybridReal1060-2c-train
+    type: OnlineMaritimeHazePromptDataset
+    dataroot_gt: datasets/MaritimeHazeV2/synthetic/train/gt
+    dataroot_depth: datasets/MaritimeHazeV2/synthetic/train/depth
+    meta_info_file: datasets/MaritimeHazeV2/synthetic/meta_info_train.txt
+    priors_json: datasets/MaritimeRealHazy/manifests/real_haze_priors_v4.json
+    synth_method: M6_1_maritime_clean_online
+    hazy_synth_kwargs:
+      regime_probs:
+      - 0
+      - 18
+      - 37
+      - 27
+      - 18
+      identity_prob: 0
+      dark_airlight_prob: 20
+      neutral_airlight_prob: 20
+      pre_gamma_prob: 35
+      advection_prob: 50
+      t_morph_prob: 25
+      mtf_onescale_prob: 20
+      pre_noise_prob: 25
+      pre_noise_pm: 6
+      post_noise_zero_prob: 60
+      post_noise_mild_prob: 35
+      post_noise_mild_pm: 2
+      post_noise_mod_pm: 6
+      jpeg_zero_prob: 70
+      jpeg_hi_prob: 22
+      min_jpeg_q: 55
+    resize_short_side_range:
+    - 512
+    - 768
+    max_synth_long_side: 1600
+    crop_size: 480
+    clip_size: 224
+    use_hflip: true
+    split_seed: 2026
+    num_worker_per_gpu: 6
+    batch_size_per_gpu: 16
+    dataset_enlarge_ratio: 1
+    pin_memory: true
+    prefetch_mode: cpu
+    real_hazy_root: datasets/MaritimeRealHazy/train
+    real_hazy_meta: datasets/MaritimeRealHazy/manifests/train_balanced.txt
+    real_hazy_mix_prob: 0.25
+  val:
+    name: MHv2-M61-paired-2c-val
+    type: OnlineMaritimeHazePromptDataset
+    dataroot_gt: datasets/MaritimeHazeV2/synthetic/val/gt
+    dataroot_depth: datasets/MaritimeHazeV2/synthetic/val/depth
+    meta_info_file: datasets/MaritimeHazeV2/synthetic/meta_info_val_fast200.txt
+    priors_json: datasets/MaritimeRealHazy/manifests/real_haze_priors_v4.json
+    synth_method: M6_1_maritime_clean_online
+    hazy_synth_kwargs:
+      regime_probs:
+      - 0
+      - 18
+      - 37
+      - 27
+      - 18
+      identity_prob: 0
+      dark_airlight_prob: 20
+      neutral_airlight_prob: 20
+      pre_gamma_prob: 35
+      advection_prob: 50
+      t_morph_prob: 25
+      mtf_onescale_prob: 20
+      pre_noise_prob: 25
+      pre_noise_pm: 6
+      post_noise_zero_prob: 60
+      post_noise_mild_prob: 35
+      post_noise_mild_pm: 2
+      post_noise_mod_pm: 6
+      jpeg_zero_prob: 70
+      jpeg_hi_prob: 22
+      min_jpeg_q: 55
+    resize_short_side_range: null
+    crop_size: 480
+    clip_size: 224
+    use_hflip: false
+    eval_seed: 20261210
+    num_worker_per_gpu: 2
+    batch_size_per_gpu: 16
+    prefetch_mode: null
+network_g:
+  type: HazePromptLearner
+  clip_model: RN101
+  clip_download_root: experiments/pretrained_models/clip
+  context_length: 8
+  num_classes: 2
+  learn_context_only: true
+  init_texts:
+  - hazy foggy maritime photo over water
+  - clear crisp natural maritime photo over water
+  prompt_init: null
+  temperature: 30.0
+  precision: fp32
+path:
+  pretrain_network_g: null
+  strict_load_g: false
+  resume_state: null
+train:
+  ema_decay: 0
+  optim_g:
+    type: AdamW
+    lr: 0.0005
+    weight_decay: 0.001
+    betas:
+    - 0.9
+    - 0.999
+  scheduler:
+    type: CosineAnnealingRestartLR
+    periods:
+    - 4000
+    restart_weights:
+    - 1
+    eta_min: 1.0e-05
+  total_iter: 4000
+  warmup_iter: 200
+  label_smoothing: 0.05
+  prompt_reg_weight: 0.12
+  grad_clip_norm: 1.0
+val:
+  val_freq: 1000
+  save_img: false
+  pbar: false
+logger:
+  print_freq: 200
+  save_checkpoint_freq: 2000
+  use_tb_logger: true
+  use_swanlab: false
+dist_params:
+  backend: nccl
+  port: 29526
