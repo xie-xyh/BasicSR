@@ -120,13 +120,15 @@ class ResidualVeilCalibrator(nn.Module):
 
     def __init__(self, in_ch: int = 3, hidden: int = 32, grids=(8, 16),
                  max_alpha: float = 0.75, min_alpha: float = -0.08,
-                 airlight_min: float = 0.60, shadow_eps: float = 0.08):
+                 airlight_min: float = 0.60, shadow_eps: float = 0.08,
+                 strict_bounds: bool = False):
         super().__init__()
         self.grids = tuple(grids)
         self.max_alpha = float(max_alpha)
         self.min_alpha = float(min_alpha)
         self.airlight_min = float(airlight_min)
         self.shadow_eps = float(shadow_eps)
+        self.strict_bounds = bool(strict_bounds)
         c_in = (in_ch * 3) * len(self.grids)  # [j_base, image, image - j_base]
         self.net = nn.Sequential(
             nn.Conv2d(c_in, hidden, 3, padding=1, padding_mode='replicate'),
@@ -175,8 +177,13 @@ class ResidualVeilCalibrator(nn.Module):
         # C^inf smooth asymmetric bounded map passing through exact 0.0 at raw == 0.0
         # with strong non-zero slope alpha'(0) = 0.5 * (max_alpha + |min_alpha|)
         a_pos = self.max_alpha
-        a_neg = abs(self.min_alpha)
-        alpha = (a_neg + (a_pos - a_neg) * torch.sigmoid(2.0 * raw)) * torch.tanh(raw)
+        a_neg = max(0.0, -self.min_alpha) if self.strict_bounds else abs(self.min_alpha)
+        if self.strict_bounds:
+            # Exact strictly-bounded map: alpha(0)=0, alpha in [-max(0,-min_alpha), max_alpha]
+            # Fixes legacy sigmoid*tanh overshoot where min_alpha=0 still hit alpha=-0.094!
+            alpha = torch.where(raw >= 0.0, a_pos * torch.tanh(raw), -a_neg * torch.tanh(-raw))
+        else:
+            alpha = (a_neg + (a_pos - a_neg) * torch.sigmoid(2.0 * raw)) * torch.tanh(raw)
 
         airlight = self._estimate_airlight(image)
         z_pos = j_base.clamp(0.0, 1.0)
@@ -372,7 +379,7 @@ class MaritimeLoRANet(nn.Module):
             r_val = _r_for(gname)
             return float(r_val if alpha is None else alpha)
 
-        if self.lora_mode in ('lowfreq_physics', 'lowfreq_physics_affine', 'lowfreq_physics_veil'):
+        if self.lora_mode in ('lowfreq_physics', 'lowfreq_physics_affine', 'lowfreq_physics_veil', 'lowfreq_physics_veil_dec2'):
             # Strictly freeze ALL pixel-level high-frequency amplification paths:
             # fcsf1, dec1, dec2, dec2_aniso_lk, basr_head.head, basr_refine.
             # Adapt ONLY global / 1/4-bottleneck low-frequency atmospheric modules!
@@ -381,6 +388,8 @@ class MaritimeLoRANet(nn.Module):
                 ('aniso_lk', [m for m in (self.backbone.asfb1.aniso_lk, self.backbone.asfb2.aniso_lk) if m is not None]),
                 ('fcsf_low', [self.backbone.fcsf3, self.backbone.fcsf2]),
             ])
+            if self.lora_mode == 'lowfreq_physics_veil_dec2':
+                lf_targets['dec2'] = [self.backbone.dec2]
             # Also include AxialGlobalProfile (Conv1d) if present in 015e: unfreeze its zero-init last 1x1 projections
             # or keep bottleneck Conv2d LoRA clean and strictly bounded.
             for gname, mods in lf_targets.items():
@@ -401,7 +410,7 @@ class MaritimeLoRANet(nn.Module):
                     max_gain_delta=float(sa_cfg.get('max_gain_delta', 0.5)),
                     max_bias_delta=float(sa_cfg.get('max_bias_delta', 0.25)),
                 )
-            elif self.lora_mode == 'lowfreq_physics_veil':
+            elif self.lora_mode in ('lowfreq_physics_veil', 'lowfreq_physics_veil_dec2'):
                 sa_cfg = dict(smooth_affine_opt or {})
                 self.smooth_calibrator = ResidualVeilCalibrator(
                     in_ch=bb_kwargs.get('out_ch', 3),
@@ -411,6 +420,7 @@ class MaritimeLoRANet(nn.Module):
                     min_alpha=float(sa_cfg.get('min_alpha', -0.08)),
                     airlight_min=float(sa_cfg.get('airlight_min', 0.60)),
                     shadow_eps=float(sa_cfg.get('shadow_eps', 0.08)),
+                    strict_bounds=bool(sa_cfg.get('strict_bounds', False)),
                 )
         elif self.lora_mode in ('physics_4groups', 'physics_gated', 'dual_lora', 'full_plus_physics'):
             targets = self.backbone.iter_lora_target_modules()

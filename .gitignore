@@ -145,3 +145,7 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# runtime pid & local backup files
+*.pid
+*.bak_pre*

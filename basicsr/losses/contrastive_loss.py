@@ -33,6 +33,7 @@ class ContrastiveLoss(nn.Module):
         eps=1e-7,
         use_input_norm=False,
         use_amp=False,
+        amp_dtype='fp16',
         downsample_size=0,
         denom_floor=0.0,
         detach_denom=False,
@@ -42,6 +43,7 @@ class ContrastiveLoss(nn.Module):
         self.loss_weight = float(loss_weight)
         self.eps = float(eps)
         self.use_amp = bool(use_amp)
+        self.amp_dtype = torch.bfloat16 if str(amp_dtype).lower() in ('bf16', 'bfloat16') else torch.float16
         self.downsample_size = int(downsample_size or 0)
         self.denom_floor = float(denom_floor)
         self.detach_denom = bool(detach_denom)
@@ -78,7 +80,7 @@ class ContrastiveLoss(nn.Module):
         n_in = self._maybe_resize(n.detach())
 
         amp_enabled = self.use_amp and a_in.is_cuda
-        with torch.cuda.amp.autocast(enabled=amp_enabled, dtype=torch.float16):
+        with torch.cuda.amp.autocast(enabled=amp_enabled, dtype=self.amp_dtype):
             a_vgg = self.vgg(a_in)
             with torch.no_grad():
                 p_vgg = self.vgg(p_in)

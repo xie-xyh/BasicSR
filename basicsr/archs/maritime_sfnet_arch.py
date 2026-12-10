@@ -496,7 +496,8 @@ class BoundedAffineSoftReconHead(nn.Module):
     """
 
     def __init__(self, dim, out_ch=3, g_min=0.5, g_max=5.0,
-                 symmetric_gain=False, scene_gate=False, use_refine=False):
+                 symmetric_gain=False, scene_gate=False, use_refine=False,
+                 adaptive_refine_gate=False):
         super().__init__()
         if not (0.0 < g_min < 1.0 < g_max):
             raise ValueError(f'Require 0 < g_min < 1 < g_max, got ({g_min}, {g_max})')
@@ -529,13 +530,21 @@ class BoundedAffineSoftReconHead(nn.Module):
                 nn.Conv2d(refine_hidden, out_ch, 3, padding=1))
             nn.init.zeros_(self.refine[-1].weight)
             nn.init.zeros_(self.refine[-1].bias)
+            if adaptive_refine_gate:
+                self.refine_gate = nn.Conv2d(dim + out_ch, 1, 1)
+                nn.init.zeros_(self.refine_gate.weight)
+                nn.init.constant_(self.refine_gate.bias, -1.0)
+            else:
+                self.refine_gate = None
         else:
             self.refine = None
+            self.refine_gate = None
         self.last_gain_mean = None
         self.last_gain_p95 = None
         self.last_bias_abs = None
         self.last_scene_scale = None
         self.last_refine_abs = None
+        self.last_w_dense = None
 
     def forward(self, feat, image):
         raw_k, bias = self.head(feat).chunk(2, dim=1)
@@ -543,7 +552,7 @@ class BoundedAffineSoftReconHead(nn.Module):
             g_feat = F.adaptive_avg_pool2d(feat, 1)
             g_img_mean = F.adaptive_avg_pool2d(image, 1)
             g_img_std = torch.sqrt(
-                image.var(dim=(-2, -1), keepdim=True, unbiased=False) + 1e-6)
+                image.float().var(dim=(-2, -1), keepdim=True, unbiased=False) + 1e-6).to(feat.dtype)
             scene_scale = 2.0 * torch.sigmoid(
                 self.scene_mlp(torch.cat((g_feat, g_img_mean, g_img_std), dim=1)))
             s_k, s_b = scene_scale.chunk(2, dim=1)
@@ -566,12 +575,17 @@ class BoundedAffineSoftReconHead(nn.Module):
         self.last_bias_abs = bias.detach().abs().mean()
         j_affine = gain * image + bias
         if self.refine is not None:
-            w_dense = torch.sigmoid(2.0 * (gain.mean(dim=1, keepdim=True) - 1.5))
+            if self.refine_gate is not None:
+                w_dense = torch.sigmoid(self.refine_gate(torch.cat((feat, gain - 1.0), dim=1)))
+            else:
+                w_dense = torch.sigmoid(2.0 * (gain.mean(dim=1, keepdim=True) - 1.5))
             delta = self.refine(torch.cat((feat, j_affine, gain - 1.0), dim=1))
             refined = w_dense * delta
             self.last_refine_abs = refined.detach().abs().mean()
+            self.last_w_dense = w_dense.detach().mean()
             return j_affine + refined
         self.last_refine_abs = None
+        self.last_w_dense = None
         return j_affine
 
 
@@ -674,6 +688,7 @@ class MaritimeSFNet(nn.Module):
         basr_scene_gate=False,
         basr_g_max=5.0,
         basr_refine=False,
+        basr_adaptive_refine_gate=False,
         use_l2_aniso_lk=False,
         l2_lk_strip=15,
         l2_lk_square=7,
@@ -774,7 +789,7 @@ class MaritimeSFNet(nn.Module):
         self.basr_head = BoundedAffineSoftReconHead(
             w1, out_ch=out_ch, g_max=basr_g_max,
             symmetric_gain=basr_symmetric, scene_gate=basr_scene_gate,
-            use_refine=basr_refine)
+            use_refine=basr_refine, adaptive_refine_gate=basr_adaptive_refine_gate)
 
         # Training-only auxiliary heads for multi-scale deep supervision (014c)
         if use_deep_supervision:
@@ -899,6 +914,7 @@ class MaritimeSFNet(nn.Module):
             'diag_basr_bias': self.basr_head.last_bias_abs,
             'diag_basr_scene': self.basr_head.last_scene_scale,
             'diag_basr_refine': self.basr_head.last_refine_abs,
+            'diag_basr_w_dense': self.basr_head.last_w_dense,
             'diag_fcsf3_alpha': self.fcsf3.last_alpha_mean,
             'diag_fcsf2_alpha': self.fcsf2.last_alpha_mean,
             'diag_fcsf1_beta': self.fcsf1.last_beta_mean,

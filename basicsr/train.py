@@ -235,10 +235,15 @@ def train_pipeline(root_path):
                 for val_loader in val_loaders:
                     model.validation(val_loader, current_iter, tb_logger, opt['val']['save_img'])
 
+            if current_iter >= total_iters:
+                break
+
             data_timer.start()
             iter_timer.start()
             train_data = prefetcher.next()
         # end of iter
+        if current_iter >= total_iters:
+            break
 
     # end of epoch
 
@@ -246,10 +251,15 @@ def train_pipeline(root_path):
     logger.info(f'End of training. Time consumed: {consumed_time}')
     logger.info('Save the latest model.')
     model.save(epoch=-1, current_iter=-1)  # -1 stands for the latest
-    if opt.get('val') is not None:
+    val_opt = opt.get('val')
+    already_validated = (val_opt is not None and current_iter > 0 and (current_iter % val_opt['val_freq'] == 0))
+    if val_opt is not None and not already_validated:
         for val_loader in val_loaders:
-            model.validation(val_loader, current_iter, tb_logger, opt['val']['save_img'])
-    cleanup_training_artifacts(opt, logger)
+            model.validation(val_loader, current_iter, tb_logger, val_opt['save_img'])
+    if not opt.get('logger', {}).get('keep_intermediate_checkpoints', False):
+        cleanup_training_artifacts(opt, logger)
+    else:
+        logger.info('Keeping intermediate checkpoints (keep_intermediate_checkpoints=True).')
     if tb_logger:
         tb_logger.close()
     finish_swanlab_logger()

@@ -672,3 +672,145 @@ class ChromaAndRangeGuardLoss(nn.Module):
             l_range = (l_oob + F.relu(dark_y - dark_z - 0.002)) * self.range_weight
 
         return l_chroma, l_hf, l_range
+
+
+@LOSS_REGISTRY.register()
+class DACLIPHazeGuidanceLoss(nn.Module):
+    """Degradation-Aware CLIP (DA-CLIP ViT-B/32) unsupervised real-dehazing guidance (022).
+
+    Drop-in replacement for `MaritimeCLIPGuidanceLoss` returning `(l_prob, l_h2c, l_art, diag)`.
+    Uses DA-CLIP's decoupled visual controller (`deg_feat`) and content encoder (`img_feat`):
+      - `l_prob`: minimizes `p_hazy` (or `-log(1 - p_hazy)`) over the 10 DA-CLIP degradation classes
+        (zero blue-sky/sunny-prompt overfitting, zero memorization of small learned prompt pools).
+      - `l_h2c`: degradation-invariant content cosine lock `1 - cos(img_f(y), img_f(z_base))`
+        preventing CoA-style fake cloud/building hallucination.
+      - `l_art`: penalizes increases in `noisy` (4), `motion-blurry` (0), `jpeg-compressed` (2),
+        and `low-light` (3) degradation probabilities relative to `z_base`!
+    """
+
+    DEGRADATIONS = [
+        'motion-blurry', 'hazy', 'jpeg-compressed', 'low-light', 'noisy',
+        'raindrop', 'rainy', 'shadowed', 'snowy', 'uncompleted',
+    ]
+
+    def __init__(
+        self,
+        pretrained_path: str = '/home/xieyuhang/Learn/DehazeBench/checkpoints/shared/daclip_ViT-B-32.pt',
+        open_clip_parent: str = '/home/xieyuhang/Learn/DehazeBench/repos/10_2024_CORUN-Colabator/corun_colabator/archs',
+        prob_weight: float = 1.0,
+        h2c_weight: float = 0.5,
+        artifact_weight: float = 0.5,
+        use_log_loss: bool = True,
+        hazy_logit_weight: float = 0.0,
+        num_local_crops: int = 2,
+        local_crop_size: int = 224,
+        temperature: float = 100.0,
+        use_amp: bool = True,
+    ):
+        super().__init__()
+        import sys as _sys
+        if open_clip_parent and open_clip_parent not in _sys.path:
+            _sys.path.insert(0, open_clip_parent)
+        import open_clip as _open_clip
+
+        model, _ = _open_clip.create_model_from_pretrained('daclip_ViT-B-32', pretrained=pretrained_path)
+        model.eval()
+        for param in model.parameters():
+            param.requires_grad_(False)
+        self.daclip = model
+        self.prob_weight = float(prob_weight)
+        self.h2c_weight = float(h2c_weight)
+        self.artifact_weight = float(artifact_weight)
+        self.use_log_loss = bool(use_log_loss)
+        self.hazy_logit_weight = float(hazy_logit_weight)
+        self.num_local_crops = int(num_local_crops)
+        self.local_crop_size = int(local_crop_size)
+        self.temperature = float(temperature)
+        self.use_amp = bool(use_amp)
+        self.num_classes = len(self.DEGRADATIONS)
+
+        tok = _open_clip.get_tokenizer('ViT-B-32')(self.DEGRADATIONS)
+        with torch.no_grad():
+            tf = self.daclip.encode_text(tok).float()
+            tf = F.normalize(tf, dim=-1)
+        self.register_buffer('deg_text_feats', tf)
+        # Also encode clean vs hazy contrastive direction on deg_feat
+        self.register_buffer('clip_mean', torch.tensor([0.48145466, 0.4578275, 0.40821073]).view(1, 3, 1, 1))
+        self.register_buffer('clip_std', torch.tensor([0.26862954, 0.26130258, 0.27577711]).view(1, 3, 1, 1))
+
+    def train(self, mode=True):
+        super().train(mode)
+        self.daclip.eval()
+        return self
+
+    def _prep(self, x: torch.Tensor) -> torch.Tensor:
+        xc = x.clamp(0.0, 1.0)
+        x224 = F.interpolate(xc, size=(224, 224), mode='bicubic', align_corners=False, antialias=True)
+        return (x224 - self.clip_mean) / self.clip_std
+
+    def _encode(self, x: torch.Tensor):
+        xin = self._prep(x)
+        with torch.cuda.amp.autocast(enabled=self.use_amp and xin.is_cuda, dtype=torch.float16):
+            img_f, deg_f = self.daclip.encode_image(xin, control=True)
+        img_f = F.normalize(img_f.float(), dim=-1)
+        deg_f = F.normalize(deg_f.float(), dim=-1)
+        return img_f, deg_f
+
+    def forward(self, y: torch.Tensor, x_hazy: torch.Tensor, z_base: torch.Tensor):
+        _, _, h, w = y.shape
+        views_y = [y]
+        views_z = [z_base]
+        cs = min(self.local_crop_size, h, w)
+        for _ in range(self.num_local_crops):
+            if h > cs and w > cs:
+                top = int(torch.randint(0, h - cs + 1, (1,)).item())
+                left = int(torch.randint(0, w - cs + 1, (1,)).item())
+                views_y.append(y[:, :, top:top + cs, left:left + cs])
+                views_z.append(z_base[:, :, top:top + cs, left:left + cs])
+
+        vy = torch.cat([self._prep(v) for v in views_y], dim=0)
+        vz = torch.cat([self._prep(v) for v in views_z], dim=0)
+
+        with torch.cuda.amp.autocast(enabled=self.use_amp and vy.is_cuda, dtype=torch.float16):
+            img_y, deg_y = self.daclip.encode_image(vy, control=True)
+        img_y = F.normalize(img_y.float(), dim=-1)
+        deg_y = F.normalize(deg_y.float(), dim=-1)
+        with torch.no_grad():
+            with torch.cuda.amp.autocast(enabled=self.use_amp and vz.is_cuda, dtype=torch.float16):
+                img_z, deg_z = self.daclip.encode_image(vz, control=True)
+            img_z = F.normalize(img_z.float(), dim=-1)
+            deg_z = F.normalize(deg_z.float(), dim=-1)
+            logits_z = self.temperature * (deg_z @ self.deg_text_feats.t())
+            probs_z = logits_z.softmax(dim=-1)
+
+        cos_deg_y = deg_y @ self.deg_text_feats.t()
+        logits_y = self.temperature * cos_deg_y
+        probs_y = logits_y.softmax(dim=-1)
+
+        p_hazy_y = probs_y[:, 1]
+        if self.use_log_loss:
+            l_prob_core = (-torch.log((1.0 - p_hazy_y).clamp(min=1e-4))).mean()
+        else:
+            l_prob_core = p_hazy_y.mean()
+        if self.hazy_logit_weight > 0.0:
+            # Direct cosine suppression avoids softmax saturation when p_hazy approaches 0 or 1!
+            l_prob_core = l_prob_core + self.hazy_logit_weight * cos_deg_y[:, 1].mean()
+        l_prob = l_prob_core * self.prob_weight
+
+        # Degradation-invariant content consistency vs frozen z_base
+        l_h2c = (1.0 - (img_y * img_z).sum(dim=-1)).mean() * self.h2c_weight
+
+        # Penalize ONLY increases in blur(0), jpeg(2), low-light(3), noisy(4) relative to z_base
+        bad_idx = (0, 2, 3, 4)
+        l_art_raw = sum(F.relu(probs_y[:, k] - probs_z[:, k]).mean() for k in bad_idx)
+        l_art = l_art_raw * self.artifact_weight
+
+        diag = {
+            'diag_da_p_hazy': p_hazy_y.detach().mean(),
+            'diag_da_p_hazy_base': probs_z[:, 1].detach().mean(),
+            'diag_da_cos_hazy': cos_deg_y[:, 1].detach().mean(),
+            'diag_da_p_noisy': probs_y[:, 4].detach().mean(),
+            'diag_da_p_lowl': probs_y[:, 3].detach().mean(),
+            'diag_da_p_blur': probs_y[:, 0].detach().mean(),
+        }
+        return l_prob, l_h2c, l_art, diag
