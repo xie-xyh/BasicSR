@@ -32,10 +32,12 @@ import cv2
 
 cv2.setNumThreads(0)
 
-REPO_ROOT = Path('/home/xieyuhang/Learn/BasicSR')
+REPO_ROOT = Path(__file__).resolve().parents[3]
 V4_ROOT = REPO_ROOT / 'datasets/MaritimeRealHazy_V4'
+FINAL_ROOT = REPO_ROOT / 'datasets/MaritimeRealHazy'
 MANIFEST_CSV = V4_ROOT / 'manifests/split_manifest_v4.csv'
 MANIFEST_4F_CSV = V4_ROOT / 'manifests/v4_final_4folder_manifest.csv'
+MANIFEST_FINAL_CSV = FINAL_ROOT / 'manifests/split_manifest.csv'
 
 P2_SOURCES = {
     'shore_livecams', 'mvtd_keyframes', 'marine_obj_insseg',
@@ -46,6 +48,29 @@ P1_SOURCES = {'owh_mixed_clear', 'owh_accv2020_clean'}
 
 def load_items(mode: str):
     items = []
+    if mode == 'final1515':
+        with open(MANIFEST_FINAL_CSV, encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                sp = r['split']
+                rel = r['rel_path']
+                src = r['source']
+                fn = r['filename']
+                is_v4c = str(r.get('v4_cropped', '0')).lower() in ('1', 'true')
+                is_v3c = str(r.get('v3_cropped', '0')).lower() in ('1', 'true')
+                items.append({
+                    'id': f'{sp}/{rel}',
+                    'disk_rel': f'{sp}/{rel}',
+                    'tier': sp,
+                    'source': src,
+                    'name': fn,
+                    'fade': round(float(r.get('fade_384') or 0.0), 3),
+                    'musiq': round(float(r.get('musiq') or 0.0), 2),
+                    'v3_crop': int(is_v3c),
+                    'v4_crop': int(is_v4c),
+                    'cluster': r.get('v3_scene_cluster_id', ''),
+                })
+        return items
+
     if mode == 'lowfade1223':
         with open(MANIFEST_4F_CSV, encoding='utf-8') as f:
             for r in csv.DictReader(f):
@@ -128,8 +153,8 @@ def load_items(mode: str):
 
 
 def _make_one_thumb(args):
-    disk_rel, thumb_dir, width = args
-    src_p = V4_ROOT / disk_rel
+    data_root, disk_rel, thumb_dir, width = args
+    src_p = Path(data_root) / disk_rel
     dst_p = Path(thumb_dir) / (disk_rel + '.jpg')
     if dst_p.is_file() and dst_p.stat().st_size > 200:
         return True
@@ -148,11 +173,11 @@ def _make_one_thumb(args):
     return ok
 
 
-def prebuild_thumbs(items, thumb_dir: Path, width=480, workers=3):
+def prebuild_thumbs(items, data_root: Path, thumb_dir: Path, width=480, workers=3):
     t0 = time.time()
     thumb_dir.mkdir(parents=True, exist_ok=True)
     missing = [
-        (it['disk_rel'], str(thumb_dir), width)
+        (str(data_root), it['disk_rel'], str(thumb_dir), width)
         for it in items
         if not (thumb_dir / (it['disk_rel'] + '.jpg')).is_file()
     ]
@@ -765,7 +790,7 @@ document.addEventListener("keydown", (e) => {
 """
 
 
-def make_handler(items, store: ReviewStore, thumb_dir: Path, title: str, tiers,
+def make_handler(items, store: ReviewStore, data_root: Path, thumb_dir: Path, title: str, tiers,
                  action_mode: str = 'reject', reasons=None, default_sort: str = 'fade_asc'):
     id_to_disk = {it['id']: it['disk_rel'] for it in items}
     reasons = reasons or ['无雾', '糊图', '水印', '假雾', '非海面']
@@ -848,7 +873,7 @@ def make_handler(items, store: ReviewStore, thumb_dir: Path, title: str, tiers,
                     return
                 tp = thumb_dir / (disk_rel + '.jpg')
                 if not tp.is_file():
-                    _make_one_thumb((disk_rel, str(thumb_dir), 480))
+                    _make_one_thumb((str(data_root), disk_rel, str(thumb_dir), 480))
                 self._send_file(tp, cache_sec=86400)
                 return
             if p.startswith('/full/'):
@@ -857,7 +882,7 @@ def make_handler(items, store: ReviewStore, thumb_dir: Path, title: str, tiers,
                 if not disk_rel:
                     self.send_error(HTTPStatus.FORBIDDEN)
                     return
-                self._send_file(V4_ROOT / disk_rel, cache_sec=3600)
+                self._send_file(data_root / disk_rel, cache_sec=3600)
                 return
             self.send_error(HTTPStatus.NOT_FOUND)
 
@@ -893,7 +918,7 @@ def make_handler(items, store: ReviewStore, thumb_dir: Path, title: str, tiers,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--mode', choices=['curated1593', 'chosen801', 'lowfade1223'], default='curated1593')
+    ap.add_argument('--mode', choices=['curated1593', 'chosen801', 'lowfade1223', 'final1515'], default='final1515')
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--port', type=int, default=8766)
     ap.add_argument('--thumb-width', type=int, default=480)
@@ -904,6 +929,7 @@ def main():
     action_mode = 'reject'
     reasons = ['无雾', '糊图', '水印', '假雾', '非海面']
     default_sort = 'fade_asc'
+    data_root = V4_ROOT
 
     if args.mode == 'curated1593':
         title = 'V4 未审 train_curated 复核 (1,593 张)'
@@ -915,7 +941,7 @@ def main():
         tiers = [['val', 'val 验证集'], ['test', 'test 测试集'], ['train_chosen', 'train_chosen'], ['ALL', '全部 (801)']]
         thumb_dir = V4_ROOT / '.review_thumbs_chosen801'
         dec_path = V4_ROOT / 'manifests/v4_chosen801_manual_review.json'
-    else:
+    elif args.mode == 'lowfade1223':
         title = 'reject/04_low_fade_lt195 捞回复核 (1,223 张)'
         tiers = [
             ['F175', 'FADE 1.75-1.95 (最优先)'],
@@ -928,16 +954,22 @@ def main():
         action_mode = 'rescue'
         reasons = ['轻雾', '中雾', '浓雾', '远景海雾', '保留']
         default_sort = 'fade_desc'
+    else:
+        data_root = FINAL_ROOT
+        title = 'MaritimeRealHazy 终审看板：val (151) + test (152) + train (1,212)'
+        tiers = [['val', 'val 验证集'], ['test', 'test 测试集'], ['train', 'train 训练集'], ['ALL', '全部 (1,515)']]
+        thumb_dir = FINAL_ROOT / '.review_thumbs_final1515'
+        dec_path = FINAL_ROOT / 'manifests/final1515_manual_review.json'
 
     items = load_items(args.mode)
-    print(f'[INIT] mode={args.mode} action={action_mode} loaded {len(items)} images', flush=True)
-    prebuild_thumbs(items, thumb_dir=thumb_dir, width=args.thumb_width, workers=args.thumb_workers)
+    print(f'[INIT] mode={args.mode} action={action_mode} root={data_root} loaded {len(items)} images', flush=True)
+    prebuild_thumbs(items, data_root=data_root, thumb_dir=thumb_dir, width=args.thumb_width, workers=args.thumb_workers)
     if args.prebuild_only:
         return
     store = ReviewStore(dec_path, action_mode=action_mode)
     httpd = ThreadingHTTPServer(
         (args.host, args.port),
-        make_handler(items, store, thumb_dir, title, tiers, action_mode, reasons, default_sort),
+        make_handler(items, store, data_root, thumb_dir, title, tiers, action_mode, reasons, default_sort),
     )
     httpd.daemon_threads = True
     print(f'[READY] Serving {args.mode} on http://{args.host}:{args.port} (decisions -> {dec_path})', flush=True)
