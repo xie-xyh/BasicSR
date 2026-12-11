@@ -149,3 +149,12 @@ venv.bak/
 # runtime pid & local backup files
 *.pid
 *.bak_pre*
+
+# 022-024 research vis dumps & curated plates
+research/022_synth_loss_v4_probe/eval_hust_020b/vis/
+research/022_synth_loss_v4_probe/eval_hust_020b/plates/
+research/023_stage2_lora_hust/eval/vis/
+research/023_stage2_lora_hust/eval/plates/
+research/024_overnight_autoresearch/vis/
+!research/024_overnight_autoresearch/plates/*.jpg
+!research/024_overnight_autoresearch/plates/*.png

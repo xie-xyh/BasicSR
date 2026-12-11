@@ -1,0 +1,75 @@
+{
+  "overcast_count": 189,
+  "results": [
+    {
+      "prompt": "zs_vanilla",
+      "real_auc": 0.8447,
+      "overcast_auc": 0.8131,
+      "real_hazy_recall": 0.3485,
+      "owh_hazy_recall": 0.378,
+      "real_clear_spec": 0.9486,
+      "overcast_clear_spec": 0.9101,
+      "m61_pair_win": 0.9144,
+      "m61_pair_margin": 0.476,
+      "mean_p_clear_real_hazy": 0.5396,
+      "mean_p_clear_real_clear": 0.6673,
+      "mean_p_clear_overcast": 0.655
+    },
+    {
+      "prompt": "zs_maritime_ortho_2c",
+      "real_auc": 0.9334,
+      "overcast_auc": 0.9052,
+      "real_hazy_recall": 0.6894,
+      "owh_hazy_recall": 0.932,
+      "real_clear_spec": 0.9726,
+      "overcast_clear_spec": 0.9471,
+      "m61_pair_win": 0.9795,
+      "m61_pair_margin": 1.08,
+      "mean_p_clear_real_hazy": 0.4324,
+      "mean_p_clear_real_clear": 0.6996,
+      "mean_p_clear_overcast": 0.6722
+    },
+    {
+      "prompt": "016d_3c_old_owh",
+      "real_auc": 0.7982,
+      "overcast_auc": 0.7807,
+      "real_hazy_recall": 0.7727,
+      "owh_hazy_recall": 1.0,
+      "real_clear_spec": 0.6832,
+      "overcast_clear_spec": 0.6508,
+      "m61_pair_win": 0.9846,
+      "m61_pair_margin": 4.417,
+      "mean_p_clear_real_hazy": 0.2858,
+      "mean_p_clear_real_clear": 0.6341,
+      "mean_p_clear_overcast": 0.5981
+    },
+    {
+      "prompt": "016e_2c_new_m61",
+      "real_auc": 0.9126,
+      "overcast_auc": 0.8932,
+      "real_hazy_recall": 0.6667,
+      "owh_hazy_recall": 0.982,
+      "real_clear_spec": 0.9692,
+      "overcast_clear_spec": 0.9577,
+      "m61_pair_win": 0.9812,
+      "m61_pair_margin": 5.353,
+      "mean_p_clear_real_hazy": 0.37,
+      "mean_p_clear_real_clear": 0.8533,
+      "mean_p_clear_overcast": 0.8252
+    },
+    {
+      "prompt": "016f_2c_hybrid",
+      "real_auc": 0.9552,
+      "overcast_auc": 0.9383,
+      "real_hazy_recall": 0.8258,
+      "owh_hazy_recall": 0.996,
+      "real_clear_spec": 0.9384,
+      "overcast_clear_spec": 0.9048,
+      "m61_pair_win": 0.9812,
+      "m61_pair_margin": 5.173,
+      "mean_p_clear_real_hazy": 0.2164,
+      "mean_p_clear_real_clear": 0.8079,
+      "mean_p_clear_overcast": 0.7593
+    }
+  ]
+}

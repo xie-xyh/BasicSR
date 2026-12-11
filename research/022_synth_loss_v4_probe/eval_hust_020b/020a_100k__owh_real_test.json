@@ -1,0 +1,39 @@
+{
+  "arm": "020a_100k",
+  "split": "owh_real_test",
+  "n": 500,
+  "elapsed_sec": 376.6,
+  "means": {
+    "niqe": 6.0251,
+    "brisque": 45.1727,
+    "niqe_640w": 5.9735,
+    "brisque_640w": 28.6,
+    "musiq": 55.519,
+    "maniqa": 0.3676,
+    "clipiqa": 0.5285,
+    "fade": 2.691,
+    "dL1_vs_hazy": 0.0782,
+    "dY_mean": -0.0654,
+    "y_std": 0.156,
+    "dcp_mean": 0.4475,
+    "dcp_drop": 0.0842,
+    "dark_clip_pct": 0.1186,
+    "bright_clip_pct": 0.1589,
+    "sat_mean": 0.0839,
+    "smooth_hf": 1.0703,
+    "sky_b_minus_r": 0.0788,
+    "sky_b_minus_r_delta": 0.0185
+  },
+  "by_source": {
+    "owh_real_test": {
+      "n": 500,
+      "fade": 2.691,
+      "niqe": 6.025,
+      "brisque": 45.17,
+      "brisque_640w": 28.6,
+      "musiq": 55.52,
+      "dL1": 0.0782,
+      "sHF": 1.07
+    }
+  }
+}

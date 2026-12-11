@@ -1,0 +1,15 @@
+{
+  "arm": "hazy",
+  "split": "syn_test",
+  "n": 583,
+  "elapsed_sec": 162.1,
+  "psnr": Infinity,
+  "ssim": 0.79348,
+  "lpips": 0.3013,
+  "hazy_n": 567,
+  "hazy_psnr": 16.0256,
+  "identity_n": 16,
+  "identity_psnr": Infinity,
+  "near_clear_n": 35,
+  "near_clear_psnr": Infinity
+}
